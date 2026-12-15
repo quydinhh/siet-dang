@@ -364,6 +364,34 @@ body.resting main.view{padding-bottom:calc(250px + env(safe-area-inset-bottom))}
 .ev.todo li{grid-template-columns:12px minmax(0,1fr) auto;align-items:center}.ev.todo .btn3{min-height:44px;padding:0 12px;font-size:14px}
 .ptn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:8px 12px;border-radius:12px;background:var(--bl);font-size:14px;font-weight:600}
 .btn3.wide{width:100%;margin-top:12px}
+:root{--mv:#2f8fa3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--mv:#5cc0d3}}
+:root[data-theme=dark]{--mv:#5cc0d3}
+.sc3,.sc5,.seg2{display:grid;gap:6px}.sc3{grid-template-columns:repeat(3,minmax(0,1fr))}.sc5{grid-template-columns:repeat(5,minmax(0,1fr))}.seg2{grid-template-columns:1fr 1fr;margin-bottom:14px}
+.sc3 button,.sc5 button,.seg2 button{min-height:44px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);font-weight:700;font-size:15px;color:var(--ink);padding:4px}
+.sc3 button[aria-pressed=true],.sc5 button[aria-pressed=true],.seg2 button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sc3.big button{min-height:62px;display:grid;align-content:center;gap:2px;line-height:1.2}.sc3.big small{font-size:12px;font-weight:600;opacity:.8}
+.arow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--ln);background:none;padding:10px 0;min-height:52px;color:var(--ink);font:inherit;cursor:pointer}
+.arow>span:first-child{flex:1;min-width:0}.arow b{display:block;font-size:16px}.arow small{display:block;font-size:13px;color:var(--mu)}
+.arow em{display:block;font-style:normal;font-size:14px;margin-top:6px;background:var(--bl);border-radius:8px;padding:6px 8px}
+.arow.st{cursor:default}
+.wq.wq3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.plb{display:grid;gap:3px;padding:12px 0 2px;border-top:1px solid var(--ln);margin-top:10px}
+.plb b{font-size:19px;font-weight:800;font-stretch:110%}.plb small{font-size:14px;color:var(--mu)}.plb .mu{font-size:14px;font-weight:600}
+.plb .btn,.plb .btn3{margin-top:8px}.plb.done b{color:var(--ok)}.plb small.okc{color:var(--ok)}
+.plnx{margin:10px 0 0;font-size:14px;color:var(--mu);font-weight:600}
+.plf{margin-top:10px}.plf .btn3{flex:1}
+.ph.shotv{display:block;width:100%;aspect-ratio:auto;height:180px;margin:0 0 10px}
+.spp{text-align:center}.spf{max-width:320px;margin:4px auto 0}.spf svg{width:100%;height:auto;display:block}
+.spp h3{font-size:20px;margin:6px 0 4px}.sptm{font-size:56px;font-weight:800;font-stretch:110%;line-height:1.1;font-variant-numeric:tabular-nums;margin:4px 0}
+.spp .row{justify-content:center;margin-top:12px}.spp .track{margin:10px 0 0}
+.wkb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;margin-top:12px}
+.wkc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:130px}
+.wkc em{font-style:normal;font-size:12px;font-weight:700;color:var(--mu);min-height:16px}
+.wks{width:100%;max-width:34px;display:flex;flex-direction:column;border-radius:8px;overflow:hidden;background:var(--ln)}
+.wks i{display:block;min-height:3px}.wks .g,.lg .g{background:var(--pg)}.wks .o,.lg .o{background:var(--mv)}
+.wkc span{font-size:13px;font-weight:600;color:var(--mu)}
+.lg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);margin:8px 0 0}.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}.lg .o{margin-left:10px}
 </style>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sht"><div class="pn2"><header><h2 id="sht"></h2><button class="x" id="shx" aria-label="Đóng">×</button></header><div class="bd" id="shb"></div></div></div>
 <div class="rest" id="rest" hidden role="timer" aria-live="off"><div class="rt1"><span id="rlb">Nghỉ giữa hiệp</span><span id="rnx"></span></div><div class="rt2"><span class="tm" id="rtm">0:00</span><button id="rminus" aria-label="Bớt 15 giây">−15s</button><button id="rplus" aria-label="Thêm 15 giây">+15s</button><button id="rskip">Bỏ qua</button></div><i id="rbar"></i></div>
@@ -540,7 +568,43 @@ w_band:{vn:'Kéo dãn dây kháng lực',en:'Band pull-apart',tg:'Vai sau · lư
  cu:['Cầm dây ngang ngực, tay duỗi ra trước.','Kéo dây sang hai bên tới khi chạm ngực, ép hai bả vai.','Trả về chậm. Không có dây: xoay vai 10 vòng mỗi chiều.'],
  fg:{front:1,pf:[['band','W','W2']],hl:[['c','SR',2,2,6],['c','SL',-2,2,6]],
   p:[{P:[100,70],S:[100,38],E:[116,42],W:[107,43],E2:[84,42],W2:[93,43],K:[106,98],A:[106,126],T:[112,127],K2:[94,98],A2:[94,126],T2:[88,127]},
-     {P:[100,70],S:[100,38],E:[133,39],W:[152,40],E2:[67,39],W2:[48,40],K:[106,98],A:[106,126],T:[112,127],K2:[94,98],A2:[94,126],T2:[88,127]}]}}
+     {P:[100,70],S:[100,38],E:[133,39],W:[152,40],E2:[67,39],W2:[48,40],K:[106,98],A:[106,126],T:[112,127],K2:[94,98],A2:[94,126],T2:[88,127]}]}},
+w_stq:{vn:'Giãn đùi trước đứng',en:'Standing quad stretch',tg:'Đùi trước',
+ why:'Thả lỏng đùi trước sau các bài đạp đùi, squat và sau khi chạy.',
+ cu:['Đứng thẳng, một tay vịn tường hoặc ghế cho vững.','Co một chân ra sau, tay cùng bên cầm cổ chân kéo gót về phía mông.','Hai gối sát nhau, siết nhẹ mông, giữ 30 giây rồi đổi chân.'],
+ fg:{hl:[['s','P','K2',.15,.85,11]],
+  p:[{P:[100,72],S:[101,40],E:[103,59],W:[105,78],K:[100,99],A:[100,126],T:[108,127]},
+     {P:[100,72],S:[101,40],E:[116,52],W:[134,48],E2:[92,57],W2:[81,73],K:[100,99],A:[100,126],T:[108,127],K2:[97,99],A2:[79,79],T2:[75,72]}]}},
+w_sth:{vn:'Giãn đùi sau ngồi',en:'Seated hamstring stretch',tg:'Đùi sau',
+ why:'Giảm căng đùi sau sau bài gập hông, cuộn đùi và sau khi đi bộ, chạy nhiều.',
+ cu:['Ngồi trên thảm, hai chân duỗi thẳng phía trước, mũi chân hướng lên.','Giữ lưng thẳng, gập người từ hông, tay với về phía cổ chân.','Dừng khi thấy căng nhẹ sau đùi, không cố chạm mũi chân. Giữ 45 giây, thở đều.'],
+ fg:{bg:MAT,hl:[['s','P','K',.1,.9,11]],
+  p:[{P:[70,116],S:[74,84],E:[84,100],W:[100,110],K:[97,118],A:[124,119],T:[128,111]},
+     {P:[70,116],S:[98,96],E:[114,106],W:[127,115],K:[97,118],A:[124,119],T:[128,111]}]}},
+w_stg:{vn:'Ôm gối giãn mông',en:'Knee-to-chest stretch',tg:'Mông · lưng dưới',
+ why:'Thả lỏng mông và lưng dưới, dễ làm trước khi ngủ.',
+ cu:['Nằm ngửa trên thảm, hai chân duỗi.','Co một gối lên ngực, hai tay ôm dưới gối kéo nhẹ về phía vai cùng bên.','Chân kia duỗi thẳng, lưng dưới áp sàn. Giữ 30 giây rồi đổi chân.'],
+ fg:{bg:MAT,hl:[['c','P',2,-4,8]],
+  p:[{P:[96,118],S:[64,117],E:[83,120],W:[102,121],K:[123,119],A:[150,120],T:[154,112]},
+     {P:[96,118],S:[64,117],E:[72,100],W:[86,90],K:[84,92],A:[107,83],T:[114,78],K2:[123,119],A2:[150,120],T2:[154,112]}]}},
+w_sthf:{vn:'Giãn hông trước quỳ',en:'Kneeling hip flexor stretch',tg:'Hông trước · đùi trước',
+ why:'Mở hông trước bị co khi ngồi nhiều, giúp đẩy hông và đứng thẳng lưng tốt hơn.',
+ cu:['Quỳ một gối trên thảm, chân kia bước lên trước, gối trước vuông góc.','Siết mông bên chân quỳ, đẩy hông nhẹ ra trước, lưng thẳng.','Thấy căng ở trước hông chân quỳ là đúng. Giữ 30 giây rồi đổi chân.'],
+ fg:{bg:MAT,hl:[['s','P','K2',.05,.6,11]],
+  p:[{P:[90,97],S:[92,65],E:[104,80],W:[116,92],K:[116,99],A:[118,124],T:[126,125],K2:[84,123],A2:[58,124],T2:[51,125]},
+     {P:[98,99],S:[100,67],E:[110,83],W:[121,96],K:[123,100],A:[118,124],T:[126,125],K2:[84,123],A2:[58,124],T2:[51,125]}]}},
+w_stc:{vn:'Tư thế em bé',en:'Child’s pose',tg:'Lưng · hông',
+ why:'Kéo giãn lưng và hông, giúp thả lỏng toàn thân và thở chậm lại.',
+ cu:['Quỳ trên thảm, hai gối mở rộng bằng hông, ngón chân cái chạm nhau.','Ngồi lùi mông về gót, gập người, hai tay duỗi dài phía trước.','Trán chạm thảm, thở chậm bằng bụng. Giữ 45 giây.'],
+ fg:{bg:MAT,hl:[['q',7]],
+  p:[{P:[72,92],S:[104,84],C:[88,86],E:[106,103],W:[104,122],K:[70,121],A:[42,123],T:[36,125]},
+     {P:[50,108],S:[82,116],C:[66,103],E:[102,117],W:[122,121],K:[70,121],A:[42,123],T:[36,125]}]}},
+w_stch:{vn:'Mở ngực',en:'Chest opener',tg:'Ngực · vai trước',
+ why:'Mở ngực và vai trước sau khi ngồi máy tính lâu, giúp lưng thẳng hơn.',
+ cu:['Đứng thẳng, đan hai tay sau lưng.','Duỗi tay, kéo hai bả vai về sau và xuống, ưỡn ngực nhẹ.','Nhìn thẳng, không ngửa cổ. Giữ 30 giây, thở đều.'],
+ fg:{hl:[['c','S',5,6,8]],
+  p:[{P:[100,72],S:[101,40],E:[103,59],W:[105,78],K:[100,99],A:[100,126],T:[108,127]},
+     {P:[100,72],S:[102,40],E:[88,54],W:[76,67],K:[100,99],A:[100,126],T:[108,127]}]}}
 });
 /* thông số tạ: [tạ khởi điểm, bước tăng, mỗi tay, tính bằng giây, mức tạ đầu khi đang tập không tạ] */
 const XTRA={ht:[10,2.5],rdl:[5,1,1],lat:[15,2.5],row:[15,2.5],kb:[2.5,1.25],plank:[0,5,0,1],lp:[15,5],su:[0,1,1,0,2],abd:[25,2.5],lc:[7.5,2.5],be:[0,2.5,0,0,2.5],bug:[0,0],gs:[6,2],pt:[10,2.5],dbr:[5,1],lr:[1.5,0.5,1],lgr:[0,0]};
@@ -706,7 +770,7 @@ async function flush(){
 }
 function apply(s){
  role=s.role;ls.set('role',role);
- DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:s.workouts||[],measures:s.measures||[],aiweek:s.aiweek||null,sched:s.sched||{},habits:s.habits||{},photos:s.photos||[]};
+ DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:s.workouts||[],measures:s.measures||[],aiweek:s.aiweek||null,sched:s.sched||{},habits:s.habits||{},photos:s.photos||[],activities:s.activities||[]};
  for(const [d,p] of Object.entries(hT)){const h={...(DB.habits[d]||{})};for(const [k,v] of Object.entries(p)){if(k==='_t')continue;if(v===''||v==null)delete h[k];else h[k]=v}DB.habits[d]=h}
  for(const o of [...OUT,...FAILED])if(o.p==='/api/photos'&&o.b&&!DB.photos.some(p=>p.id===o.b.id))DB.photos.push({id:o.b.id,date:o.b.date,kind:o.b.kind||'meal',note:o.b.note||'',ai:null,by:role,at:o.b.at||'',has:true});
  pushSync();
@@ -826,7 +890,7 @@ function setHabit(date,patch){
  const p=hT[date]=hT[date]||{};clearTimeout(p._t);Object.assign(p,patch);
  p._t=setTimeout(()=>{const b={...p};delete b._t;delete hT[date];queue({m:'POST',p:'/api/habits',b:{date,...b}})},700);
 }
-const photosOf=d=>((DB&&DB.photos)||[]).filter(p=>p.date===d&&p.kind!=='water').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+const photosOf=d=>((DB&&DB.photos)||[]).filter(p=>p.date===d&&(p.kind||'meal')==='meal').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
 const PHC=new Map(),PHL=new Map();
 let FAILED=ls.get('failed',[]);
 const opImg=id=>{for(const o of [...OUT,...FAILED])if(o.p==='/api/photos'&&o.b&&o.b.id===id)return o.b.img;return null};
@@ -884,36 +948,129 @@ function showPhoto(id){
 }
 const SCH=()=>(((DB&&DB.sched&&DB.sched.list)||[]).slice()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
 function saveSched(list){DB.sched={list};saveDB();queue({m:'PUT',p:'/api/doc/sched',b:{data:DB.sched}})}
-function addSched(){
- sheet('Hẹn buổi tập',`<form id="fs"><div class="g2"><div class="fld"><label for="s_date">Ngày</label><input type="date" id="s_date" value="${addD(ymd(),1)}" min="${ymd()}" required></div>
-  <div class="fld"><label for="s_time">Giờ</label><input type="time" id="s_time" value="18:00"></div></div>
-  <div class="fld"><label for="s_note">Ghi chú (không bắt buộc)</label><input id="s_note" maxlength="120" placeholder="VD: buổi B, có PT kèm"></div>
-  <p class="mu" style="font-size:14px;margin-top:0">11:30 ngày hôm đó app nhắc cả PT và học viên. ${isPT()?'Học viên':'PT'} nhận thông báo ngay khi có lịch mới.</p>
-  <button class="btn">Lưu lịch hẹn</button></form>`,b=>{
-  b.querySelector('#fs').addEventListener('submit',ev=>{ev.preventDefault();
+const ACT={walk:'Đi bộ',run:'Chạy bộ',bike:'Đạp xe',swim:'Bơi',yoga:'Yoga',badminton:'Cầu lông',pickle:'Pickleball',dance:'Nhảy',other:'Khác'};
+const DISTT=new Set(['walk','run','bike','swim']);
+const RPEL={1:'Nhẹ',2:'Vừa',3:'Mạnh'},RPEH={1:'nói chuyện được',2:'nói câu ngắn',3:'khó nói'};
+const ENL={1:'Mệt',2:'Bình thường',3:'Khoẻ'},DOMSL={1:'Không mỏi',2:'Hơi mỏi',3:'Mỏi vừa',4:'Mỏi nhiều',5:'Rất mỏi'};
+const actTxt=a=>`${ACT[a&&a.type]||'Vận động'}${a&&a.min?` ${a.min} phút`:''}${a&&a.dist?` · ${nfmt(a.dist)} km`:''}${a&&a.rpe?` · ${RPEL[a.rpe]}`:''}`;
+const pace=a=>{if(!a||!a.min||!a.dist||!DISTT.has(a.type))return '';if(a.type==='bike')return `${nfmt(Math.round(a.dist/(a.min/60)*10)/10)} km/h`;
+ const per=a.type==='swim'?a.min*60/(a.dist*10):a.min*60/a.dist;return `${Math.floor(per/60)}:${pad(Math.round(per%60)%60)}${a.type==='swim'?'/100 m':'/km'}`};
+const actsOf=d=>((DB&&DB.activities)||[]).filter(a=>a.date===d);
+const moveMin=d=>((DB&&DB.workouts)||[]).filter(w=>w.date===d).reduce((x,w)=>x+(+w.dur||0),0)+actsOf(d).reduce((x,a)=>x+(+a.min||0),0);
+const weekMin=(d=ymd())=>[0,1,2,3,4,5,6].reduce((x,i)=>x+moveMin(addD(d,-i)),0);
+const shotOf=id=>((DB&&DB.photos)||[]).find(p=>p.kind==='act'&&p.ref===id);
+const hardOn=d=>actsOf(d).filter(a=>a.rpe===3||(a.type==='run'&&((+a.min||0)>=45||(+a.dist||0)>=8)));
+function addSched(kind){
+ const pt=isPT();kind=pt&&kind==='act'?'act':'gym';let at='walk',rp=2;
+ const ttl=()=>kind==='act'?'Giao vận động ngoài':'Hẹn buổi tập';
+ const draw=()=>`<form id="fs">
+  ${pt?`<div class="seg2" role="group" aria-label="Loại lịch"><button type="button" data-sk="gym" aria-pressed="${kind==='gym'}">Buổi gym</button><button type="button" data-sk="act" aria-pressed="${kind==='act'}">Vận động ngoài</button></div>`:''}
+  <div class="g2"><div class="fld"><label for="s_date">Ngày</label><input type="date" id="s_date" value="${addD(ymd(),1)}" min="${ymd()}" required></div>
+  ${kind==='gym'?`<div class="fld"><label for="s_time">Giờ</label><input type="time" id="s_time" value="18:00"></div>`:`<div class="fld"><label for="s_min">Thời gian (phút)</label><input id="s_min" inputmode="numeric" value="30" placeholder="VD: 40"></div>`}</div>
+  ${kind==='act'?`<div class="fld"><span>Loại vận động</span><div class="chips">${Object.entries(ACT).map(([k,l])=>`<button type="button" class="fchip" data-at="${k}" aria-pressed="${k===at}">${l}</button>`).join('')}</div></div>
+   <div class="fld" id="s_dw"><label for="s_dist">Quãng đường (km, nếu có)</label><input id="s_dist" inputmode="decimal" placeholder="VD: 3"></div>
+   <div class="fld"><span>Mức gắng sức</span><div class="sc3">${[1,2,3].map(n=>`<button type="button" data-rpe="${n}" aria-pressed="${n===rp}">${RPEL[n]}</button>`).join('')}</div></div>`:''}
+  <div class="fld"><label for="s_note">Ghi chú (không bắt buộc)</label><input id="s_note" maxlength="120" placeholder="${kind==='act'?'VD: đi quanh công viên':'VD: buổi B, có PT kèm'}"></div>
+  <p class="mu" style="font-size:14px;margin-top:0">${kind==='act'?'11:30 hôm đó app nhắc học viên; 21:30 nhắc lại nếu chưa ghi.':'11:30 ngày hôm đó app nhắc cả PT và học viên.'} ${pt?'Học viên':'PT'} nhận thông báo ngay khi có lịch mới.</p>
+  <button class="btn">${kind==='act'?'Giao vận động':'Lưu lịch hẹn'}</button></form>`;
+ sheet(ttl(),draw(),b=>{
+  b.addEventListener('click',ev=>{
+   const k=ev.target.closest('[data-sk]');if(k){kind=k.dataset.sk;at='walk';rp=2;b.innerHTML=draw();$('#sht').textContent=ttl();return}
+   const a=ev.target.closest('[data-at]');if(a){at=a.dataset.at;b.querySelectorAll('[data-at]').forEach(x=>x.setAttribute('aria-pressed',x===a));const dw=b.querySelector('#s_dw');if(dw)dw.hidden=!DISTT.has(at);return}
+   const r=ev.target.closest('[data-rpe]');if(r){rp=+r.dataset.rpe;b.querySelectorAll('[data-rpe]').forEach(x=>x.setAttribute('aria-pressed',x===r));return}
+  });
+  b.addEventListener('submit',ev=>{ev.preventDefault();
    const date=b.querySelector('#s_date').value;if(!date){toast('Chọn ngày.');return}if(date<ymd()){toast('Chọn ngày từ hôm nay trở đi.');return}
-   const it={id:uid('s'),date,time:b.querySelector('#s_time').value||'',note:b.querySelector('#s_note').value.trim(),by:role};
-   saveSched([...SCH().filter(x=>x.date>=addD(ymd(),-30)),it]);closeSheet();render();toast(`Đã hẹn ${fd(date)}${it.time?' lúc '+it.time:''}.`);
+   const note=b.querySelector('#s_note').value.trim();let it;
+   if(kind==='act'){const mn=parseInt(b.querySelector('#s_min').value)||0,ds=DISTT.has(at)?num(b.querySelector('#s_dist').value)||0:0;
+    it={id:uid('s'),date,time:'',note,by:role,kind:'act',act:{type:at,...(mn?{min:mn}:{}),...(ds>0?{dist:ds}:{}),rpe:rp}}}
+   else it={id:uid('s'),date,time:b.querySelector('#s_time').value||'',note,by:role};
+   saveSched([...SCH().filter(x=>x.date>=addD(ymd(),-30)),it]);closeSheet();render();
+   toast(kind==='act'?`Đã giao ${actTxt(it.act)} cho ${fd(date)}.`:`Đã hẹn ${fd(date)}${it.time?' lúc '+it.time:''}.`);
+  });
+ });
+}
+function actSheet(id,planId){
+ const a=id?((DB.activities||[]).find(x=>x.id===id)):null,plan=planId?SCH().find(x=>x.id===planId):null,can=!a||isPT()||a.by===role;
+ if(id&&!a)return;
+ const v={type:'walk',rpe:2,date:ymd(),...((plan&&plan.act)||{}),...(a||{})};
+ let typ=v.type,rp=v.rpe||2,shot=null;const sh=a&&shotOf(a.id),dis=can?'':'disabled';
+ sheet(a?'Vận động':'Ghi vận động',`<form id="fa">
+  ${plan?`<p class="pn" style="margin:0 0 12px">PT giao: ${esc(actTxt(plan.act||{}))}${plan.note?' — '+esc(plan.note):''}</p>`:''}
+  <div class="fld"><span>Loại</span><div class="chips">${Object.entries(ACT).map(([k,l])=>`<button type="button" class="fchip" data-at="${k}" aria-pressed="${typ===k}" ${dis}>${l}</button>`).join('')}</div></div>
+  <div class="g2"><div class="fld"><label for="a_min">Thời gian (phút)</label><input id="a_min" inputmode="numeric" value="${v.min||''}" placeholder="VD: 40" ${dis}></div>
+   <div class="fld" id="a_dw" ${DISTT.has(typ)?'':'hidden'}><label for="a_dist">Quãng đường (km)</label><input id="a_dist" inputmode="decimal" value="${v.dist?nfmt(v.dist):''}" placeholder="VD: 3,5" ${dis}></div></div>
+  <p class="mu" id="a_pace" style="margin:-6px 0 10px;font-size:14px;font-weight:600"></p>
+  <div class="fld"><span>Mức gắng sức</span><div class="sc3 big">${[1,2,3].map(n=>`<button type="button" data-rpe="${n}" aria-pressed="${rp===n}" ${dis}><b>${RPEL[n]}</b><small>${RPEH[n]}</small></button>`).join('')}</div></div>
+  <div class="g2"><div class="fld"><label for="a_date">Ngày</label><input type="date" id="a_date" value="${esc(v.date)}" max="${ymd()}" ${dis}></div>
+   <div class="fld"><label for="a_hr">Nhịp tim TB</label><input id="a_hr" inputmode="numeric" value="${v.hr||''}" placeholder="Nếu có" ${dis}></div></div>
+  <div class="fld"><label for="a_note">Ghi chú</label><input id="a_note" maxlength="300" value="${esc(v.note||'')}" placeholder="VD: chạy quanh hồ, mỏi bắp chân" ${dis}></div>
+  ${sh?`<button type="button" class="ph shotv ${phState(sh.id)}" data-phv="${esc(sh.id)}" aria-label="Xem ảnh màn hình"><img data-ph="${esc(sh.id)}" ${phSrc(sh.id)} alt="" onload="this.parentNode.classList.add('ok')"></button>`:''}
+  ${can?`<label class="btn3 wide phadd" style="margin-top:0"><input type="file" accept="image/*" id="a_shot" class="vh">${ICO.cam}<span id="a_shl">${sh?'Đổi ảnh màn hình':'Thêm ảnh màn hình đồng hồ / Strava'}</span></label>
+  <img id="a_prev" class="phbig" hidden alt="Ảnh màn hình vừa chọn" style="margin-top:10px">
+  <p class="mu tip">Có ảnh màn hình thì có thể để trống thời gian và quãng đường — Claude đọc ảnh lúc khoảng 22:15 và điền giúp.</p>`:''}
+  ${a&&a.ai&&a.ai.r&&(a.ai.pub||isPT())?`<div class="msg">${esc(asText(a.ai.r.nhan_xet||a.ai.r.tong_quan||''))}</div>${isPT()?`<p class="aim">${a.ai.pub?'Học viên đang xem nhận xét này.':'Bản nháp — học viên chưa thấy.'}</p><button type="button" class="btn3" id="a_pub" style="margin-top:6px">${a.ai.pub?'Ẩn khỏi học viên':'Cho học viên xem'}</button>`:''}`:''}
+  ${can?`<button class="btn" style="margin-top:14px">${a?'Lưu thay đổi':'Lưu vận động'}</button>${a?`<p style="text-align:center;margin:8px 0 0"><button type="button" class="lnk mu" id="a_del">Xoá vận động này</button></p>`:''}`:''}
+ </form>`,b=>{
+  const upd=()=>{const pc=b.querySelector('#a_pace');if(!pc)return;const mn=parseInt(b.querySelector('#a_min').value)||0,ds=num(b.querySelector('#a_dist').value)||0;pc.textContent=mn&&ds&&DISTT.has(typ)?`Tốc độ: ${pace({type:typ,min:mn,dist:ds})}`:''};
+  upd();setTimeout(loadThumbs,0);
+  b.addEventListener('input',ev=>{if(ev.target.id==='a_min'||ev.target.id==='a_dist')upd()});
+  b.addEventListener('change',async ev=>{if(ev.target.id!=='a_shot')return;const f=ev.target.files&&ev.target.files[0];ev.target.value='';if(!f)return;
+   try{shot=await compress(f)}catch(e){toast('Không đọc được ảnh này — thử ảnh khác.');return}
+   const im=b.querySelector('#a_prev');im.src=shot;im.hidden=false;b.querySelector('#a_shl').textContent='Đổi ảnh khác'});
+  b.addEventListener('click',ev=>{
+   const t2=ev.target.closest('[data-at]');if(t2){typ=t2.dataset.at;b.querySelectorAll('[data-at]').forEach(x=>x.setAttribute('aria-pressed',x===t2));b.querySelector('#a_dw').hidden=!DISTT.has(typ);upd();return}
+   const r=ev.target.closest('[data-rpe]');if(r){rp=+r.dataset.rpe;b.querySelectorAll('[data-rpe]').forEach(x=>x.setAttribute('aria-pressed',x===r));return}
+   if(ev.target.closest('#a_pub')){a.ai.pub=!a.ai.pub;saveDB();queue({m:'POST',p:'/api/activities',b:a});closeSheet();render();toast(a.ai.pub?'Học viên đã xem được nhận xét.':'Đã ẩn nhận xét khỏi học viên.');return}
+   const dl=ev.target.closest('#a_del');if(dl){if(!dl.dataset.c){dl.dataset.c=1;dl.textContent='Bấm lần nữa để xoá';return}
+    DB.activities=(DB.activities||[]).filter(x=>x.id!==a.id);DB.photos=(DB.photos||[]).filter(p=>!(p.kind==='act'&&p.ref===a.id));saveDB();
+    queue({m:'DELETE',p:'/api/activities/'+encodeURIComponent(a.id)});closeSheet();render();toast('Đã xoá vận động.');return}
+   const pv=ev.target.closest('[data-phv]');if(pv){showPhoto(pv.dataset.phv);return}
+  });
+  b.querySelector('#fa').addEventListener('submit',ev=>{ev.preventDefault();if(!can)return;
+   const mn=parseInt(b.querySelector('#a_min').value)||0,ds=DISTT.has(typ)?num(b.querySelector('#a_dist').value)||0:0,hr=parseInt(b.querySelector('#a_hr').value)||0;
+   if(!mn&&!shot&&!sh){toast('Nhập thời gian, hoặc thêm ảnh màn hình để Claude đọc giúp.');return}
+   const date=b.querySelector('#a_date').value||ymd();
+   const o={...(a||{}),id:a?a.id:uid('a'),date,type:typ,rpe:rp,note:b.querySelector('#a_note').value.trim(),by:a?a.by:role,at:a?a.at:new Date().toISOString()};
+   if(mn)o.min=mn;else delete o.min;if(ds>0)o.dist=ds;else delete o.dist;if(hr)o.hr=hr;else delete o.hr;if(plan)o.plan=plan.id;
+   DB.activities=[o,...(DB.activities||[]).filter(x=>x.id!==o.id)];saveDB();
+   const body={...o};delete body.by;delete body.at;delete body.ai;queue({m:'POST',p:'/api/activities',b:body});
+   if(shot){const pid=uid('p'),at2=new Date().toISOString();PHL.set(pid,shot);
+    if(sh){DB.photos=(DB.photos||[]).filter(p=>p.id!==sh.id);queue({m:'DELETE',p:'/api/photos/'+encodeURIComponent(sh.id)})}
+    DB.photos=DB.photos||[];DB.photos.push({id:pid,date,kind:'act',ref:o.id,note:'',ai:null,by:role,at:at2,has:true});saveDB();
+    queue({m:'POST',p:'/api/photos',b:{id:pid,date,kind:'act',ref:o.id,note:'',img:shot,at:at2}})}
+   closeSheet();render();toast(`Đã lưu: ${actTxt(o)}${!mn&&(shot||sh)?' — Claude sẽ đọc ảnh lúc 22:15':''}.`);
   });
  });
 }
 function schedSheet(){
  const t=ymd(),up=SCH().filter(x=>x.date>=t),lb=d=>d===t?'Hôm nay':d===addD(t,1)?'Ngày mai':fd(d);
- sheet('Lịch tập',`${up.length?`<ul class="sch" style="margin-top:0">${up.map(x=>`<li class="${x.date===t?'now':''}"><div><b>${lb(x.date)}${x.time?' · '+esc(x.time):''}</b>${x.note?`<span>${esc(x.note)}</span>`:''}</div><button class="lnk mu" data-sdel="${esc(x.id)}" aria-label="Huỷ lịch ${esc(lb(x.date))}">Huỷ</button></li>`).join('')}</ul>`:'<p class="mu" style="margin:0">Chưa có lịch hẹn nào.</p>'}
-  <button class="btn" id="sadd" style="margin-top:14px">+ Hẹn buổi mới</button>
-  <p class="mu" style="font-size:14px">11:30 ngày có hẹn, app nhắc cả PT và học viên.</p>`,b=>{
+ sheet('Lịch',`${up.length?`<ul class="sch" style="margin-top:0">${up.map(x=>`<li class="${x.date===t?'now':''}"><div><b>${lb(x.date)}${x.kind!=='act'&&x.time?' · '+esc(x.time):''}</b><span>${x.kind==='act'?'Vận động: '+esc(actTxt(x.act||{})):'Buổi gym'}${x.note?' · '+esc(x.note):''}</span></div><button class="lnk mu" data-sdel="${esc(x.id)}" aria-label="Huỷ lịch ${esc(lb(x.date))}">Huỷ</button></li>`).join('')}</ul>`:'<p class="mu" style="margin:0">Chưa có lịch nào.</p>'}
+  <div class="row" style="margin-top:14px"><button class="btn3" id="sadd" style="flex:1">+ Hẹn buổi gym</button>${isPT()?`<button class="btn3" id="sadda" style="flex:1">+ Giao vận động</button>`:''}</div>
+  <p class="mu" style="font-size:14px">11:30 ngày có lịch, app nhắc qua thông báo.</p>`,b=>{
   b.addEventListener('click',ev=>{
-   if(ev.target.closest('#sadd'))return addSched();
+   if(ev.target.closest('#sadd'))return addSched('gym');
+   if(ev.target.closest('#sadda'))return addSched('act');
    const x=ev.target.closest('[data-sdel]');if(!x)return;
    if(!x.dataset.c){x.dataset.c=1;x.textContent='Chắc chắn?';setTimeout(()=>{if(x.isConnected){delete x.dataset.c;x.textContent='Huỷ'}},4000);return}
-   saveSched(SCH().filter(s=>s.id!==x.dataset.sdel));render();schedSheet();toast('Đã huỷ lịch hẹn.');
+   saveSched(SCH().filter(s=>s.id!==x.dataset.sdel));render();schedSheet();toast('Đã huỷ lịch.');
   });
  });
 }
 function schedHTML(){
- const t=ymd(),up=SCH().filter(x=>x.date>=t),td=up.filter(x=>x.date===t),nx=up.find(x=>x.date>t),lb=d=>d===addD(t,1)?'Ngày mai':fd(d);
- if(td.length)return `<div class="card sct"><div class="row"><div class="sp"><span class="mu">Hôm nay có buổi tập</span><h2>${td.map(x=>x.time).filter(Boolean).map(esc).join(', ')||'Hôm nay'}${td[0].note?` · ${esc(td[0].note)}`:''}</h2></div><button class="lnk" id="slist">Lịch</button></div><button class="btn" id="sgo">Bắt đầu ghi buổi tập</button></div>`;
- return `<div class="card scr2"><button class="scr" id="slist"><span class="ico" aria-hidden="true">${ICO.cal}</span><span class="sp">${nx?`<b>Buổi tới: ${lb(nx.date)}${nx.time?' · '+esc(nx.time):''}</b>${nx.note?`<small>${esc(nx.note)}</small>`:`<small>${up.length>1?`và ${up.length-1} buổi khác ›`:'Xem / hẹn buổi ›'}</small>`}`:'<b>Chưa có lịch hẹn</b><small>Hẹn buổi để được nhắc 11:30 ›</small>'}</span></button><button class="btn3" id="sgo">Ghi buổi tập</button></div>`;
+ const t=ymd(),up=SCH().filter(x=>x.date>=t),td=up.filter(x=>x.date===t),gym=td.filter(x=>x.kind!=='act'),acts=td.filter(x=>x.kind==='act');
+ const wT=((DB&&DB.workouts)||[]).filter(w=>w.date===t),aT=actsOf(t),h=HB(t),nx=up.find(x=>x.date>t),lb=d=>d===addD(t,1)?'Ngày mai':fd(d);
+ const rest=!gym.length&&!wT.length&&!acts.length;let s='';
+ if(wT.length)s+=`<div class="plb done"><span class="mu">Đã tập hôm nay</span><b>Buổi ${esc(wT[0].day)} ✓</b><small>${wSets(wT[0])} hiệp${wT[0].dur?` · ${wT[0].dur} phút`:''}</small></div>`;
+ else if(gym.length)s+=`<div class="plb"><span class="mu">Buổi gym hôm nay</span><b>${gym.map(x=>x.time).filter(Boolean).map(esc).join(', ')||'Trong ngày'}${gym[0].note?` · ${esc(gym[0].note)}`:''}</b><button class="btn" id="sgo">Bắt đầu ghi buổi tập</button></div>`;
+ for(const x of acts){const dn=aT.find(a=>a.plan===x.id);
+  s+=`<div class="plb${dn?' done':''}"><span class="mu">PT giao hôm nay</span><b>${esc(actTxt(x.act||{}))}${dn?' ✓':''}</b>${x.note?`<small>${esc(x.note)}</small>`:''}${dn?`<small class="okc">Đã làm: ${esc(actTxt(dn))}</small>`:`<button class="${gym.length&&!wT.length?'btn3':'btn'}" data-actplan="${esc(x.id)}">Ghi đã làm</button>`}</div>`}
+ if(rest){const dm=Math.max(h.doms||0,HB(addD(t,-1)).doms||0);
+  s+=`<div class="plb"><span class="mu">Hôm nay nghỉ tập</span><b>Nghỉ chủ động</b><small>${dm>=4?'Cơ còn mỏi nhiều: chỉ đi bộ nhẹ 20 phút, giãn cơ và ngủ đủ.':'Đi bộ nhẹ 30–45 phút hoặc đạp xe nhẹ, rồi giãn cơ. Muốn chạy hay chơi thể thao thì giữ mức Nhẹ – Vừa.'}</small>${h.stretch?'<small class="okc">Đã giãn cơ hôm nay ✓</small>':`<button class="btn" data-strt>Giãn cơ 7 phút</button>`}</div>`}
+ const nxt=nx?`Tiếp theo: ${lb(nx.date)} · ${nx.kind==='act'?esc(actTxt(nx.act||{})):`gym${nx.time?' '+esc(nx.time):''}`}`:'Chưa có lịch tiếp theo';
+ return `<div class="card plan"><div class="row"><h2 class="sp">Kế hoạch hôm nay</h2><button class="lnk" id="slist">Lịch ›</button></div>${s}
+ <p class="plnx">${nxt}</p>
+ <div class="row plf">${!wT.length&&!gym.length?`<button class="btn3" id="sgo">Ghi buổi gym</button>`:''}<button class="btn3" data-actadd>+ Vận động</button></div></div>`;
 }
 const ring=(p,ok)=>{const r=15,c=2*Math.PI*r,v=Math.max(0,Math.min(1,p||0));return `<svg class="rg${ok?' ok':''}" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="${r}" class="rb"/><circle cx="18" cy="18" r="${r}" class="rf" stroke-dasharray="${(v*c).toFixed(1)} ${c.toFixed(1)}"/>${ok?'<path d="M12.5 18.5l3.6 3.6 7.4-7.6" class="rk"/>':''}</svg>`};
 let ckOpen=null,ptEdit=false;
@@ -921,24 +1078,43 @@ function checkinHTML(){
  const d=ckDate(),h=HB(d),G=GOALS(),ph=photosOf(d),t=ymd(),y=addD(t,-1),ro=isPT()&&!ptEdit;
  const bar=(v,g)=>`<div class="track sm${(+v||0)>=g?' ok':''}"><i style="width:${Math.max(0,Math.min(100,(+v||0)/g*100))}%"></i></div>`;
  const pr=h.prot,pg=pr&&pr.g!=null?+pr.g:null,estL=ph.filter(p=>p.ai&&p.ai.dam_g!=null),est=estL.length,estG=estL.reduce((x,p)=>x+(+p.ai.dam_g||0),0);
+ const mv=moveMin(d),wk=weekMin(d),as=actsOf(d),wsd=((DB&&DB.workouts)||[]).filter(w=>w.date===d);
  const T=[
   ['steps','Bước chân',h.steps!=null?thou(h.steps):'—',`/ ${thou(G.steps)}`,(h.steps||0)/G.steps],
   ['sleep','Giấc ngủ',h.sleep!=null?nfmt(h.sleep)+' giờ':'—',`nên ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ`,(h.sleep||0)/G.sleep],
   ['water','Nước',h.water?thou(h.water)+' ml':'—',`/ ${thou(G.water)} ml`,(h.water||0)/G.water],
-  ['prot','Đạm',pg!=null?`≈ ${Math.round(pg)} g`:est?`≈ ${Math.round(estG)} g`:ph.length?`${ph.length} ảnh`:'—',pg!=null?`/ ${G.prot} g`:est?`tạm tính ${est}/${ph.length}`:ph.length?'tính lúc 22:15':'chưa có ảnh',pg!=null?pg/G.prot:est?estG/G.prot:0]];
+  ['prot','Đạm',pg!=null?`≈ ${Math.round(pg)} g`:est?`≈ ${Math.round(estG)} g`:ph.length?`${ph.length} ảnh`:'—',pg!=null?`/ ${G.prot} g`:est?`tạm tính ${est}/${ph.length}`:ph.length?'tính lúc 22:15':'chưa có ảnh',pg!=null?pg/G.prot:est?estG/G.prot:0],
+  ['move','Phút vận động',mv?String(mv):'—',`tuần: ${wk}`,wk/150],
+  ['body','Mỏi cơ',h.doms?`${h.doms}/5`:'—',h.stretch?'đã giãn cơ':h.energy?ENL[h.energy]:'chưa ghi',h.stretch?1:0]];
+ const arow=a=>{const sp=shotOf(a.id);return `<button class="arow" data-acte="${esc(a.id)}"><span><b>${esc(actTxt(a))}</b><small>${[pace(a),a.hr?a.hr+' bpm':'',sp&&!a.min?'ảnh màn hình · Claude đọc lúc 22:15':sp?'có ảnh màn hình':''].filter(Boolean).join(' · ')||RPEH[a.rpe]||''}</small>${a.ai&&a.ai.r&&(a.ai.pub||isPT())?`<em>${esc(asText(a.ai.r.nhan_xet||''))}</em>`:''}</span><span class="mu" aria-hidden="true">›</span></button>`};
  const P={
-  steps:ro?`<div class="hh"><b>Bước chân</b><span class="mu">mục tiêu ${thou(G.steps)}</span></div><p class="wbig">${h.steps!=null?thou(h.steps):'Chưa ghi'}</p>${bar(h.steps,G.steps)}`:`<div class="hh"><b>Bước chân</b><span class="mu" id="stx">${h.steps!=null?thou(h.steps):'—'} / ${thou(G.steps)}</span></div>
+  steps:ro?`<div class="hh"><b>Bước chân</b><span class="mu">mục tiêu ${thou(G.steps)}</span></div><p class="wbig">${h.steps!=null?thou(h.steps):'Chưa ghi'}</p>${bar(h.steps,G.steps)}`
+   :`<div class="hh"><b>Bước chân</b><span class="mu" id="stx">${h.steps!=null?thou(h.steps):'—'} / ${thou(G.steps)}</span></div>
    <input id="hsteps" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="VD: 8000" value="${h.steps!=null?h.steps:''}" aria-label="Số bước chân">
    <div id="sbar">${bar(h.steps,G.steps)}</div><p class="mu tip">Xem số bước trong app Sức khoẻ (Health) của iPhone.</p>`,
-  sleep:ro?`<div class="hh"><b>Giờ ngủ ${d===t?'đêm qua':'đêm trước đó'}</b><span class="mu">nên ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ</span></div><p class="wbig">${h.sleep!=null?nfmt(h.sleep)+' giờ':'Chưa ghi'}</p>${bar(h.sleep,G.sleep)}`:`<div class="hh"><b>Giờ ngủ ${d===t?'đêm qua':'đêm trước đó'}</b><span class="mu">nên ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ</span></div>
+  sleep:ro?`<div class="hh"><b>Giờ ngủ ${d===t?'đêm qua':'đêm trước đó'}</b><span class="mu">nên ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ</span></div><p class="wbig">${h.sleep!=null?nfmt(h.sleep)+' giờ':'Chưa ghi'}</p>${bar(h.sleep,G.sleep)}`
+   :`<div class="hh"><b>Giờ ngủ ${d===t?'đêm qua':'đêm trước đó'}</b><span class="mu">nên ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ</span></div>
    <div class="stp"><button class="btn3" data-sl="-0.5" aria-label="Bớt 30 phút">−</button><output>${h.sleep!=null?nfmt(h.sleep)+' giờ':'—'}</output><button class="btn3" data-sl="0.5" aria-label="Thêm 30 phút">+</button></div>${bar(h.sleep,G.sleep)}`,
-  water:ro?`<div class="hh"><b>Nước uống</b><span class="mu">mục tiêu ${thou(G.water)} ml</span></div><p class="wbig">${thou(h.water||0)} ml</p>${bar(h.water,G.water)}`:`<div class="hh"><b>Nước uống</b><span class="mu">mục tiêu ${thou(G.water)} ml</span></div>
+  water:ro?`<div class="hh"><b>Nước uống</b><span class="mu">mục tiêu ${thou(G.water)} ml</span></div><p class="wbig">${thou(h.water||0)} ml</p>${bar(h.water,G.water)}`
+   :`<div class="hh"><b>Nước uống</b><span class="mu">mục tiêu ${thou(G.water)} ml</span></div>
    <p class="wbig">${thou(h.water||0)} ml</p>
    <div class="wt"><button class="btn3" data-wa="250">+ 1 ly<small>250 ml</small></button><button class="btn3" data-wa="500">+ 1 chai<small>500 ml</small></button><button class="btn3 mn" data-wa="-250" aria-label="Bớt 250 ml" ${(h.water||0)>0?'':'disabled'}>−</button></div>${bar(h.water,G.water)}`,
   prot:`<div class="hh"><b>Đạm</b><span class="mu">${pg!=null?`≈ ${Math.round(pg)} / ${G.prot} g`:`mục tiêu ${G.prot} g`}</span></div>
    ${pg!=null?bar(pg,G.prot)+(pr.ghi_chu?`<p class="aim">${esc(pr.ghi_chu)}</p>`:''):`${est?bar(estG,G.prot):''}<p class="aim" style="margin:${est?'8px 0 0':'0'}">${est?`Tạm tính ≈ ${Math.round(estG)} g từ ${est}/${ph.length} ảnh đã tính — số cả ngày có lúc khoảng 22:15.`:ph.length?`${ph.length} ảnh · Claude ước tính đạm lúc khoảng 22:15.`:'Chụp mỗi bữa chính và bữa phụ bằng nút bên dưới — mỗi tối Claude ước tính số gam đạm.'}</p>`}
    ${ph.length?`<div class="phg">${ph.map(p=>{const st=phState(p.id);return `<button class="ph ${st}" data-phv="${esc(p.id)}" aria-label="Xem ảnh lúc ${esc(tm(p.at))}"><img data-ph="${esc(p.id)}" ${phSrc(p.id)} alt="" onload="this.parentNode.classList.add('ok')"><span>${esc(tm(p.at))}${st==='fail'?' · lỗi lưu':st==='wait'?' · chờ gửi':p.ai&&p.ai.dam_g!=null?` · ${Math.round(p.ai.dam_g)} g`:p.ai&&p.ai.loi?' · không đọc được':' · chờ tính'}</span></button>`}).join('')}</div>`:''}
-   <p class="mu tip">Chụp từ trên xuống, thấy rõ cả đĩa. Ghi thêm món và lượng nếu biết (VD: 150 g ức gà) để ước tính sát hơn.</p>`};
+   <p class="mu tip">Chụp từ trên xuống, thấy rõ cả đĩa. Ghi thêm món và lượng nếu biết (VD: 150 g ức gà) để ước tính sát hơn.</p>`,
+  move:`<div class="hh"><b>Vận động ${d===t?'hôm nay':'hôm qua'}</b><span class="mu">${mv} phút</span></div>
+   ${wsd.map(w=>`<div class="arow st"><span><b>Tập gym · buổi ${esc(w.day)}</b><small>${w.dur?w.dur+' phút · ':''}${wSets(w)} hiệp</small></span></div>`).join('')}${as.map(arow).join('')}
+   ${!wsd.length&&!as.length?`<p class="aim" style="margin:0">Chưa có vận động nào ${d===t?'hôm nay':'hôm qua'}.</p>`:''}
+   <p class="mu" style="margin:12px 0 0;font-size:14px">7 ngày qua: <b>${wk} phút</b> · khuyến nghị 150–300 phút mỗi tuần</p>${bar(wk,150)}
+   ${ro?'':`<button class="btn3 wide" data-actadd>+ Ghi vận động</button>`}`,
+  body:ro?`<div class="hh"><b>Mỏi cơ</b><span class="mu">${h.doms?`${h.doms}/5 · ${DOMSL[h.doms]}`:'Chưa ghi'}</span></div><div class="hh"><b>Năng lượng</b><span class="mu">${h.energy?ENL[h.energy]:'Chưa ghi'}</span></div><div class="hh" style="margin:0"><b>Giãn cơ</b><span class="mu">${h.stretch?'Đã làm ✓':'Chưa'}</span></div>`
+   :`<div class="hh"><b>Mỏi cơ</b><span class="mu">${h.doms?DOMSL[h.doms]:'1 = không mỏi · 5 = rất mỏi'}</span></div>
+   <div class="sc5" role="group" aria-label="Mức mỏi cơ">${[1,2,3,4,5].map(n=>`<button data-doms="${n}" aria-pressed="${h.doms===n}">${n}</button>`).join('')}</div>
+   <div class="hh" style="margin-top:14px"><b>Năng lượng trong ngày</b></div>
+   <div class="sc3" role="group" aria-label="Năng lượng">${[1,2,3].map(n=>`<button data-en="${n}" aria-pressed="${h.energy===n}">${ENL[n]}</button>`).join('')}</div>
+   <div class="row" style="margin-top:14px"><button class="chip" id="strtick" aria-pressed="${!!h.stretch}"><i></i>Đã giãn cơ</button><span class="sp"></span><button class="btn3" data-strt>Bài giãn cơ 7 phút</button></div>
+   ${(h.doms||0)>=4?`<p class="pn" style="margin-top:10px">Mỏi nhiều: hôm nay giãn cơ, đi bộ nhẹ và ngủ đủ; buổi tập tới nên giảm tạ.</p>`:''}`};
  const panel=P[ckOpen]||'';
  return `<div class="card ck">
  <div class="row"><h2 class="sp">${isPT()?'Check-in học viên':'Check-in'}</h2><div class="chips" role="group" aria-label="Chọn ngày check-in"><button class="fchip" data-ck="" aria-pressed="${d===t}">Hôm nay</button><button class="fchip" data-ck="${y}" aria-pressed="${d===y}">Hôm qua</button></div></div>
@@ -947,27 +1123,69 @@ function checkinHTML(){
  ${ro?`<button class="btn3 wide" id="ptedit">Sửa giúp học viên</button>`:`${isPT()?`<div class="ptn"><span class="sp">Bạn đang sửa thay học viên.</span><button class="lnk" id="ptedit">Xong</button></div>`:''}
  <div class="cka"><label class="btn"><input type="file" accept="image/*" id="phin" class="vh">${ICO.cam}<span>Chụp bữa ăn</span></label>
   ${d===t&&ph.length&&pg==null?`<p class="aim" style="text-align:center;margin:0">Claude tính đạm cả ngày lúc khoảng 22:15 tối nay.</p>`:''}
-  <div class="wq"><button class="btn3" data-wa="250">+ 1 ly nước<small>250 ml</small></button><button class="btn3" data-wa="500">+ 1 chai nước<small>500 ml</small></button></div></div>`}
+  <div class="wq"><button class="btn3" data-wa="250">+ 1 ly<small>250 ml</small></button><button class="btn3" data-wa="500">+ 1 chai<small>500 ml</small></button></div></div>`}
  </div>`;
 }
 function todoHTML(){
- const t=ymd(),ws=DB.workouts,items=[];
- const dr=ws.filter(w=>w.ai&&!w.ai.pub).length+(DB.aiweek&&!DB.aiweek.pub?1:0);
+ const t=ymd(),y=addD(t,-1),ws=DB.workouts,items=[];
+ const dr=ws.filter(w=>w.ai&&!w.ai.pub).length+(DB.activities||[]).filter(a=>a.ai&&!a.ai.pub).length+(DB.aiweek&&!DB.aiweek.pub?1:0);
  if(dr)items.push({t:'warn',h:`${dr} nhận xét AI chờ duyệt`,p:'Đọc, sửa lời nhắn rồi bấm “Cho học viên xem”.',b:'Duyệt',a:'prog'});
  for(const w of ws.filter(w=>w.date>=addD(t,-7))){const pe=[];for(const e of w.entries||[])for(const x of e.sets||[])if(x.f===4)pe.push(`${EX[e.ex]?.vn||e.ex}${x.dau?' ('+String(x.dau).toLowerCase()+')':''}`);
   if(pe.length)items.push({t:'bad',h:`Buổi ${fd(w.date)} có hiệp báo Đau`,p:[...new Set(pe)].join('; '),b:'Xem',a:'w:'+w.id})}
- const ck=Object.entries(DB.habits||{}).filter(([,h])=>['steps','sleep','water'].some(k=>h[k]!=null)).map(([d])=>d).concat(((DB&&DB.photos)||[]).map(p=>p.date)).sort(),lc=ck[ck.length-1];
+ const hd=hardOn(y),gymT=SCH().some(x=>x.date===t&&x.kind!=='act');
+ if(hd.length&&gymT)items.push({t:'warn',h:`Hôm qua học viên ${actTxt(hd[0]).replace(/^./,c=>c.toLowerCase())}`,p:'Hôm nay có buổi gym: nếu chân còn mỏi, giảm khoảng 10% tạ các bài chân.'});
+ const dm=Math.max(HB(t).doms||0,HB(y).doms||0);if(dm>=4)items.push({t:'warn',h:`Học viên mỏi cơ ${dm}/5`,p:'Giảm tạ buổi tới, nhắc giãn cơ và ngủ đủ.'});
+ const miss=SCH().filter(x=>x.kind==='act'&&x.date<t&&x.date>=addD(t,-3)&&!(DB.activities||[]).some(a=>a.plan===x.id));
+ if(miss.length)items.push({t:'info',h:`${miss.length} lần vận động PT giao chưa ghi`,p:miss.map(x=>`${fd(x.date)}: ${actTxt(x.act||{})}`).join('; '),b:'Lịch',a:'sched'});
+ const ck=Object.entries(DB.habits||{}).filter(([,h])=>['steps','sleep','water','doms'].some(k=>h[k]!=null)).map(([d])=>d).concat(((DB&&DB.photos)||[]).map(p=>p.date)).sort(),lc=ck[ck.length-1];
  const gap=lc?Math.round((pdt(t)-pdt(lc))/864e5):null;
  if(gap==null||gap>=2)items.push({t:'warn',h:gap==null?'Học viên chưa check-in lần nào':`Học viên ${gap} ngày chưa check-in`,p:'Nhắc học viên ghi bước chân, giờ ngủ, nước và chụp bữa ăn.'});
+ const wk=weekMin(t);if((ws.length||(DB.activities||[]).length)&&wk<150)items.push({t:'info',h:`Vận động 7 ngày: ${wk} phút`,p:'Dưới khuyến nghị 150 phút — giao thêm 2–3 lần đi bộ nhanh 30 phút.',b:'Giao',a:'assign'});
  const k=pkgInfo();if(k.warn)items.push({t:'bad',h:k.left<=0?'Gói đã dùng hết':`Gói còn ${k.left} buổi${k.days!=null?` · ${k.days>=0?`hết hạn sau ${k.days} ngày`:'đã hết hạn'}`:''}`,p:'Trao đổi gia hạn với học viên.',b:'Sửa gói',a:'me'});
  const lm=DB.measures.length?DB.measures[DB.measures.length-1].date:null,mg=lm?Math.round((pdt(t)-pdt(lm))/864e5):null;
  if(mg==null||mg>=14)items.push({t:'info',h:mg==null?'Chưa có số đo':`Đã ${mg} ngày chưa đo`,p:'Đo cân, eo, mông, đùi mỗi 2 tuần, buổi sáng trước khi ăn.',b:'Thêm',a:'measure'});
  const pri={bad:0,warn:1,info:2};items.sort((x,y)=>pri[x.t]-pri[y.t]);
  return `<div class="card"><h2>Việc cần làm</h2>${items.length?`<ul class="ev todo">${items.map(o=>`<li class="${o.t}"><div><b>${esc(o.h)}</b><span>${esc(o.p)}</span></div>${o.b?`<button class="btn3" data-todo="${esc(o.a)}">${o.b}</button>`:''}</li>`).join('')}</ul>`:'<p class="mu" style="margin:6px 0 0">Mọi thứ đều ổn — không có việc cần xử lý.</p>'}</div>`;
 }
+const STR=[['w_cc','',45],['w_stc','',45],['w_stq','chân trái',30],['w_stq','chân phải',30],['w_sth','',45],['w_stg','chân trái',30],['w_stg','chân phải',30],['w_sthf','chân trái',30],['w_sthf','chân phải',30],['w_stch','',30]];
+const STRP=5;let SP=null;
+function stretchSheet(){
+ const total=Math.round(STR.reduce((a,x)=>a+x[2]+STRP,0)/60),uq=[...new Set(STR.map(x=>x[0]))];
+ sheet(`Giãn cơ ${total} phút`,`<p class="mu" style="margin:0 0 12px">${STR.length} động tác nhẹ, làm được ngay trên thảm hoặc sàn nhà. Giữ yên, thở đều — chỉ căng nhẹ, không đau.</p>
+  <div class="wul">${uq.map((id,i)=>{const n=STR.filter(x=>x[0]===id);return `<div class="wui"><div class="thumb">${svgFig(id,i)}</div><div><b>${esc(EX[id].vn)}</b><span class="mu">${n[0][2]} giây${n.length>1?' mỗi bên':''}</span></div></div>`}).join('')}</div>
+  <button class="btn" id="spgo" style="margin-top:14px">Bắt đầu</button>`,b=>{
+  b.addEventListener('click',ev=>{
+   if(ev.target.closest('#spgo')){audioInit();awake(true);SP={b,i:0,ph:'prep',end:Date.now()+STRP*1000,left:0,pause:false,lb:'',t:setInterval(spTick,250)};spDraw();return}
+   if(ev.target.closest('#sppause')){if(!SP)return;if(SP.pause){SP.end=Date.now()+SP.left;SP.pause=false}else{SP.left=Math.max(0,SP.end-Date.now());SP.pause=true}spDraw(true);return}
+   if(ev.target.closest('#spnext')){if(SP)spGo(SP.i+1);return}
+   if(ev.target.closest('#spprev')){if(SP)spGo(Math.max(0,SP.i-1));return}
+   if(ev.target.closest('#spdone'))closeSheet();
+  });
+ });
+}
+function spGo(i){if(!SP)return;if(i>=STR.length)return spEnd();SP.i=i;SP.ph='prep';SP.pause=false;SP.end=Date.now()+STRP*1000;spDraw()}
+function spEnd(){if(!SP)return;clearInterval(SP.t);const b=SP.b;SP=null;awake(false);beep();
+ setHabit(ymd(),{stretch:true});
+ b.innerHTML=`<div class="spp"><h3>Xong rồi ✓</h3><p class="mu">Đã ghi “Đã giãn cơ” cho hôm nay. Uống thêm một ly nước nhé.</p><button class="btn" id="spdone" style="margin-top:12px">Đóng</button></div>`;
+ if(tab==='today')render();
+}
+function spDraw(soft){if(!SP)return;const [id,side]=STR[SP.i],x=EX[id];
+ if(!soft){SP.b.innerHTML=`<div class="spp"><p class="mu" style="margin:0">Động tác ${SP.i+1}/${STR.length}</p><div class="spf">${svgFig(id,0)}</div><h3>${esc(x.vn)}${side?` · ${side}`:''}</h3><p class="mu" style="margin:0 0 4px">${esc(x.cu[1]||x.cu[0])}</p><div class="sptm" id="sptm" aria-live="off"></div><p class="mu" id="spph" style="margin:0;font-weight:700"></p><div class="track"><i id="spbar"></i></div>
+  <div class="row"><button class="btn3" id="spprev" ${SP.i?'':'disabled'}>Lùi</button><button class="btn3" id="sppause">Tạm dừng</button><button class="btn3" id="spnext">Bỏ qua</button></div></div>`;mount()}
+ const p=SP.b.querySelector('#sppause');if(p)p.textContent=SP.pause?'Tiếp tục':'Tạm dừng';spTick();
+}
+function spTick(){if(!SP)return;const sec=STR[SP.i][2],ms=SP.pause?SP.left:SP.end-Date.now(),left=Math.max(0,Math.ceil(ms/1000));
+ const tmE=SP.b.querySelector('#sptm'),ph=SP.b.querySelector('#spph'),bar=SP.b.querySelector('#spbar');
+ if(tmE)tmE.textContent=`${Math.floor(left/60)}:${pad(left%60)}`;
+ if(ph)ph.textContent=SP.pause?'Đang tạm dừng':SP.ph==='prep'?'Vào tư thế…':'Giữ yên, thở đều';
+ if(bar)bar.style.width=Math.min(100,100-left/(SP.ph==='prep'?STRP:sec)*100)+'%';
+ if(SP.pause)return;
+ const key=SP.ph+left;if(left>0&&left<=3&&SP.lb!==key){SP.lb=key;tone(SP.ph==='prep'?520:660,.08)}
+ if(ms<=0){if(SP.ph==='prep'){SP.ph='hold';SP.end=Date.now()+sec*1000;tone(880,.15)}else spGo(SP.i+1)}
+}
 VIEWS.today=()=>{
- const t=ymd(),h=HB(t),n=['steps','sleep','water'].filter(k=>h[k]!=null).length+(photosOf(t).length?1:0);
- return `<div class="hi"><h2>${isPT()?'Hôm nay':'Hôm nay của bạn'}</h2><p class="mu">${fd(t)} · ${isPT()?'học viên ':''}check-in ${n}/4 mục</p></div>
+ const t=ymd(),h=HB(t),n=['steps','sleep','water'].filter(k=>h[k]!=null).length+(photosOf(t).length?1:0)+(moveMin(t)?1:0)+(h.doms!=null?1:0);
+ return `<div class="hi"><h2>${isPT()?'Hôm nay':'Hôm nay của bạn'}</h2><p class="mu">${fd(t)} · ${isPT()?'học viên ':''}check-in ${n}/6 mục</p></div>
  ${isPT()?todoHTML():''}${schedHTML()}${checkinHTML()}${pushNudgeHTML()}`;
 };
 function todayClick(e){
@@ -975,8 +1193,17 @@ function todayClick(e){
  if(b=t.closest('[data-ckt]')){const k=b.dataset.ckt;ckOpen=ckOpen===k?null:k;render();if(ckOpen){const p=$('#ckp');if(p&&p.getBoundingClientRect().bottom>innerHeight-80)p.scrollIntoView({behavior:'smooth',block:'nearest'});if(k==='steps'){const i=$('#hsteps');if(i&&!HB(ckDate()).steps)i.focus()}}return}
  if(t.closest('#slist'))return schedSheet();
  if(t.closest('#ptedit')){ptEdit=!ptEdit;render();return}
+ if(t.closest('[data-actadd]'))return actSheet(null,null);
+ if(b=t.closest('[data-actplan]'))return actSheet(null,b.dataset.actplan);
+ if(b=t.closest('[data-acte]'))return actSheet(b.dataset.acte);
+ if(t.closest('[data-strt]'))return stretchSheet();
+ if(b=t.closest('[data-doms]')){const d=ckDate(),v=+b.dataset.doms;setHabit(d,{doms:HB(d).doms===v?'':v});render();return}
+ if(b=t.closest('[data-en]')){const d=ckDate(),v=+b.dataset.en;setHabit(d,{energy:HB(d).energy===v?'':v});render();return}
+ if(t.closest('#strtick')){const d=ckDate();setHabit(d,{stretch:HB(d).stretch?'':true});render();return}
  if(b=t.closest('[data-todo]')){const a=b.dataset.todo;
   if(a==='measure')return editMeasure(null);
+  if(a==='sched')return schedSheet();
+  if(a==='assign')return addSched('act');
   if(a==='me'){tab='me';ls.set('tab',tab);render();scrollTo(0,0);return}
   if(a.startsWith('w:'))openW=a.slice(2);
   tab='prog';ls.set('tab',tab);secOpen.h=true;render();
@@ -1088,6 +1315,7 @@ VIEWS.train=()=>{
  return `
  <div class="hi"><h2>${D&&D.day===day?`Đang tập buổi ${day}`:`Hôm nay tập buổi ${day}`}</h2><p class="mu">${lw?`Buổi gần nhất: ${esc(lw.day)} · ${fd(lw.date)}`:'Chưa có buổi nào được ghi'} · Tuần này ${wk}/3 buổi</p></div>
  <div class="seg" role="group" aria-label="Chọn buổi">${ds.map(d=>`<button data-day="${d}" aria-pressed="${d===day}"><b>Buổi ${d}</b><small>${esc(P[d].name||'')}</small></button>`).join('')}</div>
+ ${loadNote()}
  <div class="sum"><div><b>${doneN}/${totN}</b><span>hiệp đã xong</span></div><div><b>${mins}<small class="u"> phút</small></b><span>thời gian tập</span></div><div><b>${k.total?k.left:'—'}</b><span>buổi còn trong gói</span></div></div>
  <button class="card metab" id="tmeta"><span class="sp">${fd((D&&D.day===day&&D.date)||ymd())} · ${(D&&D.day===day?D.withPt:isPT())?'Có PT kèm':'Tự tập'}</span><span class="mu">Sửa ›</span></button>
  <details class="card fold" data-wu ${wuOpen?'open':''}><summary><h3>Khởi động 7 phút</h3><span class="mu" id="wuc">${Object.values((D&&D.day===day&&D.warm)||{}).filter(Boolean).length}/${WU.length}</span></summary><p class="mu" style="margin:4px 0 0;font-size:14px">Bấm vào hình để xem cách làm.</p><div class="wul">${WU.map((w,i)=>`<div class="wui"><button class="thumb" data-info="${w.id}" aria-label="Xem cách làm ${esc(EX[w.id].vn)}">${svgFig(w.id,i)}</button><div><b>${esc(EX[w.id].vn)}</b><span class="mu">${w.d}</span></div><button class="dn" data-warm="${i}" aria-pressed="${!!(D&&D.day===day&&D.warm[i])}" aria-label="Xong ${esc(EX[w.id].vn)}">${ICO.chk}</button></div>`).join('')}</div></details>
@@ -1117,6 +1345,9 @@ function exLog(day,it,i){
  </article>`;
 }
 function curDay(){return (D&&D.day)||selDay||nextDay()}
+function loadNote(){const t=ymd(),y=addD(t,-1),hd=hardOn(y),dm=Math.max(HB(t).doms||0,HB(y).doms||0);
+ if(!hd.length&&dm<4)return '';
+ return `<p class="pn" style="margin:0 0 12px">${hd.length?`Hôm qua: ${esc(actTxt(hd[0]))}. `:''}${dm>=4?`Mỏi cơ ${dm}/5. `:''}Nếu chân còn mỏi, giảm khoảng 10% tạ các bài chân và giữ cảm giác “Vừa”.</p>`}
 let wuOpen=false,fhOpen=null;
 function editMeta(){
  const day=curDay(),cur=D&&D.day===day?D:null,date=(cur&&cur.date)||ymd(),wpt=cur?cur.withPt:isPT();
@@ -1388,6 +1619,18 @@ function evaluate(){
   if(pr.length>=3){const a=av(pr);if(a<G.prot*.8)out.push({t:'warn',h:`Đạm TB ≈ ${Math.round(a)} g/ngày (mục tiêu ${G.prot} g)`,p:'Thiếu đạm khó giữ cơ mông – lưng khi giảm mỡ. Thêm 1 nguồn đạm mỗi bữa: trứng, ức gà, cá, đậu phụ, sữa chua Hy Lạp.'});else if(a>=G.prot*.9)out.push({t:'good',h:`Đạm TB ≈ ${Math.round(a)} g/ngày`,p:'Đủ đạm để giữ cơ trong lúc giảm mỡ.'})}
   if(ws.length&&!hs.some(h=>Object.keys(h).length))out.push({t:'info',h:'Chưa check-in thói quen tuần này',p:'Ghi bước chân, giờ ngủ, nước và chụp bữa ăn ở tab Hôm nay — khoảng 10 giây mỗi ngày.'});
  }
+ {const td=ymd(),yd=addD(td,-1),d7=[0,1,2,3,4,5,6].map(i=>addD(td,-i)),wk=weekMin(td),acts=DB.activities||[];
+  if(ws.length||acts.length){if(wk<150)out.push({t:'warn',h:`Vận động 7 ngày: ${wk} phút (khuyến nghị 150–300)`,p:R('Giao thêm 2–3 lần đi bộ nhanh 30 phút: Hôm nay → Lịch → “+ Giao vận động”.','Thêm 2–3 lần đi bộ nhanh 30 phút vào ngày không tập gym.')});
+   else out.push({t:'good',h:`Vận động 7 ngày: ${wk} phút`,p:'Đạt khuyến nghị 150–300 phút mỗi tuần — rất tốt cho giảm mỡ.'})}
+  const active=d=>DB.workouts.some(w=>w.date===d)||actsOf(d).some(a=>(a.rpe||2)>=2);
+  if(d7.every(active))out.push({t:'warn',h:'7 ngày liền không có ngày nghỉ',p:'Cơ cần nghỉ để săn lại — xếp 1 ngày chỉ đi bộ nhẹ và giãn cơ.'});
+  const hd=hardOn(yd),gymT=SCH().some(x=>x.date===td&&x.kind!=='act');
+  if(hd.length&&gymT)out.push({t:'warn',h:`Hôm qua: ${actTxt(hd[0])} — hôm nay có buổi gym`,p:'Nếu chân còn mỏi, giảm khoảng 10% tạ các bài chân và giữ cảm giác “Vừa”.'});
+  const dm=[HB(td).doms,HB(yd).doms].filter(v=>v!=null);if(dm.some(v=>v>=4))out.push({t:'warn',h:`Mỏi cơ nhiều (${Math.max(...dm)}/5)`,p:'Giảm tạ buổi tới, giãn cơ 7 phút mỗi tối và ngủ đủ 7–8 giờ.'});
+  const lowE=d7.slice(0,5).filter(d=>HB(d).energy===1).length;if(lowE>=3)out.push({t:'info',h:`${lowE}/5 ngày gần đây thấy mệt`,p:'Xem lại giấc ngủ và ăn đủ; buổi tới giữ tạ, chưa tăng.'});
+  const pl=SCH().filter(x=>x.kind==='act'&&x.date<td&&x.date>=addD(td,-14)),dn=pl.filter(x=>acts.some(a=>a.plan===x.id));
+  if(pl.length>=2)out.push({t:dn.length/pl.length<.6?'warn':'good',h:`Vận động PT giao: làm ${dn.length}/${pl.length} lần (2 tuần)`,p:dn.length/pl.length<.6?R('Giao mục tiêu nhỏ hơn hoặc đổi sang hoạt động học viên thích.','Chọn giờ cố định cho vận động PT giao, đặt nhắc trên điện thoại.'):'Duy trì tốt — giữ nhịp này.'});
+ }
  const lastM=DB.measures.length?DB.measures[DB.measures.length-1].date:null;
  if(lastM){const ago=Math.round((today-pdt(lastM))/864e5);if(ago>14)out.push({t:'warn',h:`Đã ${ago} ngày chưa đo`,p:'Đo lại buổi sáng, trước khi ăn — bấm “Thêm số đo”.'})}
  const k=pkgInfo();if(k.warn)out.push({t:'bad',h:k.left<=0?'Gói đã dùng hết':`Gói sắp hết: còn ${k.left} buổi`,p:R('Nhắc học viên gia hạn để không đứt lịch tập.','Trao đổi với PT để gia hạn, tránh đứt lịch tập.')});
@@ -1470,6 +1713,7 @@ VIEWS.prog=()=>{
  </div>
  ${aiCardHTML()}
  ${habitCardHTML()}
+ ${moveCardHTML()}
  <div class="card">
   <div class="row"><h2 class="sp">Số đo</h2><button class="btn3" id="madd">+ Thêm số đo</button></div>
   <div class="chips" style="margin-top:10px">${MET.map(([k,l])=>`<button class="fchip" data-met="${k}" aria-pressed="${k===metric}">${l}</button>`).join('')}</div>
@@ -1502,6 +1746,17 @@ function habitCardHTML(){
  ${rows.map(r=>`<tr><td>${r.d===t?'Hôm nay':fd(r.d)}</td>${cell(r.h.steps,G.steps,st)}${cell(r.h.sleep,G.sleep,sl)}${cell(r.h.water,G.water,wl)}${pv(r)!=null?cell(pv(r),G.prot,gp):`<td class="r mu">${r.n?r.n+' ảnh':'—'}</td>`}</tr>`).join('')}</tbody>
  <tfoot><tr><td>TB</td>${[[av(r=>r.h.steps),G.steps,st],[av(r=>r.h.sleep),G.sleep,sl],[av(r=>r.h.water),G.water,wl],[av(pv),G.prot,gp]].map(([v,g,f])=>cell(v,g,f)).join('')}</tr></tfoot></table></div>
  <p class="aim">Mục tiêu: ${thou(G.steps)} bước · ngủ ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ · ${thou(G.water)} ml nước · ${G.prot} g đạm${isPT()?' (sửa ở Hồ sơ)':''}. Đạm do Claude ước tính từ ảnh, sai số khoảng ±30%.</p></div>`;
+}
+function moveCardHTML(){
+ const t=ymd(),days=[6,5,4,3,2,1,0].map(i=>addD(t,-i));
+ const per=days.map(d=>({d,g:DB.workouts.filter(w=>w.date===d).reduce((a,w)=>a+(+w.dur||0),0),o:actsOf(d).reduce((a,x)=>a+(+x.min||0),0)}));
+ const tot=per.reduce((a,x)=>a+x.g+x.o,0),mx=Math.max(60,...per.map(x=>x.g+x.o)),rec=(DB.activities||[]).slice(0,5);
+ const hs=days.map(d=>HB(d)),dms=hs.map(h=>h.doms).filter(v=>v!=null),st=hs.filter(h=>h.stretch).length,lowE=hs.filter(h=>h.energy===1).length;
+ return `<div class="card"><div class="row"><h2 class="sp">Vận động 7 ngày</h2><span class="mu" style="font-size:14px"><b class="${tot>=150?'okc':''}">${tot}</b> / 150–300 phút</span></div>
+ <div class="wkb" role="img" aria-label="Phút vận động 7 ngày: ${per.map(x=>`${fd(x.d)} ${x.g+x.o} phút`).join(', ')}">${per.map(x=>`<div class="wkc"><em>${x.g+x.o||''}</em><div class="wks" style="height:${Math.max(3,Math.round((x.g+x.o)/mx*90))}px">${x.o?`<i class="o" style="flex:${x.o}"></i>`:''}${x.g?`<i class="g" style="flex:${x.g}"></i>`:''}</div><span>${x.d===t?'Nay':WD[pdt(x.d).getDay()]}</span></div>`).join('')}</div>
+ <p class="lg"><i class="g"></i>Gym <i class="o"></i>Ngoài phòng tập</p>
+ ${rec.length?`<p class="evh" style="margin:12px 0 0">Gần đây</p>${rec.map(a=>`<button class="arow" data-acte="${esc(a.id)}"><span><b>${esc(actTxt(a))}</b><small>${fd(a.date)}${pace(a)?' · '+pace(a):''}${a.hr?` · ${a.hr} bpm`:''}${a.ai&&!a.ai.pub&&isPT()?' · nhận xét AI chờ duyệt':''}</small>${a.ai&&a.ai.r&&(a.ai.pub||isPT())?`<em>${esc(asText(a.ai.r.nhan_xet||''))}</em>`:''}</span><span class="mu" aria-hidden="true">›</span></button>`).join('')}`:`<p class="aim">Chưa có vận động ngoài phòng tập. Ghi ở tab Hôm nay → “+ Vận động”.</p>`}
+ <p class="aim">${dms.length?`Mỏi cơ TB ${nfmt(r1(dms.reduce((a,b)=>a+b,0)/dms.length))}/5 · `:''}Giãn cơ ${st}/7 ngày${lowE?` · ${lowE} ngày thấy mệt`:''}</p></div>`;
 }
 let ro=null;
 function drawChart(){
@@ -1548,6 +1803,7 @@ function progClick(e){
  const t=e.target;let b;
  if(b=t.closest('[data-met]')){metric=b.dataset.met;$$('[data-met]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart();return}
  if(t.closest('#evall')){evAll=!evAll;render();return}
+ if(b=t.closest('[data-acte]'))return actSheet(b.dataset.acte);
  if(t.closest('#madd'))return editMeasure(null);
  if(b=t.closest('tr[data-m]'))return editMeasure(b.dataset.m);
  if(b=t.closest('[data-ai]')){const k=b.dataset.ai;if(k==='session')openW=b.dataset.id;aiRun(k,b.dataset.id);return}
@@ -1634,7 +1890,7 @@ function sheet(title,html,onMount){
  onMount&&onMount(nb);mount();
  setTimeout(()=>$('#shx').focus(),50);
 }
-function closeSheet(){const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{s.hidden=true;$('#shb').innerHTML=''},200);lastFocus&&lastFocus.focus&&lastFocus.focus()}
+function closeSheet(){if(SP){clearInterval(SP.t);SP=null;awake(false)}const s=$('#sheet');s.classList.remove('on');setTimeout(()=>{s.hidden=true;$('#shb').innerHTML=''},200);lastFocus&&lastFocus.focus&&lastFocus.focus()}
 $('#shx').addEventListener('click',closeSheet);
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
