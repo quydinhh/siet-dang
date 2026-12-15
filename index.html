@@ -50,7 +50,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     <h1>Siết dáng</h1>
     <p>Sổ tay PT – học viên: giáo án, ghi tạ từng hiệp, số đo và gói buổi tập.</p>
     <label for="lcode" class="vh">Mã truy cập</label>
-    <input id="lcode" autocapitalize="characters" spellcheck="false" placeholder="Nhập mã truy cập (VD: PT-XXXX-XXXX)" required>
+    <input id="lcode" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Nhập mã truy cập (VD: PT-XXXX-XXXX)" required>
     <button class="btn" id="lbtn">Vào app</button>
     <div class="err" id="lerr" role="alert"></div>
     <small>PT và học viên mỗi người có một mã riêng. Dữ liệu tự đồng bộ giữa hai máy.</small>
@@ -256,6 +256,8 @@ const fds=s=>{if(!s)return '—';const d=pdt(s);return `${pad(d.getDate())}/${pa
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?Math.round(n*10)/10:0};
 const nfmt=n=>String(n).replace('.',',');
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const normCode=s=>String(s||'').normalize('NFC').replace(/[Ưư]/g,'W').replace(/[Đđ]/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^0-9A-Z]/g,'');
+const showCode=c=>c.length===10?c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6):c;
 const ls={get(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(K+k)}catch(e){}}};
 const ICO={edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',chk:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
 
@@ -502,7 +504,7 @@ const saveD=()=>ls.set('draft',D);
 /* ---------- API + đồng bộ ---------- */
 async function api(method,path,body){
  let r;
- try{r=await fetch(API+path,{method,headers:{'Authorization':'Bearer '+code,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'})}
+ try{r=await fetch(API+path,{method,headers:{'Authorization':'Bearer '+encodeURIComponent(code),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'})}
  catch(e){throw Object.assign(new Error('offline'),{net:1})}
  let j={};try{j=await r.json()}catch(e){}
  if(r.status===401)throw Object.assign(new Error(j.error||'Mã không đúng'),{auth:1});
@@ -985,9 +987,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeShe
 
 /* ---------- đăng nhập ---------- */
 async function login(c){
- code=c.trim().toUpperCase();$('#lbtn').disabled=true;$('#lerr').textContent='';$('#lbtn').textContent='Đang kiểm tra…';
+ code=normCode(c);if(!code){$('#lerr').textContent='Nhập mã truy cập.';return}$('#lbtn').disabled=true;$('#lerr').textContent='';$('#lbtn').textContent='Đang kiểm tra…';
  try{const s=await api('GET','/api/state');ls.set('code',code);online=true;apply(s);render();toast(role==='pt'?'Chào PT! Dữ liệu học viên đã tải xong.':'Chào bạn! Giáo án đã sẵn sàng.')}
- catch(e){code='';$('#lerr').textContent=e.auth?'Mã không đúng — kiểm tra lại với PT.':e.net?'Không có mạng — kết nối Internet để đăng nhập lần đầu.':e.message}
+ catch(e){const got=showCode(code);code='';$('#lerr').textContent=e.auth?`Mã không đúng. App đọc được: ${got} — so lại từng ký tự (nên sao chép – dán mã).`:e.net?'Không kết nối được máy chủ — kiểm tra Internet rồi thử lại.':e.message}
  finally{$('#lbtn').disabled=false;$('#lbtn').textContent='Vào app'}
 }
 function logout(msg){
