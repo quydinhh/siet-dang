@@ -223,7 +223,24 @@ main.view{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inse
 .sg{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.35;background:var(--bl)}
 .sg b{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:var(--fd);color:#fff}
 .sg.up{background:var(--ac);color:var(--on)}.sg.up b{background:var(--on);color:var(--ac)}
-.sg.down b,.sg.stall b{background:var(--ac);color:var(--on)}
+.sg.down b,.sg.stall b,.sg.pain b{background:var(--ac);color:var(--on)}
+.sg.pain{outline:2px solid var(--ac)}
+.fl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:-2px 0 4px 42px}
+.fl button{min-height:40px;border-radius:10px;border:1.5px solid var(--ln);background:var(--bg);font-size:13px;font-weight:700;padding:0 4px}
+.fl .f1[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.fl .f2[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fl .f3[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.fl .f4[aria-pressed=true]{background:#8b1d2c;border-color:#8b1d2c;color:#fff}
+.fw{font-size:12px;font-weight:700;border-radius:5px;padding:0 4px;background:var(--ln);color:var(--ink)}
+.fw.f1{background:var(--ok);color:#fff}.fw.f3{background:var(--ac);color:var(--on)}.fw.f4{background:#8b1d2c;color:#fff}
+.ai h3{font-size:16px;margin:14px 0 2px}.ai p{margin:6px 0 0}
+.aim{font-size:13px;color:var(--mu);margin:4px 0 0}
+.pubb{font-weight:700;color:var(--ac)}.pubb.on{color:var(--ok)}
+.msg{background:var(--bl);border-radius:12px;padding:10px 12px;margin-top:12px;font-weight:600}
+.ais{border-top:1px dashed var(--ln);margin-top:12px;padding-top:6px}
+.ev .tx{color:var(--ink)!important}.nx{display:block;color:var(--ink);font-size:14px;margin-top:2px}
+.ptb.ai{background:var(--ac);color:var(--on)}
+.aib{background:var(--fd);color:#fff;border-color:var(--fd)}.aib:disabled{opacity:.7}
 .wul{display:grid;gap:8px;margin-top:10px}
 .wui{display:grid;grid-template-columns:76px minmax(0,1fr) 50px;gap:12px;align-items:center}
 .wui b{display:block;font-size:16px}.wui span{font-size:14px}
@@ -593,7 +610,7 @@ async function flush(){
 }
 function apply(s){
  role=s.role;ls.set('role',role);
- DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:s.workouts||[],measures:s.measures||[]};
+ DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:s.workouts||[],measures:s.measures||[],aiweek:s.aiweek||null};
  sortW();sortM();saveDB();lastSync=Date.now();ls.set('sync',lastSync);soft();
 }
 function soft(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#view,#shb')){dirty=true;header();return}render()}
@@ -640,6 +657,10 @@ function suggest(it){
  const mk=(kg,kind,txt,reps)=>({kg:Math.max(0,Math.round(kg*100)/100),kind,txt,reps:reps??R.lo});
  if(!H.length){const s0=startOf(it);const rr=R.lo===R.hi?R.lo:`${R.lo}–${R.hi}`;return mk(s0,'first',s0>0?`Buổi đầu: thử ${nfmt(s0)} kg${ph} × ${rr} — chỉnh để còn dư 2–3 ${unit}`:`Buổi đầu: trọng lượng cơ thể, ${rr} ${unit}, ưu tiên đúng form`)}
  const Ls=H[0].sets,top=Math.max(...Ls.map(s=>s.kg||0)),T=Ls.filter(s=>(s.kg||0)===top);
+ const hard=T.some(s=>s.f===3),easy=T.length>0&&T.every(s=>s.f===1);
+ if(Ls.some(s=>s.f===4)){const nk=top>0&&st>0?Math.max(0,top-st):top;return mk(nk,'pain',`Lần trước có hiệp báo đau → ${top>0&&st>0?`giảm còn ${nfmt(nk)} kg${ph}`:'giữ nhẹ'}, làm chậm, kiểm tra form; còn đau thì dừng và PT đổi bài`,R.lo)}
+ if(Ls.length>=sets&&Ls.every(s=>(s.kg||0)>=top&&(s.reps||0)>=R.hi)&&hard)return mk(top,'keep',`Đạt đủ ${R.hi} ${unit} nhưng có hiệp “rất nặng” → giữ ${top>0?nfmt(top)+' kg'+ph:'mức này'} thêm 1 buổi cho chắc`,R.hi);
+ if(easy&&st>0&&!(x.tb||R.sec)&&T.every(s=>(s.reps||0)>=R.lo)&&!(Ls.length>=sets&&Ls.every(s=>(s.reps||0)>=R.hi))){const nk=top>0?top+st:(x.fl||st);return mk(nk,'up',`Lần trước các hiệp đều “dễ” (còn dư nhiều) → tăng lên ${nfmt(nk)} kg${ph}`,R.lo)}
  if(Ls.length>=sets&&Ls.every(s=>(s.kg||0)>=top&&(s.reps||0)>=R.hi)){
   if(x.tb||R.sec)return mk(top,'up',`Lần trước giữ đủ ${R.hi} giây mọi hiệp → hôm nay +5 giây`,R.hi+5);
   if(st>0){const nk=top>0?top+st:(x.fl||st);return mk(nk,'up',`Tăng lên ${nfmt(nk)} kg${ph} — lần trước đạt ${R.hi} ${unit} mọi hiệp`,R.lo)}
@@ -657,7 +678,10 @@ function suggest(it){
  const best=Math.max(...T.map(s=>s.reps||0));
  return mk(top,'keep',`Giữ ${top>0?nfmt(top)+' kg'+ph:'trọng lượng cơ thể'}, cố thêm 1 ${unit} mỗi hiệp (mục tiêu ${R.hi})`,Math.min(R.hi,best+1));
 }
-const SGI={up:'↑',keep:'→',down:'↓',stall:'!',first:'★'};
+const SGI={up:'↑',keep:'→',down:'↓',stall:'!',first:'★',pain:'!'};
+const FEELS=[[1,'Dễ'],[2,'Vừa'],[3,'Rất nặng'],[4,'Đau']];
+const FEELW={1:'dễ',2:'vừa',3:'rất nặng',4:'đau'};
+const setStr=s=>`${nfmt(s.kg)}×${s.reps}${s.f?` <span class="fw f${s.f}">${FEELW[s.f]}</span>`:''}`;
 
 /* ---------- khung app ---------- */
 function showLogin(msg){$('#app').hidden=true;$('#login').hidden=false;$('#lerr').textContent=msg||'';}
@@ -709,6 +733,7 @@ VIEWS.train=()=>{
  <div class="card meta">
   <div class="row"><label for="tdate" class="mu">Ngày tập</label><input type="date" id="tdate" value="${esc((D&&D.day===day&&D.date)||ymd())}"></div>
   <label class="tog"><input type="checkbox" id="twpt" ${(D&&D.day===day?D.withPt:isPT())?'checked':''}><span>Buổi có PT kèm <span class="mu">(trừ 1 buổi trong gói)</span></span></label>
+  <p class="mu" style="margin:4px 0 0;font-size:14px">Sau mỗi hiệp bấm ✓ rồi chọn cảm giác: <b>Dễ</b> = còn dư từ 4 lần · <b>Vừa</b> = còn 2–3 · <b>Rất nặng</b> = còn 0–1 · <b>Đau</b> = đau khớp/khó chịu.</p>
  </div>
  <div class="card"><h3>Khởi động · 7 phút</h3><p class="mu" style="margin:4px 0 0;font-size:14px">Bấm vào hình để xem cách làm.</p><div class="wul">${WU.map((w,i)=>`<div class="wui"><button class="thumb" data-info="${w.id}" aria-label="Xem cách làm ${esc(EX[w.id].vn)}">${svgFig(w.id,i)}</button><div><b>${esc(EX[w.id].vn)}</b><span class="mu">${w.d}</span></div><button class="dn" data-warm="${i}" aria-pressed="${!!(D&&D.day===day&&D.warm[i])}" aria-label="Xong ${esc(EX[w.id].vn)}">${ICO.chk}</button></div>`).join('')}</div></div>
  ${pr.items.map((it,i)=>exLog(day,it,i)).join('')}
@@ -725,12 +750,12 @@ function exLog(day,it,i){
  return `<article class="card exl" data-key="${key}" data-rest="${+it.rest||0}">
  <div class="exh"><button class="thumb" data-info="${it.ex}" aria-label="Xem kỹ thuật ${esc(x.vn)}">${svgFig(it.ex,i)}</button>
   <div><h3>${esc(x.vn)}</h3><span class="tg2">${esc(x.tg)}</span><p class="rx">${+it.sets} × ${esc(it.reps)} · nghỉ ${fmtRest(+it.rest||60)}</p>
-  ${last?`<p class="last">Lần trước ${fd(last.date)}: <b>${last.sets.map(s=>`${nfmt(s.kg)}×${s.reps}`).join(' · ')}</b></p>`:''}
+  ${last?`<p class="last">Lần trước ${fd(last.date)}: <b>${last.sets.map(setStr).join(' · ')}</b></p>`:''}
   ${it.note?`<p class="pn">${esc(it.note)}</p>`:''}</div></div>
  <p class="sg ${sg.kind}"><b aria-hidden="true">${SGI[sg.kind]}</b><span>Gợi ý hôm nay: ${esc(sg.txt)}</span></p>
  <div class="sets"><div class="sh"><span>Hiệp</span><span>Tạ (kg${x.ph?'/tay':''})</span><span>${(x.tb||rng(it.reps).sec)?'Số giây':'Số lần'}</span><span></span></div>
  ${rows.map((r,j)=>{
-  return `<div class="sr${r.done?' ok':''}" data-j="${j}"><span class="n">${j+1}</span><input inputmode="decimal" data-f="kg" value="${esc(r.kg)}" placeholder="${bw?'0':nfmt(sg.kg)}" aria-label="Tạ hiệp ${j+1}"><input inputmode="numeric" data-f="reps" value="${esc(r.reps)}" placeholder="${sg.reps}" aria-label="Số lần hiệp ${j+1}"><button class="dn" data-done aria-pressed="${!!r.done}" aria-label="Xong hiệp ${j+1}">${ICO.chk}</button></div>`}).join('')}
+  return `<div class="sr${r.done?' ok':''}" data-j="${j}"><span class="n">${j+1}</span><input inputmode="decimal" data-f="kg" value="${esc(r.kg)}" placeholder="${bw?'0':nfmt(sg.kg)}" aria-label="Tạ hiệp ${j+1}"><input inputmode="numeric" data-f="reps" value="${esc(r.reps)}" placeholder="${sg.reps}" aria-label="Số lần hiệp ${j+1}"><button class="dn" data-done aria-pressed="${!!r.done}" aria-label="Xong hiệp ${j+1}">${ICO.chk}</button></div><div class="fl" data-j="${j}" role="group" aria-label="Cảm giác hiệp ${j+1}" ${r.done?'':'hidden'}>${FEELS.map(([v,l])=>`<button class="f${v}" data-feel="${v}" aria-pressed="${r.f==v}">${l}</button>`).join('')}</div>`}).join('')}
  </div>
  <div class="sa"><button class="lnk" data-addset="${key}">+ Thêm hiệp</button>${rows.length>1?`<button class="lnk mu" data-rmset="${key}">− Bớt hiệp</button>`:''}</div>
  </article>`;
@@ -742,6 +767,15 @@ function trainClick(e){
   const d=b.dataset.day;if(d===curDay())return;
   if(D&&hasDone()){toast(`Đang ghi buổi ${D.day} — hoàn thành hoặc huỷ trước khi đổi buổi.`);return}
   D=null;ls.del('draft');selDay=d;render();return;
+ }
+ if(b=t.closest('[data-feel]')){
+  const day=curDay();if(!ensureDraft(day))return;
+  const card=b.closest('.exl'),key=card.dataset.key,i=+key.split(':')[1],it=DB.program[day].items[i];
+  if(!D.sets[key])D.sets[key]=rowsFor(day,i,it).map(r=>({...r}));
+  const fl=b.closest('.fl'),j=+fl.dataset.j,s=D.sets[key][j],v=+b.dataset.feel;
+  s.f=s.f===v?0:v;fl.querySelectorAll('[data-feel]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.feel===s.f));saveD();
+  if(v===4&&s.f===4)toast('Đã ghi “Đau”. Dừng bài nếu đau nhói; PT sẽ thấy để kiểm tra form hoặc đổi bài.');
+  return;
  }
  if(b=t.closest('[data-done]')){
   const day=curDay();if(!ensureDraft(day))return;
@@ -758,13 +792,15 @@ function trainClick(e){
    const items=DB.program[day].items,lastSet=j===D.sets[key].length-1,lastEx=i===items.length-1;
    if(!(lastSet&&lastEx)){
     let nx;
-    if(!lastSet){const nr=row.nextElementSibling,k2=nr&&nr.querySelector('[data-f=kg]'),r2=nr&&nr.querySelector('[data-f=reps]');
+    if(!lastSet){const nr=row.parentElement.querySelector(`.sr[data-j="${j+1}"]`),k2=nr&&nr.querySelector('[data-f=kg]'),r2=nr&&nr.querySelector('[data-f=reps]');
      const kv=k2?(k2.value||k2.placeholder):'',rv=r2?(r2.value||r2.placeholder):'';nx=`Tiếp: hiệp ${j+2} · ${kv&&kv!=='0'?kv+' kg × ':''}${rv}`}
     else{const ni=items[i+1],nsg=suggest(ni);nx=`Tiếp: ${EX[ni.ex]?.vn||''}${nsg.kg>0?` · ${nfmt(nsg.kg)} kg`:''}`}
     startRest(+card.dataset.rest||60,lastSet?'Nghỉ trước bài tiếp theo':`Nghỉ sau hiệp ${j+1}`,nx);
    }
   }else s.done=0;
-  row.classList.toggle('ok',!!s.done);b.setAttribute('aria-pressed',!!s.done);saveD();
+  row.classList.toggle('ok',!!s.done);b.setAttribute('aria-pressed',!!s.done);
+  {const fl=row.nextElementSibling;if(fl&&fl.classList.contains('fl'))fl.hidden=!s.done}
+  saveD();
   if(!$('.hi h2').textContent.startsWith('Đang'))render();else updSum();
   return;
  }
@@ -808,7 +844,7 @@ function finish(){
  const day=curDay();
  if(!D||D.day!==day||!hasDone()){toast('Chưa tích hiệp nào — bấm ✓ sau mỗi hiệp.');return}
  const pr=DB.program[day];
- const entries=pr.items.map((it,i)=>({ex:it.ex,sets:(D.sets[day+':'+i]||[]).filter(s=>s.done).map(s=>({kg:num(s.kg),reps:Math.round(num(s.reps))}))})).filter(e=>e.sets.length);
+ const entries=pr.items.map((it,i)=>({ex:it.ex,sets:(D.sets[day+':'+i]||[]).filter(s=>s.done).map(s=>s.f?{kg:num(s.kg),reps:Math.round(num(s.reps)),f:+s.f}:{kg:num(s.kg),reps:Math.round(num(s.reps))})})).filter(e=>e.sets.length);
  const w={id:uid('w'),date:D.date||ymd(),day,withPt:!!D.withPt,entries,note:D.note||'',dur:Math.min(240,Math.round((Date.now()-D.start)/60000)),cardio:!!D.cardio,warm:Object.values(D.warm||{}).filter(Boolean).length>=3,by:role};
  DB.workouts.push(w);sortW();saveDB();
  queue({m:'POST',p:'/api/workouts',b:w});
@@ -947,18 +983,67 @@ function evaluate(){
  if(stall.length)out.push({t:'warn',h:`${stall.length} bài đang chững`,p:`${stall.map(id=>EX[id]?.vn||id).join(', ')}: giảm ~10% tạ rồi tăng lại, hoặc đổi bài tương tự.`});
  const sw=series('weight'),sa=series('waist');
  if(sw.length>=2){
-  const days=Math.max(1,(pdt(sw[sw.length-1].d)-pdt(sw[0].d))/864e5),weeks=Math.max(1,days/7),dw=r1(sw[sw.length-1].v-sw[0].v),rate=r1(dw/weeks);
-  const dwa=sa.length>=2?r1(sa[sa.length-1].v-sa[0].v):null;
+  const days=Math.max(1,(pdt(sw[sw.length-1].d)-pdt(sw[0].d))/864e5),weeks=Math.max(1,days/7);
+  const slope=ser=>{const t0=pdt(ser[0].d)/1,xs=ser.map(p=>(pdt(p.d)-t0)/864e5),ys=ser.map(p=>p.v),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,den=xs.reduce((a,x)=>a+(x-mx)**2,0);return den?xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/den:0};
+  const dw=sw.length>=3?r1(slope(sw)*days):r1(sw[sw.length-1].v-sw[0].v),rate=r1(dw/weeks);
+  const dwa=sa.length>=3?r1(slope(sa)*Math.max(1,(pdt(sa[sa.length-1].d)-pdt(sa[0].d))/864e5)):sa.length>=2?r1(sa[sa.length-1].v-sa[0].v):null;
   if(rate<-0.75)out.push({t:'warn',h:`Giảm cân hơi nhanh: ${nfmt(rate)} kg/tuần`,p:'Ăn thêm 100–200 kcal/ngày (ưu tiên đạm) để giữ cơ mông – lưng.'});
   else if(dwa!=null&&dwa<0&&Math.abs(rate)<=0.15)out.push({t:'good',h:`Eo giảm ${nfmt(-dwa)} cm, cân gần như giữ nguyên`,p:'Mỡ giảm mà cơ được giữ — đúng mục tiêu siết dáng.'});
   else if(rate<0)out.push({t:'good',h:`Cân giảm ${nfmt(-dw)} kg (${nfmt(-rate)} kg/tuần)`,p:`Tốc độ hợp lý${dwa!=null?`; vòng eo ${dwa<0?'giảm '+nfmt(-dwa):'đổi '+nfmt(dwa)} cm`:''}. 0,2–0,5 kg/tuần là đẹp.`});
   else if(weeks>=3&&(dwa==null||dwa>=0))out.push({t:'warn',h:`Cân và eo chững ${Math.round(weeks)} tuần`,p:'Bớt khoảng 150 kcal/ngày hoặc thêm 2.000 bước/ngày, giữ nguyên lịch tạ.'});
   else out.push({t:'info',h:`Cân ${dw>=0?'+':''}${nfmt(dw)} kg so với lần đo đầu`,p:'Cần thêm vài lần đo để thấy xu hướng rõ.'});
  }else out.push({t:'info',h:'Cần thêm số đo',p:'Đo cân, eo, mông, đùi mỗi 2 tuần để app đánh giá xu hướng.'});
+ {const s14=ymd(new Date(today.getFullYear(),today.getMonth(),today.getDate()-14)),rec=ws.filter(w=>w.date>=s14),pain={},cnt={1:0,2:0,3:0,4:0};let n=0;
+  for(const w of rec)for(const e of w.entries||[])for(const x of e.sets||[])if(x.f){n++;cnt[x.f]++;if(x.f===4)pain[e.ex]=(pain[e.ex]||0)+1}
+  const pk=Object.keys(pain);if(pk.length)out.push({t:'warn',h:`Có hiệp báo đau trong 2 tuần qua`,p:`${pk.map(id=>`${EX[id]?.vn||id} (${pain[id]} hiệp)`).join(', ')}: PT kiểm tra form, giảm tạ hoặc đổi bài; đau kéo dài thì nên đi khám.`});
+  if(n>=8&&cnt[3]/n>0.4)out.push({t:'warn',h:`${Math.round(cnt[3]/n*100)}% hiệp “rất nặng”`,p:'Đang tập sát giới hạn — giữ tạ, ưu tiên form và ngủ đủ để tránh chấn thương.'});
+  else if(n>=8&&cnt[1]/n>0.5)out.push({t:'info',h:`${Math.round(cnt[1]/n*100)}% hiệp “dễ”`,p:'Còn dư sức nhiều — có thể tăng tạ nhanh hơn theo gợi ý.'});}
  const lastM=DB.measures.length?DB.measures[DB.measures.length-1].date:null;
  if(lastM){const ago=Math.round((today-pdt(lastM))/864e5);if(ago>14)out.push({t:'warn',h:`Đã ${ago} ngày chưa đo`,p:'Đo lại buổi sáng, trước khi ăn — bấm “Thêm số đo”.'})}
  const k=pkgInfo();if(k.warn)out.push({t:'warn',h:k.left<=0?'Gói đã dùng hết':`Gói sắp hết: còn ${k.left} buổi`,p:'Nhắc học viên gia hạn để không đứt lịch tập.'});
  return {wk,start,out,prog:prog.sort((a,b)=>b.pct-a.pct)};
+}
+
+/* ---------- AI ---------- */
+let aiBusy=null,openW=null,amT=null;
+const asText=v=>v==null?'':typeof v==='object'?Object.values(v).map(asText).filter(Boolean).join(': '):String(v);
+const aiList=(title,arr,cls)=>Array.isArray(arr)&&arr.length?`<h3>${title}</h3><ul class="ev">${arr.map(x=>`<li class="${cls}"><div><span class="tx">${esc(asText(x))}</span></div></li>`).join('')}</ul>`:'';
+const aiMeta=a=>`<p class="aim">${fds(String(a.at||'').slice(0,10))} · ${esc(a.model||'AI')}${a.r&&a.r.diem!=null?` · <b>${esc(asText(a.r.diem))}/10</b>`:''}${isPT()?` · <span class="pubb ${a.pub?'on':''}">${a.pub?'Học viên đang xem':'Bản nháp — học viên chưa thấy'}</span>`:''}</p>`;
+function aiWeekHTML(a){const r=a.r||{};
+ return aiMeta(a)+(r.tong_quan?`<p>${esc(asText(r.tong_quan))}</p>`:'')+aiList('Tiến bộ',r.tien_bo,'good')+aiList('Cần sửa',r.van_de,'warn')
+ +(Array.isArray(r.ke_hoach_tuan_toi)&&r.ke_hoach_tuan_toi.length?`<h3>Kế hoạch tuần tới</h3><ul class="ev">${r.ke_hoach_tuan_toi.map(k=>`<li class="info"><div><b>${esc(asText(k&&k.bai))}</b><span>${esc(asText(k&&k.viec!=null?k.viec:k))}</span></div></li>`).join('')}</ul>`:'')
+ +aiList('Đề xuất chỉnh giáo án',r.dieu_chinh_giao_an,'info')
+ +(r.dinh_duong_sinh_hoat?`<h3>Dinh dưỡng & sinh hoạt</h3><p>${esc(asText(r.dinh_duong_sinh_hoat))}</p>`:'')
+ +(isPT()?`<div class="fld" style="margin:14px 0 0"><label for="aimsg">Lời nhắn cho học viên (sửa được trước khi gửi)</label><textarea id="aimsg" maxlength="800">${esc(asText(r.loi_nhan_hoc_vien))}</textarea></div>`
+   :(r.loi_nhan_hoc_vien?`<div class="msg">${esc(asText(r.loi_nhan_hoc_vien))}</div>`:''));}
+function aiSessHTML(w){const a=w.ai,r=a.r||{};
+ return `<div class="ais">${aiMeta(a)}${r.tong_quan?`<p>${esc(asText(r.tong_quan))}</p>`:''}
+ ${Array.isArray(r.bai)&&r.bai.length?`<ul class="ev">${r.bai.map(b=>{const dg=asText(b&&b.danh_gia);return `<li class="${/tốt/i.test(dg)?'good':/chú ý|cần/i.test(dg)?'warn':'info'}"><div><b>${esc(EX[b&&b.ma]?.vn||asText(b&&b.ma))}${dg?` · ${esc(dg)}`:''}</b><span>${esc(asText(b&&b.nhan_xet))}${b&&b.lan_toi?` <b class="nx">Lần tới: ${esc(asText(b.lan_toi))}</b>`:''}</span></div></li>`}).join('')}</ul>`:''}
+ ${aiList('Cảnh báo',r.canh_bao,'warn')}${r.loi_nhan_hoc_vien?`<div class="msg">${esc(asText(r.loi_nhan_hoc_vien))}</div>`:''}</div>`;}
+async function aiRun(kind,id){
+ if(aiBusy)return;
+ if(OUT.length){await flush();if(OUT.length){toast('Đang chờ gửi dữ liệu lên máy chủ — thử lại khi có mạng.');return}}
+ aiBusy=kind+(id||'');render();
+ try{
+  const names=Object.fromEntries(Object.keys(EX).filter(k=>!k.startsWith('w_')).map(k=>[k,EX[k].vn]));
+  const r=await api('POST','/api/ai/'+kind,kind==='week'?{names,rules:evaluate().out.map(o=>o.h+' — '+o.p)}:{id,names});
+  if(kind==='week')DB.aiweek=r.ai;else{const w=DB.workouts.find(x=>x.id===id);if(w)w.ai=r.ai}
+  saveDB();aiBusy=null;render();toast('AI đã phân tích xong. Đọc lại rồi bấm “Cho học viên xem” nếu đồng ý.');
+ }catch(e){aiBusy=null;render();toast(e.net?'Cần có mạng để dùng AI.':e.message)}
+}
+function aiCardHTML(){
+ const a=DB.aiweek;
+ if(!isPT())return a?`<div class="card ai"><h2>Nhận xét của PT & AI</h2>${aiWeekHTML(a)}</div>`:'';
+ const busy=aiBusy==='week';
+ return `<div class="card ai"><div class="row"><h2 class="sp">AI đánh giá 4 tuần</h2></div>
+ ${a?aiWeekHTML(a):`<p class="mu" style="margin:6px 0 0">AI đọc toàn bộ hiệp, cảm giác, ghi chú và số đo 4 tuần gần nhất để chấm tiến độ và lên kế hoạch tuần tới. Bản nháp chỉ PT thấy cho tới khi bấm “Cho học viên xem”.</p>`}
+ <div class="row" style="margin-top:12px">${a?`<button class="btn3" data-aipub="week">${a.pub?'Ẩn khỏi học viên':'Cho học viên xem'}</button>`:''}<span class="sp"></span><button class="btn3 aib" data-ai="week" ${busy?'disabled':''}>${busy?'AI đang phân tích… (20–60 giây)':a?'Phân tích lại':'Phân tích bằng AI'}</button></div>
+ <p class="aim" style="margin-top:8px">AI gợi ý dựa trên số liệu; PT là người quyết định cuối cùng.</p></div>`;
+}
+function aiWorkoutHTML(w){
+ const busy=aiBusy==='session'+w.id;
+ if(!isPT())return w.ai?aiSessHTML(w):'';
+ return `${w.ai?aiSessHTML(w):''}<div class="row" style="margin-top:10px">${w.ai?`<button class="btn3" data-aipub="${esc(w.id)}">${w.ai.pub?'Ẩn khỏi học viên':'Cho học viên xem'}</button>`:''}<span class="sp"></span><button class="btn3 aib" data-ai="session" data-id="${esc(w.id)}" ${busy?'disabled':''}>${busy?'AI đang phân tích…':w.ai?'AI phân tích lại':'AI nhận xét buổi này'}</button></div>`;
 }
 
 /* ---------- TAB: Tiến độ ---------- */
@@ -978,6 +1063,7 @@ VIEWS.prog=()=>{
   <ul class="ev">${EV.out.map(o=>`<li class="${o.t}"><div><b>${esc(o.h)}</b><span>${esc(o.p)}</span></div></li>`).join('')}</ul>
   ${EV.prog.length?`<p class="sec" style="margin:16px 0 0">Tiến bộ sức mạnh so với lần đầu</p><div class="bars">${EV.prog.slice(0,6).map(p=>`<div class="br"><span>${esc(EX[p.id]?.vn||p.id)}</span><span class="tr2"><i style="width:${Math.max(3,Math.abs(p.pct)/mx*100)}%"></i></span><em>${p.pct>0?'+':''}${p.pct}%</em></div>`).join('')}</div>`:''}
  </div>
+ ${aiCardHTML()}
  <div class="stats">
   <div class="st"><span>Tuần này</span><b>${wk}/3</b><span>buổi</span></div>
   <div class="st"><span>Tháng này</span><b>${mo}</b><span>buổi · tổng ${ws.length}</span></div>
@@ -996,9 +1082,10 @@ VIEWS.prog=()=>{
  ${exs.map(id=>{const l=lastOf(id),b=bestOf(id),it=DAYS().flatMap(d=>DB.program[d].items).find(i=>i.ex===id),g=it?suggest(it):null;return `<tr><td>${esc(EX[id]?.vn||id)}</td><td>${l?`${nfmt(Math.max(...l.sets.map(s=>s.kg)))} kg <span class="mu">· ${fd(l.date)}</span>`:'<span class="mu">chưa tập</span>'}</td><td class="r">${b?`<b>${nfmt(b.kg)}</b>×${b.reps}`:'—'}</td><td class="r">${g?`${g.kg>0?nfmt(g.kg):'—'} ${SGI[g.kind]}`:''}</td></tr>`}).join('')}
  </tbody></table></div></div>
  <p class="sec">Lịch sử buổi tập (${ws.length})</p>
- ${ws.length?ws.slice(0,60).map(w=>`<details class="card wh"><summary><div><h3>${fd(w.date)} · Buổi ${esc(w.day)}${w.withPt?'<span class="ptb">PT</span>':'<span class="ptb hv">Tự tập</span>'}</h3><p>${wSets(w)} hiệp · ${wVol(w).toLocaleString('vi-VN')} kg tổng${w.dur?` · ${w.dur} phút`:''}${w.cardio?' · có cardio':''}</p></div><span class="mu" aria-hidden="true">›</span></summary>
-  <ul class="wl">${(w.entries||[]).map(e=>`<li><b>${esc(EX[e.ex]?.vn||e.ex)}</b><br><span class="mu">${(e.sets||[]).map(s=>`${nfmt(s.kg)}kg×${s.reps}`).join(' · ')}</span></li>`).join('')}</ul>
+ ${ws.length?ws.slice(0,60).map(w=>`<details class="card wh" data-w="${esc(w.id)}" ${openW===w.id?'open':''}><summary><div><h3>${fd(w.date)} · Buổi ${esc(w.day)}${w.withPt?'<span class="ptb">PT</span>':'<span class="ptb hv">Tự tập</span>'}${w.ai?'<span class="ptb ai">AI</span>':''}</h3><p>${wSets(w)} hiệp · ${wVol(w).toLocaleString('vi-VN')} kg tổng${w.dur?` · ${w.dur} phút`:''}${w.cardio?' · có cardio':''}</p></div><span class="mu" aria-hidden="true">›</span></summary>
+  <ul class="wl">${(w.entries||[]).map(e=>`<li><b>${esc(EX[e.ex]?.vn||e.ex)}</b><br><span class="mu">${(e.sets||[]).map(setStr).join(' · ')}</span></li>`).join('')}</ul>
   ${w.note?`<p class="pn" style="margin-top:10px">${esc(w.note)}</p>`:''}
+  ${aiWorkoutHTML(w)}
   ${canDel(w)?`<p style="margin:8px 0 0;text-align:right"><button class="lnk mu" data-wdel="${esc(w.id)}">Xoá buổi này</button></p>`:''}
  </details>`).join(''):`<div class="card empty">Chưa có buổi nào. Ghi buổi đầu tiên ở tab Tập.</div>`}`;
 };
@@ -1048,6 +1135,12 @@ function progClick(e){
  if(b=t.closest('[data-met]')){metric=b.dataset.met;$$('[data-met]').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChart();return}
  if(t.closest('#madd'))return editMeasure(null);
  if(b=t.closest('tr[data-m]'))return editMeasure(b.dataset.m);
+ if(b=t.closest('[data-ai]')){const k=b.dataset.ai;if(k==='session')openW=b.dataset.id;aiRun(k,b.dataset.id);return}
+ if(b=t.closest('[data-aipub]')){
+  const k=b.dataset.aipub;
+  if(k==='week'){if(!DB.aiweek)return;DB.aiweek.pub=!DB.aiweek.pub;saveDB();queue({m:'PUT',p:'/api/doc/aiweek',b:{data:DB.aiweek}});render();toast(DB.aiweek.pub?'Học viên đã xem được đánh giá tuần.':'Đã ẩn đánh giá khỏi học viên.');return}
+  const w=DB.workouts.find(x=>x.id===k);if(!w||!w.ai)return;openW=k;w.ai.pub=!w.ai.pub;saveDB();queue({m:'POST',p:'/api/workouts',b:w});render();toast(w.ai.pub?'Học viên đã xem được nhận xét buổi này.':'Đã ẩn nhận xét khỏi học viên.');return;
+ }
  if(b=t.closest('[data-wdel]')){
   if(!b.dataset.c){b.dataset.c=1;b.textContent='Bấm lần nữa để xoá';return}
   const id=b.dataset.wdel;DB.workouts=DB.workouts.filter(w=>w.id!==id);saveDB();queue({m:'DELETE',p:'/api/workouts/'+encodeURIComponent(id)});render();toast('Đã xoá buổi tập.');
@@ -1146,7 +1239,9 @@ $('#view').addEventListener('click',e=>{
  const i=e.target.closest('[data-info]');if(i&&!e.target.closest('.lit')){showInfo(i.dataset.info);return}
  ({train:trainClick,plan:planClick,prog:progClick,me:meClick})[tab](e);
 });
-$('#view').addEventListener('input',e=>{if(tab==='train')trainInput(e);if(tab==='plan')planInput(e)});
+$('#view').addEventListener('input',e=>{if(tab==='train')trainInput(e);if(tab==='plan')planInput(e);
+ if(e.target.id==='aimsg'&&DB.aiweek&&isPT()){DB.aiweek.r=DB.aiweek.r||{};DB.aiweek.r.loi_nhan_hoc_vien=e.target.value.slice(0,800);saveDB();clearTimeout(amT);amT=setTimeout(()=>queue({m:'PUT',p:'/api/doc/aiweek',b:{data:DB.aiweek}}),900)}});
+$('#view').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details[data-w]')){if(d.open)openW=d.dataset.w;else if(openW===d.dataset.w)openW=null}},true);
 $('#view').addEventListener('change',e=>{if(tab==='train'&&(e.target.id==='twpt'||e.target.id==='tdate'))trainInput(e)});
 
 if(code&&DB){render();flush()}else if(code){showLogin();login(code)}else showLogin();
