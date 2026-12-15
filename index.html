@@ -1006,6 +1006,8 @@ function evaluate(){
 
 /* ---------- AI ---------- */
 let aiBusy=null,openW=null,amT=null;
+const AI_INSTANT=false; /* true = bật nút phân tích ngay (cần credit Neon AI Gateway) */
+const AI_SCHED='Claude tự nhận xét các buổi mới lúc khoảng 20:50 mỗi tối và đánh giá 4 tuần vào 20:52 tối Chủ nhật.';
 const asText=v=>v==null?'':typeof v==='object'?Object.values(v).map(asText).filter(Boolean).join(': '):String(v);
 const aiList=(title,arr,cls)=>Array.isArray(arr)&&arr.length?`<h3>${title}</h3><ul class="ev">${arr.map(x=>`<li class="${cls}"><div><span class="tx">${esc(asText(x))}</span></div></li>`).join('')}</ul>`:'';
 const aiMeta=a=>`<p class="aim">${fds(String(a.at||'').slice(0,10))} · ${esc(a.model||'AI')}${a.r&&a.r.diem!=null?` · <b>${esc(asText(a.r.diem))}/10</b>`:''}${isPT()?` · <span class="pubb ${a.pub?'on':''}">${a.pub?'Học viên đang xem':'Bản nháp — học viên chưa thấy'}</span>`:''}</p>`;
@@ -1036,14 +1038,15 @@ function aiCardHTML(){
  if(!isPT())return a?`<div class="card ai"><h2>Nhận xét của PT & AI</h2>${aiWeekHTML(a)}</div>`:'';
  const busy=aiBusy==='week';
  return `<div class="card ai"><div class="row"><h2 class="sp">AI đánh giá 4 tuần</h2></div>
- ${a?aiWeekHTML(a):`<p class="mu" style="margin:6px 0 0">AI đọc toàn bộ hiệp, cảm giác, ghi chú và số đo 4 tuần gần nhất để chấm tiến độ và lên kế hoạch tuần tới. Bản nháp chỉ PT thấy cho tới khi bấm “Cho học viên xem”.</p>`}
- <div class="row" style="margin-top:12px">${a?`<button class="btn3" data-aipub="week">${a.pub?'Ẩn khỏi học viên':'Cho học viên xem'}</button>`:''}<span class="sp"></span><button class="btn3 aib" data-ai="week" ${busy?'disabled':''}>${busy?'AI đang phân tích… (20–60 giây)':a?'Phân tích lại':'Phân tích bằng AI'}</button></div>
- <p class="aim" style="margin-top:8px">AI gợi ý dựa trên số liệu; PT là người quyết định cuối cùng.</p></div>`;
+ ${a?aiWeekHTML(a):`<p class="mu" style="margin:6px 0 0">Claude đọc toàn bộ hiệp, cảm giác, ghi chú và số đo 4 tuần gần nhất để chấm tiến độ và lên kế hoạch tuần tới. Bản nháp chỉ PT thấy cho tới khi bấm “Cho học viên xem”.</p>`}
+ <div class="row" style="margin-top:12px">${a?`<button class="btn3" data-aipub="week">${a.pub?'Ẩn khỏi học viên':'Cho học viên xem'}</button>`:''}<span class="sp"></span>${AI_INSTANT?`<button class="btn3 aib" data-ai="week" ${busy?'disabled':''}>${busy?'AI đang phân tích… (20–60 giây)':a?'Phân tích lại':'Phân tích bằng AI'}</button>`:''}</div>
+ <p class="aim" style="margin-top:8px">${AI_INSTANT?'':AI_SCHED+' Muốn có ngay: nhắn Claude “đánh giá học viên”. '}AI gợi ý dựa trên số liệu; PT là người quyết định cuối cùng.</p></div>`;
 }
 function aiWorkoutHTML(w){
  const busy=aiBusy==='session'+w.id;
  if(!isPT())return w.ai?aiSessHTML(w):'';
- return `${w.ai?aiSessHTML(w):''}<div class="row" style="margin-top:10px">${w.ai?`<button class="btn3" data-aipub="${esc(w.id)}">${w.ai.pub?'Ẩn khỏi học viên':'Cho học viên xem'}</button>`:''}<span class="sp"></span><button class="btn3 aib" data-ai="session" data-id="${esc(w.id)}" ${busy?'disabled':''}>${busy?'AI đang phân tích…':w.ai?'AI phân tích lại':'AI nhận xét buổi này'}</button></div>`;
+ if(!AI_INSTANT&&!w.ai)return `<p class="aim" style="margin-top:10px">Chưa có nhận xét AI — Claude sẽ nhận xét buổi này lúc khoảng 20:50 tối (buổi trong 3 ngày gần nhất).</p>`;
+ return `${w.ai?aiSessHTML(w):''}<div class="row" style="margin-top:10px">${w.ai?`<button class="btn3" data-aipub="${esc(w.id)}">${w.ai.pub?'Ẩn khỏi học viên':'Cho học viên xem'}</button>`:''}<span class="sp"></span>${AI_INSTANT?`<button class="btn3 aib" data-ai="session" data-id="${esc(w.id)}" ${busy?'disabled':''}>${busy?'AI đang phân tích…':w.ai?'AI phân tích lại':'AI nhận xét buổi này'}</button>`:''}</div>`;
 }
 
 /* ---------- TAB: Tiến độ ---------- */
