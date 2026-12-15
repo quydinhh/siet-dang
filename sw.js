@@ -1,6 +1,6 @@
 // Cache app để mở được khi mất mạng (phòng gym sóng yếu).
 // Mỗi lần sửa index.html, tăng VERSION để điện thoại tải bản mới.
-const VERSION = 'siet-dang-v7';
+const VERSION = 'siet-dang-v8';
 const SHELL = [
   './',
   'index.html',
@@ -19,6 +19,36 @@ self.addEventListener('activate', (e) => {
     caches.keys()
       .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
+  );
+});
+
+// Thông báo đẩy: máy chủ gửi {title, body, url, tag} đã mã hoá; iPhone bắt buộc hiện thông báo cho mỗi lần đẩy.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Siết dáng', {
+    body: d.body || '',
+    tag: d.tag || undefined,
+    icon: 'icon-192.png',
+    badge: 'icon-192.png',
+    data: { url: d.url || './' }
+  }));
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  const tab = url.split('#')[1] || '';
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      for (const c of cs) {
+        if (c.url.startsWith(self.registration.scope)) {
+          c.postMessage({ tab });
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    })
   );
 });
 

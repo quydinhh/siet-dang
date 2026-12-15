@@ -70,7 +70,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .dot.wait{background:#ffd27a}.dot.off{background:#ff8f96}
 main.view{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(110px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right))}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--bg);border-top:1px solid var(--ln);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-right))}
-.bar .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bar .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .bar button{border:0;background:none;display:grid;justify-items:center;gap:2px;min-height:52px;padding:4px 0;font-size:12px;font-weight:600;color:var(--mu)}
 .bar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bar button[aria-current=page]{color:var(--ac)}
@@ -79,6 +79,7 @@ main.view{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inse
   <header class="top"><div class="in"><div class="t"><h1 id="hname">Học viên</h1><p id="hsub"></p></div><span class="badge" id="hpkg" hidden></span></div></header>
   <main class="view" id="view"></main>
   <nav class="bar" aria-label="Điều hướng"><div class="in">
+    <button data-tab="today"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/></svg>Hôm nay</button>
     <button data-tab="train"><svg viewBox="0 0 24 24"><path d="M6.5 7v10M17.5 7v10M3.5 10v4M20.5 10v4M6.5 12h11"/></svg>Tập</button>
     <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/></svg>Giáo án</button>
     <button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M8 15l3.5-4 3 2.5L20 7"/></svg>Tiến độ</button>
@@ -271,6 +272,36 @@ svg .mt{fill:var(--pd);opacity:.55}
 svg .ir{fill:var(--ir)}
 svg .cb{stroke:var(--ir);stroke-width:1.6}
 svg .gr{stroke:var(--eq)}
+.ck .row:first-child{margin-bottom:4px}
+.hb{padding:14px 0 2px;border-top:1px solid var(--ln);margin-top:12px}
+.hh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px}
+.hh b{font-size:17px}.hh span{font-size:14px;font-weight:600}
+.hb input{width:100%;min-height:48px;border:1.5px solid var(--ln);border-radius:12px;background:var(--bg);padding:10px 12px;font-weight:600}
+.track.sm{height:8px;margin:10px 0 0}
+.stp{display:grid;grid-template-columns:60px minmax(0,1fr) 60px;gap:10px;align-items:center}
+.stp output{text-align:center;font-size:24px;font-weight:800;font-stretch:110%}
+.stp .btn3{font-size:24px;padding:0;min-height:48px}
+.wt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px;gap:8px}
+.wt .btn3{min-height:54px;line-height:1.15;padding:0 8px}.wt small{display:block;font-size:12px;color:var(--mu);font-weight:600}
+.wt .btn3:disabled{opacity:.4}
+.wbig{font-size:24px;font-weight:800;font-stretch:110%;margin:0 0 8px}
+.phg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+.ph{border:0;padding:0;background:var(--bl);border-radius:12px;overflow:hidden;position:relative;aspect-ratio:1/1}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:12px;font-weight:700;padding:16px 6px 5px;text-align:left}
+.ph.gone::after{content:"Ảnh đã xoá";position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--mu)}
+.phadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:12px;position:relative;cursor:pointer}
+.phadd svg,.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tip{font-size:13px;margin:8px 0 0}
+.phbig{width:100%;border-radius:14px;display:block;background:var(--bl);min-height:160px;object-fit:contain;max-height:60vh}
+.sch{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.sch li{display:flex;align-items:center;gap:8px;background:var(--bl);border-radius:12px;padding:6px 4px 6px 12px}
+.sch li>div{flex:1}.sch b{display:block;font-size:16px}.sch span{font-size:14px;color:var(--mu)}
+.sch li.now{background:var(--ac);color:var(--on)}.sch li.now span,.sch li.now .lnk{color:var(--on)}
+.okc{color:var(--ok);font-weight:700}
+.nud{display:flex;align-items:center;gap:10px}.nud p{flex:1;margin:0;font-weight:600}
+.track.sm.ok i{background:var(--ok)}
+.tbl tfoot td{font-weight:700;border-bottom:0}
 </style>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sht"><div class="pn2"><header><h2 id="sht"></h2><button class="x" id="shx" aria-label="Đóng">×</button></header><div class="bd" id="shb"></div></div></div>
 <div class="rest" id="rest" hidden role="timer" aria-live="off"><div class="rt1"><span id="rlb">Nghỉ giữa hiệp</span><span id="rnx"></span></div><div class="rt2"><span class="tm" id="rtm">0:00</span><button id="rminus" aria-label="Bớt 15 giây">−15s</button><button id="rplus" aria-label="Thêm 15 giây">+15s</button><button id="rskip">Bỏ qua</button></div><i id="rbar"></i></div>
@@ -294,7 +325,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const normCode=s=>String(s||'').normalize('NFC').replace(/[Ưư]/g,'W').replace(/[Đđ]/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^0-9A-Z]/g,'');
 const showCode=c=>c.length===10?c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6):c;
 const ls={get(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(K+k)}catch(e){}}};
-const ICO={edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',chk:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'};
+const ICO={edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',chk:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>'};
 
 /* ---------- vẽ dụng cụ ---------- */
 const R=(x,y,w,h,r=2,c='eq')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" class="${c}"/>`;
@@ -567,8 +598,11 @@ const svgFig=(id,o=0)=>{const x=EX[id];if(!x)return '';const f=x.fg;return `<svg
 
 /* ---------- trạng thái ---------- */
 let code=ls.get('code',''),role=ls.get('role',''),DB=ls.get('db',null),OUT=ls.get('out',[]),D=ls.get('draft',null);
-let tab=ls.get('tab','train'),pday='A',selDay=null,metric='weight',lastSync=ls.get('sync',0),online=navigator.onLine!==false,syncing=false,dirty=false,libF='all';
+let tab=ls.get('tab','today'),pday='A',selDay=null,metric='weight',lastSync=ls.get('sync',0),online=navigator.onLine!==false,syncing=false,dirty=false,libF='all';
 const isPT=()=>role==='pt';
+const TABS=['today','train','plan','prog','me'];
+{const hv=location.hash.slice(1);if(TABS.includes(hv)){tab=hv;ls.set('tab',tab);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+if(!TABS.includes(tab))tab='today';
 const DAYS=()=>['A','B','C'].filter(k=>DB&&DB.program&&DB.program[k]);
 const sortW=()=>DB.workouts.sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
 const sortM=()=>DB.measures.sort((a,b)=>a.date.localeCompare(b.date));
@@ -610,7 +644,9 @@ async function flush(){
 }
 function apply(s){
  role=s.role;ls.set('role',role);
- DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:s.workouts||[],measures:s.measures||[],aiweek:s.aiweek||null};
+ DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:s.workouts||[],measures:s.measures||[],aiweek:s.aiweek||null,sched:s.sched||{},habits:s.habits||{},photos:s.photos||[]};
+ for(const [d,p] of Object.entries(hT)){const h={...(DB.habits[d]||{})};for(const [k,v] of Object.entries(p)){if(k==='_t')continue;if(v===''||v==null)delete h[k];else h[k]=v}DB.habits[d]=h}
+ pushSync();
  sortW();sortM();saveDB();lastSync=Date.now();ls.set('sync',lastSync);soft();
 }
 function soft(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#view,#shb')){dirty=true;header();return}render()}
@@ -702,10 +738,212 @@ function render(){
  $('#view').innerHTML=VIEWS[tab]();
  mount();
  if(tab==='prog')drawChart();
+ if(tab==='today')loadThumbs();
+ if(tab==='me')pushStatus();
  status();
 }
 let tt=null;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3600)}
+
+
+/* ---------- TAB: Hôm nay — lịch hẹn, check-in thói quen, ảnh bữa ăn ---------- */
+const pnum=v=>{const n=parseFloat(String(v??'').replace(',','.'));return n>0?n:0};
+const GOALS=()=>{const p=(DB&&DB.profile)||{};return {steps:pnum(p.stepGoal)||8000,water:pnum(p.waterGoal)||2000,prot:pnum(p.protGoal)||85,sleep:pnum(p.sleepGoal)||7}};
+const HB=d=>(DB&&DB.habits&&DB.habits[d])||{};
+const addD=(s,n)=>{const d=pdt(s);d.setDate(d.getDate()+n);return ymd(d)};
+const thou=n=>Math.round(+n||0).toLocaleString('vi-VN');
+const tm=iso=>{const d=new Date(iso);return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes())};
+let ckDay=null;const hT={};
+const ckDate=()=>ckDay||ymd();
+function setHabit(date,patch){
+ DB.habits=DB.habits||{};const h={...HB(date)};
+ for(const [k,v] of Object.entries(patch)){if(v===''||v==null)delete h[k];else h[k]=v}
+ DB.habits[date]=h;saveDB();
+ const p=hT[date]=hT[date]||{};clearTimeout(p._t);Object.assign(p,patch);
+ p._t=setTimeout(()=>{const b={...p};delete b._t;delete hT[date];queue({m:'POST',p:'/api/habits',b:{date,...b}})},700);
+}
+const photosOf=d=>((DB&&DB.photos)||[]).filter(p=>p.date===d&&p.kind!=='water').sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+const PHC=new Map(),PHL=new Map();
+const phSrc=id=>{const u=PHL.get(id)||PHC.get(id);return u?`src="${u}"`:''};
+let thumbBusy=false;
+async function loadThumbs(){
+ if(thumbBusy)return;thumbBusy=true;
+ try{for(const im of $$('img[data-ph]')){
+  const id=im.dataset.ph;if(im.getAttribute('src'))continue;
+  const u0=PHL.get(id)||PHC.get(id);if(u0){im.src=u0;continue}
+  try{const r=await fetch(API+'/api/photos/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+encodeURIComponent(code)}});
+   if(!r.ok){$$(`[data-ph="${id}"]`).forEach(x=>x.closest('.ph')&&x.closest('.ph').classList.add('gone'));continue}
+   const u=URL.createObjectURL(await r.blob());PHC.set(id,u);$$(`img[data-ph="${id}"]`).forEach(x=>x.src=u)}catch(e){}
+ }}finally{thumbBusy=false}
+}
+function compress(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{try{let w=im.naturalWidth,h=im.naturalHeight;const k=Math.min(1,1024/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
+  let q=.72,out=c.toDataURL('image/jpeg',q);while(out.length>520000&&q>.4){q-=.12;out=c.toDataURL('image/jpeg',q)}res(out)}catch(e){rej(e)}};
+ im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('img'))};im.src=u})}
+async function addPhoto(file,date){
+ let data;try{data=await compress(file)}catch(e){toast('Không đọc được ảnh này — thử chụp lại hoặc chọn ảnh khác.');return}
+ sheet('Ảnh bữa ăn',`<img class="phbig" src="${data}" alt="Ảnh bữa ăn vừa chọn">
+  <div class="fld" style="margin-top:12px"><label for="phnote">Món và lượng (không bắt buộc — giúp tính đạm sát hơn)</label><input id="phnote" maxlength="200" placeholder="VD: cơm 1 chén, ức gà 150 g, rau luộc"></div>
+  <button class="btn" id="phsave">Lưu ảnh</button>`,b=>{
+  b.querySelector('#phsave').addEventListener('click',()=>{
+   const id=uid('p'),note=b.querySelector('#phnote').value.trim();
+   PHL.set(id,data);DB.photos=DB.photos||[];DB.photos.push({id,date,kind:'meal',note,ai:null,by:role,at:new Date().toISOString(),has:true});saveDB();
+   queue({m:'POST',p:'/api/photos',b:{id,date,kind:'meal',note,img:data}});
+   closeSheet();render();toast('Đã lưu ảnh. Claude sẽ ước tính đạm lúc khoảng 22:15.');
+  });
+ });
+}
+function showPhoto(id){
+ const p=((DB&&DB.photos)||[]).find(x=>x.id===id);if(!p)return;
+ const can=isPT()||p.by===role,a=p.ai||{};
+ sheet('Ảnh bữa ăn',`<img class="phbig" data-ph="${esc(id)}" ${phSrc(id)} alt="Ảnh bữa ăn lúc ${esc(tm(p.at))}">
+  <p class="mu" style="margin:8px 0 0">${fd(p.date)} · ${esc(tm(p.at))}</p>
+  ${a.dam_g!=null?`<div class="msg">≈ ${Math.round(a.dam_g)} g đạm${a.mo_ta?` — ${esc(a.mo_ta)}`:''}</div>`:a.loi?`<p class="aim">Claude không đọc được ảnh này: ${esc(a.loi)}</p>`:`<p class="aim">Chưa ước tính — Claude tính lúc khoảng 22:15.</p>`}
+  ${can?`<div class="fld" style="margin-top:12px"><label for="phn2">Món và lượng</label><input id="phn2" maxlength="200" value="${esc(p.note)}" placeholder="VD: cơm 1 chén, ức gà 150 g"></div>
+  <div class="row"><button class="btn3" id="phn2s">Lưu ghi chú</button><span class="sp"></span><button class="lnk mu" id="phdel">Xoá ảnh</button></div>`:(p.note?`<p class="pn" style="margin-top:10px">${esc(p.note)}</p>`:'')}`,b=>{
+  setTimeout(loadThumbs,0);
+  b.addEventListener('click',ev=>{
+   if(ev.target.closest('#phn2s')){p.note=b.querySelector('#phn2').value.trim();saveDB();queue({m:'POST',p:'/api/photos/'+encodeURIComponent(id)+'/note',b:{note:p.note}});closeSheet();render();toast('Đã lưu ghi chú.');return}
+   const d=ev.target.closest('#phdel');if(!d)return;
+   if(!d.dataset.c){d.dataset.c=1;d.textContent='Bấm lần nữa để xoá';return}
+   DB.photos=DB.photos.filter(x=>x.id!==id);saveDB();queue({m:'DELETE',p:'/api/photos/'+encodeURIComponent(id)});closeSheet();render();toast('Đã xoá ảnh.');
+  });
+ });
+}
+const SCH=()=>(((DB&&DB.sched&&DB.sched.list)||[]).slice()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+function saveSched(list){DB.sched={list};saveDB();queue({m:'PUT',p:'/api/doc/sched',b:{data:DB.sched}})}
+function addSched(){
+ sheet('Hẹn buổi tập',`<form id="fs"><div class="g2"><div class="fld"><label for="s_date">Ngày</label><input type="date" id="s_date" value="${addD(ymd(),1)}" min="${ymd()}" required></div>
+  <div class="fld"><label for="s_time">Giờ</label><input type="time" id="s_time" value="18:00"></div></div>
+  <div class="fld"><label for="s_note">Ghi chú (không bắt buộc)</label><input id="s_note" maxlength="120" placeholder="VD: buổi B, có PT kèm"></div>
+  <p class="mu" style="font-size:14px;margin-top:0">11:30 ngày hôm đó app nhắc cả PT và học viên. ${isPT()?'Học viên':'PT'} nhận thông báo ngay khi có lịch mới.</p>
+  <button class="btn">Lưu lịch hẹn</button></form>`,b=>{
+  b.querySelector('#fs').addEventListener('submit',ev=>{ev.preventDefault();
+   const date=b.querySelector('#s_date').value;if(!date){toast('Chọn ngày.');return}if(date<ymd()){toast('Chọn ngày từ hôm nay trở đi.');return}
+   const it={id:uid('s'),date,time:b.querySelector('#s_time').value||'',note:b.querySelector('#s_note').value.trim(),by:role};
+   saveSched([...SCH().filter(x=>x.date>=addD(ymd(),-30)),it]);closeSheet();render();toast(`Đã hẹn ${fd(date)}${it.time?' lúc '+it.time:''}.`);
+  });
+ });
+}
+function schedHTML(){
+ const t=ymd(),up=SCH().filter(x=>x.date>=t).slice(0,5),lb=d=>d===t?'Hôm nay':d===addD(t,1)?'Ngày mai':fd(d);
+ return `<div class="card"><div class="row"><h2 class="sp">Lịch tập</h2><button class="btn3" id="sadd">+ Hẹn buổi</button></div>
+ ${up.length?`<ul class="sch">${up.map(x=>`<li class="${x.date===t?'now':''}"><div><b>${lb(x.date)}${x.time?' · '+esc(x.time):''}</b>${x.note?`<span>${esc(x.note)}</span>`:''}</div><button class="lnk mu" data-sdel="${esc(x.id)}" aria-label="Huỷ lịch ${esc(lb(x.date))}">Huỷ</button></li>`).join('')}</ul>`
+  :`<p class="mu" style="margin:6px 0 0">Chưa có lịch hẹn. Bấm “+ Hẹn buổi” — 11:30 hôm đó app sẽ nhắc.</p>`}
+ ${up[0]&&up[0].date===t?`<button class="btn" id="sgo" style="margin-top:12px">Bắt đầu ghi buổi tập</button>`:''}</div>`;
+}
+function checkinHTML(){
+ const d=ckDate(),h=HB(d),G=GOALS(),ph=photosOf(d),t=ymd(),y=addD(t,-1);
+ const bar=(v,g)=>`<div class="track sm${(+v||0)>=g?' ok':''}"><i style="width:${Math.max(0,Math.min(100,(+v||0)/g*100))}%"></i></div>`;
+ const pr=h.prot,pg=pr&&pr.g!=null?+pr.g:null,est=ph.filter(p=>p.ai&&p.ai.dam_g!=null).length;
+ return `<div class="card ck">
+ <div class="row"><h2 class="sp">${isPT()?'Check-in của học viên':'Check-in mỗi ngày'}</h2><div class="chips" role="group" aria-label="Chọn ngày check-in"><button class="fchip" data-ck="" aria-pressed="${d===t}">Hôm nay</button><button class="fchip" data-ck="${y}" aria-pressed="${d===y}">Hôm qua</button></div></div>
+ <div class="hb"><div class="hh"><b>Bước chân</b><span class="mu" id="stx">${h.steps!=null?thou(h.steps):'—'} / ${thou(G.steps)}</span></div>
+  <input id="hsteps" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="Nhập số bước (xem trong app Sức khoẻ)" value="${h.steps!=null?h.steps:''}" aria-label="Số bước chân">
+  <div id="sbar">${bar(h.steps,G.steps)}</div></div>
+ <div class="hb"><div class="hh"><b>Giờ ngủ ${d===t?'đêm qua':'đêm trước đó'}</b><span class="mu">nên ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ</span></div>
+  <div class="stp"><button class="btn3" data-sl="-0.5" aria-label="Bớt 30 phút">−</button><output>${h.sleep!=null?nfmt(h.sleep)+' giờ':'—'}</output><button class="btn3" data-sl="0.5" aria-label="Thêm 30 phút">+</button></div>
+  ${bar(h.sleep,G.sleep)}</div>
+ <div class="hb"><div class="hh"><b>Nước uống</b><span class="mu">mục tiêu ${thou(G.water)} ml</span></div>
+  <p class="wbig">${thou(h.water||0)} ml</p>
+  <div class="wt"><button class="btn3" data-wa="250">+ 1 ly<small>250 ml</small></button><button class="btn3" data-wa="500">+ 1 chai<small>500 ml</small></button><button class="btn3" data-wa="-250" aria-label="Bớt 250 ml" ${(h.water||0)>0?'':'disabled'}>−</button></div>
+  ${bar(h.water,G.water)}</div>
+ <div class="hb"><div class="hh"><b>Đạm</b><span class="mu">${pg!=null?`≈ ${Math.round(pg)} / ${G.prot} g`:`mục tiêu ${G.prot} g`}</span></div>
+  ${pg!=null?bar(pg,G.prot)+(pr.ghi_chu?`<p class="aim">${esc(pr.ghi_chu)}</p>`:''):`<p class="aim" style="margin:0">${ph.length?`${ph.length} ảnh · Claude ước tính đạm lúc khoảng 22:15${est?` (đã tính ${est} ảnh)`:''}.`:'Chụp mỗi bữa chính và bữa phụ — mỗi tối Claude ước tính số gam đạm.'}</p>`}
+  ${ph.length?`<div class="phg">${ph.map(p=>`<button class="ph" data-phv="${esc(p.id)}" aria-label="Xem ảnh lúc ${esc(tm(p.at))}"><img data-ph="${esc(p.id)}" ${phSrc(p.id)} alt=""><span>${esc(tm(p.at))}${p.ai&&p.ai.dam_g!=null?` · ${Math.round(p.ai.dam_g)} g`:''}</span></button>`).join('')}</div>`:''}
+  <label class="btn3 phadd"><input type="file" accept="image/*" id="phin" class="vh">${ICO.cam}<span>Chụp / chọn ảnh bữa ăn</span></label>
+  <p class="mu tip">Chụp từ trên xuống, thấy rõ cả đĩa. Ghi thêm món và lượng nếu biết (VD: 150 g ức gà) để ước tính sát hơn.</p></div>
+ </div>`;
+}
+VIEWS.today=()=>{
+ const t=ymd(),h=HB(t),n=['steps','sleep','water'].filter(k=>h[k]!=null).length+(photosOf(t).length?1:0);
+ return `<div class="hi"><h2>${isPT()?'Học viên hôm nay':'Hôm nay của bạn'}</h2><p class="mu">${fd(t)} · check-in ${n}/4 mục</p></div>
+ ${pushNudgeHTML()}${schedHTML()}${checkinHTML()}`;
+};
+function todayClick(e){
+ const t=e.target;let b;
+ if(b=t.closest('[data-ck]')){ckDay=b.dataset.ck||null;render();return}
+ if(b=t.closest('[data-sl]')){const d=ckDate(),G=GOALS(),c=HB(d).sleep,dv=+b.dataset.sl;const v=c==null?(dv>0?G.sleep:G.sleep-.5):Math.max(0,Math.min(14,c+dv));setHabit(d,{sleep:v});render();return}
+ if(b=t.closest('[data-wa]')){const d=ckDate(),v=Math.max(0,(HB(d).water||0)+(+b.dataset.wa));setHabit(d,{water:v});render();return}
+ if(t.closest('#sadd'))return addSched();
+ if(t.closest('#sgo')){tab='train';ls.set('tab',tab);render();scrollTo(0,0);return}
+ if(b=t.closest('[data-sdel]')){
+  if(!b.dataset.c){b.dataset.c=1;b.textContent='Chắc chắn huỷ?';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Huỷ'}},4000);return}
+  saveSched(SCH().filter(x=>x.id!==b.dataset.sdel));render();toast('Đã huỷ lịch hẹn.');return;
+ }
+ if(b=t.closest('[data-phv]'))return showPhoto(b.dataset.phv);
+ if(t.closest('#pnon'))return pushOn();
+ if(t.closest('#pnx')){ls.set('nudge',Date.now());render();return}
+}
+function todayInput(e){
+ const t=e.target;
+ if(t.id==='hsteps'){
+  const v=t.value.replace(/\D/g,'').slice(0,6);if(v!==t.value)t.value=v;
+  const d=ckDate(),G=GOALS();setHabit(d,{steps:v===''?'':Math.min(100000,+v)});
+  const x=$('#stx');if(x)x.textContent=`${v===''?'—':thou(+v)} / ${thou(G.steps)}`;
+  const sb=$('#sbar i');if(sb){sb.style.width=Math.min(100,(+v||0)/G.steps*100)+'%';sb.parentElement.classList.toggle('ok',(+v||0)>=G.steps)}
+ }
+}
+
+/* ---------- thông báo đẩy (Web Push) ---------- */
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const b64u8=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSub(){try{const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}catch(e){return null}}
+function pushNudgeHTML(){
+ if(!pushOK()||Notification.permission!=='default'||Date.now()-(ls.get('nudge',0)||0)<7*864e5)return '';
+ return `<div class="card"><div class="nud"><span class="ico" aria-hidden="true">${ICO.bell}</span><p>Bật thông báo để được nhắc lịch tập, check-in và xem nhận xét mới.</p></div><div class="row" style="margin-top:10px"><button class="btn3" id="pnon">Bật thông báo</button><span class="sp"></span><button class="lnk mu" id="pnx">Để sau</button></div></div>`;
+}
+async function pushOn(){
+ if(!pushOK()){toast('Máy này chưa hỗ trợ thông báo.');return}
+ let perm;try{perm=await Notification.requestPermission()}catch(e){perm=Notification.permission}
+ if(perm!=='granted'){toast(perm==='denied'?'Thông báo đang bị chặn — bật lại trong Cài đặt iPhone → Thông báo → Siết dáng.':'Chưa cấp quyền thông báo.');pushStatus();if(tab==='today')render();return}
+ try{
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('app chưa sẵn sàng, đóng hẳn app rồi mở lại')),8000))]);
+  const k=await api('GET','/api/push/key');if(!k.key)throw new Error('máy chủ chưa có khoá thông báo');
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(k.key)});
+  await api('POST','/api/push/sub',{sub:sub.toJSON(),ua:navigator.userAgent.slice(0,120)});
+  ls.set('push',{ep:sub.endpoint,role,at:Date.now()});toast('Đã bật thông báo trên máy này.');
+ }catch(e){toast(e.net?'Cần có mạng để bật thông báo.':'Không bật được thông báo: '+(e.message||e))}
+ pushStatus();if(tab==='today')render();
+}
+async function pushOff(silent){
+ const sub=await pushSub();
+ if(sub){try{await api('POST','/api/push/unsub',{endpoint:sub.endpoint})}catch(e){}try{await sub.unsubscribe()}catch(e){}}
+ ls.del('push');if(!silent){toast('Đã tắt thông báo trên máy này.');pushStatus()}
+}
+async function pushTest(){
+ const sub=await pushSub();if(!sub){pushStatus();return}
+ try{await api('POST','/api/push/test',{endpoint:sub.endpoint});toast('Đã gửi — thông báo sẽ hiện trong vài giây.')}
+ catch(e){toast(e.net?'Cần có mạng để gửi thử.':e.message)}
+}
+let pushSynced=false;
+async function pushSync(){
+ if(pushSynced||!pushOK()||Notification.permission!=='granted')return;pushSynced=true;
+ const sub=await pushSub();if(!sub)return;
+ const p=ls.get('push',null);
+ if(p&&p.ep===sub.endpoint&&p.role===role&&Date.now()-p.at<3*864e5)return;
+ try{await api('POST','/api/push/sub',{sub:sub.toJSON(),ua:navigator.userAgent.slice(0,120)});ls.set('push',{ep:sub.endpoint,role,at:Date.now()})}catch(e){pushSynced=false}
+}
+function pushCardHTML(){
+ return `<div class="card"><h2>Thông báo</h2><p class="mu" style="margin:6px 0 0;font-size:15px">${isPT()
+  ?'Bạn nhận: học viên ghi buổi tập hoặc số đo, hẹn buổi mới; nhận xét AI chờ duyệt (khoảng 22:45); nhắc buổi hôm nay lúc 11:30.'
+  :'Bạn nhận: nhắc buổi tập lúc 11:30 ngày có hẹn; nhắc check-in lúc 21:30 nếu chưa ghi; nhắc đo số đo mỗi 2 tuần; đạm hôm nay (khoảng 22:45); khi PT gửi nhận xét hoặc hẹn buổi.'}</p>
+ <div id="pst" style="margin-top:12px" aria-live="polite"><span class="mu">Đang kiểm tra…</span></div></div>`;
+}
+async function pushStatus(){
+ const el=$('#pst');if(!el)return;
+ let h;
+ if(!pushOK())h=isIOS()&&!isStandalone()?'<p class="pn">Trên iPhone: mở Safari → nút Chia sẻ → “Thêm vào MH chính”, rồi mở app từ biểu tượng đó và bật thông báo ở đây (cần iOS 16.4 trở lên).</p>':'<p class="pn">Máy hoặc trình duyệt này chưa hỗ trợ thông báo. iPhone cần iOS 16.4 trở lên và mở app từ Màn hình chính.</p>';
+ else if(Notification.permission==='denied')h='<p class="pn">Thông báo đang bị chặn. Vào Cài đặt iPhone → Thông báo → Siết dáng → bật “Cho phép thông báo”.</p>';
+ else{const sub=Notification.permission==='granted'?await pushSub():null;
+  h=sub?'<div class="row"><span class="okc">Đã bật trên máy này ✓</span><span class="sp"></span><button class="btn3" id="ptest">Gửi thử</button><button class="lnk mu" id="poff">Tắt</button></div>'
+   :'<button class="btn" id="pon">Bật thông báo trên máy này</button>';}
+ if($('#pst')===el)el.innerHTML=h;
+}
 
 /* ---------- TAB: Tập ---------- */
 function rowsFor(day,i,it){
@@ -998,6 +1236,14 @@ function evaluate(){
   const pk=Object.keys(pain);if(pk.length)out.push({t:'warn',h:`Có hiệp báo đau trong 2 tuần qua`,p:`${pk.map(id=>`${EX[id]?.vn||id} (${pain[id]} hiệp)`).join(', ')}: PT kiểm tra form, giảm tạ hoặc đổi bài; đau kéo dài thì nên đi khám.`});
   if(n>=8&&cnt[3]/n>0.4)out.push({t:'warn',h:`${Math.round(cnt[3]/n*100)}% hiệp “rất nặng”`,p:'Đang tập sát giới hạn — giữ tạ, ưu tiên form và ngủ đủ để tránh chấn thương.'});
   else if(n>=8&&cnt[1]/n>0.5)out.push({t:'info',h:`${Math.round(cnt[1]/n*100)}% hiệp “dễ”`,p:'Còn dư sức nhiều — có thể tăng tạ nhanh hơn theo gợi ý.'});}
+ {const G=GOALS(),hs=[...Array(7)].map((_,i)=>HB(ymd(new Date(today.getFullYear(),today.getMonth(),today.getDate()-i)))),av=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const st=hs.map(h=>h.steps).filter(v=>v!=null),sl=hs.map(h=>h.sleep).filter(v=>v!=null),wa=hs.map(h=>h.water).filter(v=>v!=null),pr=hs.map(h=>h.prot&&h.prot.g).filter(v=>v!=null);
+  if(st.length>=3){const a=av(st);if(a<G.steps*.75)out.push({t:'warn',h:`Bước chân TB ${thou(a)}/ngày (mục tiêu ${thou(G.steps)})`,p:'Thêm 2 lần đi bộ 10–15 phút, nhất là sau bữa ăn — cách đốt mỡ dễ nhất ngoài giờ tập.'});else if(a>=G.steps)out.push({t:'good',h:`Bước chân TB ${thou(a)}/ngày`,p:'Vận động ngoài giờ tập tốt — giữ nhịp này.'})}
+  if(sl.length>=3){const a=av(sl);if(a<6.5)out.push({t:'warn',h:`Ngủ TB ${nfmt(r1(a))} giờ/đêm`,p:'Ngủ ít làm đói nhiều hơn và cơ hồi phục kém — cố gắng 7–8 giờ, tránh màn hình 30 phút trước khi ngủ.'})}
+  if(wa.length>=3){const a=av(wa);if(a<G.water*.7)out.push({t:'info',h:`Nước TB ${thou(a)} ml/ngày`,p:`Mục tiêu ${thou(G.water)} ml — để sẵn chai nước khi làm việc, mỗi bữa uống thêm 1 ly.`})}
+  if(pr.length>=3){const a=av(pr);if(a<G.prot*.8)out.push({t:'warn',h:`Đạm TB ≈ ${Math.round(a)} g/ngày (mục tiêu ${G.prot} g)`,p:'Thiếu đạm khó giữ cơ mông – lưng khi giảm mỡ. Thêm 1 nguồn đạm mỗi bữa: trứng, ức gà, cá, đậu phụ, sữa chua Hy Lạp.'});else if(a>=G.prot*.9)out.push({t:'good',h:`Đạm TB ≈ ${Math.round(a)} g/ngày`,p:'Đủ đạm để giữ cơ trong lúc giảm mỡ.'})}
+  if(ws.length&&!hs.some(h=>Object.keys(h).length))out.push({t:'info',h:'Chưa check-in thói quen tuần này',p:'Ghi bước chân, giờ ngủ, nước và chụp bữa ăn ở tab Hôm nay — khoảng 10 giây mỗi ngày.'});
+ }
  const lastM=DB.measures.length?DB.measures[DB.measures.length-1].date:null;
  if(lastM){const ago=Math.round((today-pdt(lastM))/864e5);if(ago>14)out.push({t:'warn',h:`Đã ${ago} ngày chưa đo`,p:'Đo lại buổi sáng, trước khi ăn — bấm “Thêm số đo”.'})}
  const k=pkgInfo();if(k.warn)out.push({t:'warn',h:k.left<=0?'Gói đã dùng hết':`Gói sắp hết: còn ${k.left} buổi`,p:'Nhắc học viên gia hạn để không đứt lịch tập.'});
@@ -1067,6 +1313,7 @@ VIEWS.prog=()=>{
   ${EV.prog.length?`<p class="sec" style="margin:16px 0 0">Tiến bộ sức mạnh so với lần đầu</p><div class="bars">${EV.prog.slice(0,6).map(p=>`<div class="br"><span>${esc(EX[p.id]?.vn||p.id)}</span><span class="tr2"><i style="width:${Math.max(3,Math.abs(p.pct)/mx*100)}%"></i></span><em>${p.pct>0?'+':''}${p.pct}%</em></div>`).join('')}</div>`:''}
  </div>
  ${aiCardHTML()}
+ ${habitCardHTML()}
  <div class="stats">
   <div class="st"><span>Tuần này</span><b>${wk}/3</b><span>buổi</span></div>
   <div class="st"><span>Tháng này</span><b>${mo}</b><span>buổi · tổng ${ws.length}</span></div>
@@ -1092,6 +1339,20 @@ VIEWS.prog=()=>{
   ${canDel(w)?`<p style="margin:8px 0 0;text-align:right"><button class="lnk mu" data-wdel="${esc(w.id)}">Xoá buổi này</button></p>`:''}
  </details>`).join(''):`<div class="card empty">Chưa có buổi nào. Ghi buổi đầu tiên ở tab Tập.</div>`}`;
 };
+
+function habitCardHTML(){
+ const t=ymd(),G=GOALS(),rows=[...Array(7)].map((_,i)=>{const d=addD(t,-i);return {d,h:HB(d),n:photosOf(d).length}});
+ if(!rows.some(r=>Object.keys(r.h).length||r.n))return `<div class="card"><h2>Thói quen 7 ngày</h2><p class="mu" style="margin:6px 0 0">Chưa có check-in. Học viên ghi bước chân, giờ ngủ, nước và chụp bữa ăn ở tab Hôm nay.</p></div>`;
+ const pv=r=>r.h.prot&&r.h.prot.g!=null?+r.h.prot.g:null;
+ const av=f=>{const v=rows.map(f).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+ const cell=(v,g,f)=>v==null?'<td class="r mu">—</td>':`<td class="r${v>=g*.95?' okc':''}">${f(v)}</td>`;
+ const st=v=>v>=1000?nfmt(r1(v/1000))+'k':thou(v),wl=v=>nfmt(r1(v/1000))+' L',sl=v=>nfmt(r1(v))+'h',gp=v=>Math.round(v)+' g';
+ return `<div class="card"><div class="row"><h2 class="sp">Thói quen 7 ngày</h2><span class="mu" style="font-size:13px">xanh = đạt mục tiêu</span></div>
+ <div class="scroll" style="margin-top:6px"><table class="tbl"><thead><tr><th>Ngày</th><th class="r">Bước</th><th class="r">Ngủ</th><th class="r">Nước</th><th class="r">Đạm</th></tr></thead><tbody>
+ ${rows.map(r=>`<tr><td>${r.d===t?'Hôm nay':fd(r.d)}</td>${cell(r.h.steps,G.steps,st)}${cell(r.h.sleep,G.sleep,sl)}${cell(r.h.water,G.water,wl)}${pv(r)!=null?cell(pv(r),G.prot,gp):`<td class="r mu">${r.n?r.n+' ảnh':'—'}</td>`}</tr>`).join('')}</tbody>
+ <tfoot><tr><td>TB</td>${[[av(r=>r.h.steps),G.steps,st],[av(r=>r.h.sleep),G.sleep,sl],[av(r=>r.h.water),G.water,wl],[av(pv),G.prot,gp]].map(([v,g,f])=>cell(v,g,f)).join('')}</tr></tfoot></table></div>
+ <p class="aim">Mục tiêu: ${thou(G.steps)} bước · ngủ ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ · ${thou(G.water)} ml nước · ${G.prot} g đạm${isPT()?' (sửa ở Hồ sơ)':''}. Đạm do Claude ước tính từ ảnh, sai số khoảng ±30%.</p></div>`;
+}
 let ro=null;
 function drawChart(){
  const sv=$('#chart');if(!sv)return;
@@ -1151,7 +1412,7 @@ function progClick(e){
 }
 
 /* ---------- TAB: Hồ sơ ---------- */
-const PF=[['name','Họ tên','text'],['birthYear','Năm sinh','number'],['height','Chiều cao (cm)','number'],['level','Trình độ','text'],['startDate','Ngày bắt đầu','date'],['goal','Mục tiêu','area'],['injuries','Chấn thương / lưu ý','area'],['notes','Ghi chú khác','area']];
+const PF=[['name','Họ tên','text'],['birthYear','Năm sinh','number'],['height','Chiều cao (cm)','number'],['level','Trình độ','text'],['startDate','Ngày bắt đầu','date'],['goal','Mục tiêu','area'],['injuries','Chấn thương / lưu ý','area'],['notes','Ghi chú khác','area'],['stepGoal','Mục tiêu bước chân/ngày','number','8000'],['sleepGoal','Mục tiêu ngủ (giờ/đêm)','number','7'],['waterGoal','Mục tiêu nước (ml/ngày)','number','2000'],['protGoal','Mục tiêu đạm (g/ngày)','number','85']];
 VIEWS.me=()=>{
  const p=DB.profile||{},k=pkgInfo();
  const iOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1167,8 +1428,9 @@ VIEWS.me=()=>{
  </div>
  <div class="card">
   <div class="row"><h2 class="sp">Hồ sơ học viên</h2>${isPT()?`<button class="btn3" id="pfedit">Sửa</button>`:''}</div>
-  <dl class="kv">${PF.map(([f,l])=>p[f]?`<dt>${l}</dt><dd>${f==='startDate'?fds(p[f]):esc(p[f])}</dd>`:'').join('')||'<dt></dt><dd class="mu">Chưa có thông tin.</dd>'}</dl>
+  <dl class="kv">${PF.filter(([f])=>!f.endsWith('Goal')).map(([f,l])=>p[f]?`<dt>${l}</dt><dd>${f==='startDate'?fds(p[f]):esc(p[f])}</dd>`:'').join('')||'<dt></dt><dd class="mu">Chưa có thông tin.</dd>'}<dt>Mục tiêu mỗi ngày</dt><dd>${(G=>`${thou(G.steps)} bước · ngủ ${nfmt(G.sleep)}–${nfmt(G.sleep+1)} giờ · ${thou(G.water)} ml nước · ${G.prot} g đạm`)(GOALS())}</dd></dl>
  </div>
+ ${pushCardHTML()}
  <details class="card nts"><summary><h2 style="display:inline">Nguyên tắc tập & ăn</h2></summary>${NOTES.map(([h,t])=>`<h3>${h}</h3><p>${t}</p>`).join('')}</details>
  <div class="card">
   <h2>Tài khoản</h2>
@@ -1180,6 +1442,9 @@ VIEWS.me=()=>{
 function meClick(e){
  const t=e.target;
  if(t.closest('#syncnow')){flush();toast('Đang đồng bộ…');return}
+ if(t.closest('#pon'))return pushOn();
+ if(t.closest('#poff'))return pushOff();
+ if(t.closest('#ptest'))return pushTest();
  if(t.closest('#logout')){
   const b=t.closest('#logout');
   if(OUT.length&&!b.dataset.c){b.dataset.c=1;b.textContent=`Còn ${OUT.length} thay đổi chưa gửi — bấm lần nữa vẫn đăng xuất`;return}
@@ -1187,7 +1452,7 @@ function meClick(e){
  }
  if(t.closest('#pfedit')){
   const p=DB.profile||{};
-  sheet('Hồ sơ học viên',`<form id="fp">${PF.map(([f,l,ty])=>`<div class="fld"><label for="p_${f}">${l}</label>${ty==='area'?`<textarea id="p_${f}" maxlength="600">${esc(p[f]||'')}</textarea>`:`<input id="p_${f}" type="${ty==='number'?'text':ty}" ${ty==='number'?'inputmode="numeric"':''} value="${esc(p[f]||'')}" maxlength="80">`}</div>`).join('')}<button class="btn">Lưu hồ sơ</button></form>`,b=>{
+  sheet('Hồ sơ học viên',`<form id="fp">${PF.map(([f,l,ty])=>`<div class="fld"><label for="p_${f}">${l}</label>${ty==='area'?`<textarea id="p_${f}" maxlength="600">${esc(p[f]||'')}</textarea>`:`<input id="p_${f}" type="${ty==='number'?'text':ty}" ${ty==='number'?'inputmode="decimal"':''} value="${esc(p[f]||'')}" maxlength="80" ${PF.find(x=>x[0]===f)[3]?`placeholder="Mặc định ${PF.find(x=>x[0]===f)[3]}"`:''}>`}</div>`).join('')}<button class="btn">Lưu hồ sơ</button></form>`,b=>{
    b.querySelector('#fp').addEventListener('submit',ev=>{ev.preventDefault();const np={...p};for(const [f] of PF)np[f]=b.querySelector('#p_'+f).value.trim();
     DB.profile=np;saveDB();queue({m:'PUT',p:'/api/doc/profile',b:{data:np}});closeSheet();render();toast('Đã lưu hồ sơ.')})});
   return;
@@ -1231,7 +1496,8 @@ async function login(c){
  finally{$('#lbtn').disabled=false;$('#lbtn').textContent='Vào app'}
 }
 function logout(msg){
- code='';role='';DB=null;OUT=[];D=null;tab='train';selDay=null;['code','role','db','out','draft','sync','tab'].forEach(k=>ls.del(k));stopRest();
+ if(code&&pushOK()&&Notification.permission==='granted')pushOff(true);
+ code='';role='';DB=null;OUT=[];D=null;tab='today';ckDay=null;selDay=null;['code','role','db','out','draft','sync','tab'].forEach(k=>ls.del(k));stopRest();
  if(!$('#sheet').hidden)closeSheet();showLogin(msg);
 }
 $('#lform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lcode').value;if(v.trim())login(v)});
@@ -1240,12 +1506,15 @@ $('#lform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lcode')
 $('.bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab===tab){scrollTo({top:0,behavior:'smooth'});return}tab=b.dataset.tab;ls.set('tab',tab);render();scrollTo(0,0)});
 $('#view').addEventListener('click',e=>{
  const i=e.target.closest('[data-info]');if(i&&!e.target.closest('.lit')){showInfo(i.dataset.info);return}
- ({train:trainClick,plan:planClick,prog:progClick,me:meClick})[tab](e);
+ ({today:todayClick,train:trainClick,plan:planClick,prog:progClick,me:meClick})[tab](e);
 });
-$('#view').addEventListener('input',e=>{if(tab==='train')trainInput(e);if(tab==='plan')planInput(e);
+$('#view').addEventListener('input',e=>{if(tab==='train')trainInput(e);if(tab==='plan')planInput(e);if(tab==='today')todayInput(e);
  if(e.target.id==='aimsg'&&DB.aiweek&&isPT()){DB.aiweek.r=DB.aiweek.r||{};DB.aiweek.r.loi_nhan_hoc_vien=e.target.value.slice(0,800);saveDB();clearTimeout(amT);amT=setTimeout(()=>queue({m:'PUT',p:'/api/doc/aiweek',b:{data:DB.aiweek}}),900)}});
 $('#view').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details[data-w]')){if(d.open)openW=d.dataset.w;else if(openW===d.dataset.w)openW=null}},true);
-$('#view').addEventListener('change',e=>{if(tab==='train'&&(e.target.id==='twpt'||e.target.id==='tdate'))trainInput(e)});
+$('#view').addEventListener('change',e=>{if(tab==='train'&&(e.target.id==='twpt'||e.target.id==='tdate'))trainInput(e);
+ if(e.target.id==='phin'){const f=e.target.files&&e.target.files[0];e.target.value='';if(f)addPhoto(f,ckDate())}});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&code&&DB){tab=t;ls.set('tab',tab);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}render();scrollTo(0,0)}});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const t=e.data&&e.data.tab;if(TABS.includes(t)&&code&&DB){tab=t;ls.set('tab',tab);render();scrollTo(0,0);flush()}});
 
 if(code&&DB){render();flush()}else if(code){showLogin();login(code)}else showLogin();
 if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
