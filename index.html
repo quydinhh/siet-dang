@@ -553,6 +553,8 @@ const fd=s=>{if(!s)return '';const d=pdt(s);return `${WD[d.getDay()]} ${pad(d.ge
 const fds=s=>{if(!s)return '—';const d=pdt(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?Math.round(n*100)/100:0};
 const nfmt=n=>String(n).replace('.',',');
+/* Chiều cao tính bằng mét, nhập cm hoặc m đều được. Số không hợp lý thì trả về 0. */
+const hMet=v=>{const h=num(v);return h>=1.2&&h<=2.2?h:h>=120&&h<=220?h/100:0};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const normCode=s=>String(s||'').normalize('NFC').replace(/[Ưư]/g,'W').replace(/[Đđ]/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^0-9A-Z]/g,'');
 const showCode=c=>c.length===10?c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6):c;
@@ -1251,7 +1253,7 @@ const DISTT=new Set(['walk','run','bike','swim']);
 const RPEL={1:'Nhẹ',2:'Vừa',3:'Mạnh'},RPEH={1:'còn hát được',2:'nói được, không hát được',3:'chỉ nói được vài từ'};
 const actTxt=a=>`${ACT[a&&a.type]||'Vận động'}${a&&a.min?` ${a.min} phút`:''}${a&&a.dist?` · ${nfmt(a.dist)} km`:''}${a&&a.rpe?` · ${RPEL[a.rpe]}`:''}`;
 const pace=a=>{if(!a||!a.min||!a.dist||!DISTT.has(a.type))return '';if(a.type==='bike')return `${nfmt(Math.round(a.dist/(a.min/60)*10)/10)} km/h`;
- const per=a.type==='swim'?a.min*60/(a.dist*10):a.min*60/a.dist;return `${Math.floor(per/60)}:${pad(Math.round(per%60)%60)}${a.type==='swim'?'/100 m':'/km'}`};
+ const per=Math.round(a.type==='swim'?a.min*60/(a.dist*10):a.min*60/a.dist);return `${Math.floor(per/60)}:${pad(per%60)}${a.type==='swim'?'/100 m':'/km'}`};
 const actsOf=d=>((DB&&DB.activities)||[]).filter(a=>a.date===d);
 const moveMin=d=>((DB&&DB.workouts)||[]).filter(w=>w.date===d).reduce((x,w)=>x+(+w.dur||0),0)+actsOf(d).reduce((x,a)=>x+(+a.min||0),0);
 /* Mốc 150–300 phút của WHO chỉ tính cardio: mức Nhẹ không tính, mức Mạnh nhân đôi, buổi tạ đếm riêng. */
@@ -1990,8 +1992,12 @@ function evaluate(){
  if(prog.length){const u=prog.filter(p=>p.up).length;add(u/prog.length>=.5?'good':'info',`Tiến bộ: ${u}/${prog.length} bài tăng tạ hoặc số lần`,u/prog.length>=.5?'So buổi gần nhất với buổi đầu của từng bài.':'Kiểm tra việc tăng tạ, tăng số lần theo gợi ý ở tab Tập.',['reps22','acsm09'],'Một bài tính là tiến bộ khi tạ nặng hơn, hoặc cùng mức tạ mà nhiều lần hơn. App không quy ra % sức mạnh vì công thức ước tính chỉ đáng tin khi tập tối đa 10 lần.')}
  if(stall.length)add('warn',`${stall.length} bài đang chững`,`${stall.map(id=>EX[id]?.vn||id).join(', ')}: ${R('còn sức thì làm thêm số lần, thấy nặng thì nghỉ lâu hơn hoặc hạ 1 nấc. Đổi bài khi chững kéo dài.','PT sẽ xem lại số lần, thời gian nghỉ hoặc đổi bài.')}`,['rir22','deload24','own'],'Chững là 3 buổi liền cùng mức tạ mà số lần không tăng. Mốc 3 buổi là quy ước.');
  const sw=series('weight'),sa=series('waist'),kg=sw.length?sw[sw.length-1].v:0;
- const hm=(h=>h>=1.2&&h<=2.2?h:h>=120&&h<=220?h/100:0)(num(pr.height)),bmi=hm&&kg?r1(kg/hm**2):null,thin=bmi!=null&&bmi<18.5;
- if(thin)add('bad',`Cân đang thấp: BMI ${nfmt(bmi)}`,R('Dưới mốc 18,5. Dừng mục tiêu giảm cân; học viên mệt hoặc mất kinh thì nên đi khám.','Dưới mốc 18,5. Không giảm cân thêm. Nhắn PT, và đi khám nếu mệt hoặc mất kinh.'),['bmi'],`${nfmt(kg)} kg, cao ${nfmt(Math.round(hm*100))} cm.`);
+ /* BMI cắt bớt còn 2 số lẻ để số hiện ra luôn khớp với mốc. Mốc 18,5 chỉ dùng cho người từ 20 tuổi. */
+ const hm=hMet(pr.height),bmi=hm&&kg?Math.floor(kg/hm**2*100+1e-6)/100:null,low=bmi!=null&&bmi<18.5,by=num(pr.birthYear),young=by>1900&&today.getFullYear()-by<20,thin=low&&!young;
+ if(low){const kd=sw[sw.length-1].d,c=`${nfmt(kg)} kg, cao ${nfmt(Math.round(hm*100))} cm, cân ngày ${fds(kd)}.`;
+  if(young)add('info','Chưa đánh giá được cân nặng','Mốc BMI 18,5 chỉ dùng cho người từ 20 tuổi. Muốn biết cân có thấp không thì nên hỏi bác sĩ.',['bmi'],c);
+  else if((today-pdt(kd))/864e5>28)add('warn',`Lần cân gần nhất đang thấp: BMI ${nfmt(bmi)}`,'Số này đã hơn 4 tuần. Cân lại trước khi đổi mục tiêu.',['bmi'],c);
+  else add('bad',`Cân đang thấp: BMI ${nfmt(bmi)}`,R('Dưới mốc 18,5. Dừng mục tiêu giảm cân; học viên mệt hoặc mất kinh thì nên đi khám.','Dưới mốc 18,5. Không giảm cân thêm. Nhắn PT, và đi khám nếu mệt hoặc mất kinh.'),['bmi'],c)}
  /* kỳ kinh: ngày bắt đầu gần nhất đã ghi, hoặc buổi tập gần nhất có đánh dấu */
  {const lp=[(DB.cycle||{}).start,...ws.filter(w=>w.per).map(w=>w.date)].filter(Boolean).sort().pop(),dp=lp?Math.round((today-pdt(lp))/864e5):0;
   if(dp>=90)add('warn',`${Math.floor(dp/30)} tháng chưa ghi kỳ kinh`,R('Hỏi học viên: nếu đúng là chưa có kinh, không phải quên ghi hay mang thai, thì nên đi khám.','Nếu đúng là chưa có kinh, không phải quên ghi hay mang thai, bạn nên đi khám.'),['amen'],`Lần ghi gần nhất: ${fds(lp)}.`)}
@@ -1999,18 +2005,18 @@ function evaluate(){
   /* Xu hướng xét 8 tuần gần nhất, tốc độ giảm xét 4 tuần gần nhất (ít nhất 2 lần đo cách nhau 10 ngày). */
   const span=S=>Math.max(1,(pdt(S[S.length-1].d)-pdt(S[0].d))/864e5);
   const slope=S=>{const t0=pdt(S[0].d)/1,xs=S.map(p=>(pdt(p.d)-t0)/864e5),ys=S.map(p=>p.v),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,den=xs.reduce((a,x)=>a+(x-mx)**2,0);return den?xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/den:0};
-  const chg=S=>S.length>=3?r1(slope(S)*span(S)):r1(S[S.length-1].v-S[0].v);
+  const diff=S=>S.length>=3?slope(S)*span(S):S[S.length-1].v-S[0].v,chg=S=>r1(diff(S));
   const recent=(S,d)=>{const f=addD(S[S.length-1].d,-d);let i=S.findIndex(p=>p.d>=f);while(i>0&&(S.length-i<2||span(S.slice(i))<10))i--;return S.slice(i)};
   const T8=recent(sw,56),T4=recent(sw,28),W8=sa.length>=2&&Math.abs(pdt(sa[sa.length-1].d)-pdt(sw[sw.length-1].d))/864e5<=21?recent(sa,56):null;
-  const dw=chg(T8),weeks=span(T8)/7,nw=Math.max(1,Math.round(weeks)),dwa=W8&&span(W8)>=10?chg(W8):null,w2=dwa!=null&&dwa<=-2,pct=r1(-chg(T4)/(span(T4)/7)/kg*100),sg=v=>(v>0?'+':'')+nfmt(v);
+  const dw=chg(T8),weeks=span(T8)/7,nw=Math.max(1,Math.round(weeks)),dwa=W8&&span(W8)>=10?chg(W8):null,w2=dwa!=null&&dwa<=-2,pct=Math.round(-diff(T4)/(span(T4)/7)/kg*1e4)/100,sg=v=>(v>0?'+':'')+nfmt(v);
   const c=`Trong ${nfmt(r1(weeks))} tuần gần đây (${T8.length} lần đo): cân ${sg(dw)} kg${dwa!=null?`, eo ${sg(dwa)} cm`:''}. Mốc giảm 0,7%/tuần với ${nfmt(kg)} kg là ${nfmt(Math.round(kg*.7)/100)} kg. Lệch dưới 0,5 kg hoặc dưới 2 cm coi như chưa rõ.`;
   if(span(T4)>=10&&chg(T4)<=-.5&&pct>.7)add('warn',`Cân giảm nhanh: ${nfmt(pct)}% mỗi tuần`,R('Trên mốc 0,7% dễ mất cơ. Xem mức tạ có tụt không và trao đổi với học viên.','Nhanh hơn mức nên có. Nhắn PT để điều chỉnh.'),['wl11','wt23'],c);
   else if(weeks<1.5)add('info',`Cân ${sg(dw)} kg: chưa đủ rõ`,'Cần đo thêm vài lần, cùng giờ và cùng cách.',['wt23','waist13'],c);
-  else if(dwa>=2)add('warn',`Eo tăng ${nfmt(dwa)} cm trong ${nw} tuần`,`${dw>=.5?`Cân cũng tăng ${nfmt(dw)} kg. `:dw<=-.5?`Cân lại giảm ${nfmt(-dw)} kg. `:''}Đo lại cùng cách${thin?'.':'; nếu đúng, tăng dần cardio về phía 300 phút/tuần.'}`,['waist13','who20'],c);
+  else if(dwa>=2)add('warn',`Eo tăng ${nfmt(dwa)} cm trong ${nw} tuần`,`${dw>=.5?`Cân cũng tăng ${nfmt(dw)} kg. `:dw<=-.5?`Cân lại giảm ${nfmt(-dw)} kg. `:''}Đo lại cùng cách${low?'.':'; nếu đúng, tăng dần cardio về phía 300 phút/tuần.'}`,['waist13','who20'],c);
   else if(w2&&dw>-.5)add('good',`Eo giảm ${nfmt(-dwa)} cm, cân ${dw<.5?'gần như giữ nguyên':`tăng ${nfmt(dw)} kg`}`,'Đúng hướng siết dáng.',['waist13','wt23'],c);
-  else if(dw<=-.5){if(!thin)add('good',`Cân giảm ${nfmt(-dw)} kg trong ${nw} tuần`,`${pct>0?`Gần đây ${nfmt(pct)}% mỗi tuần, trong mốc 0,7%`:'Gần đây đã ngừng giảm'}${dwa!=null?`; eo ${w2?'giảm '+nfmt(-dwa)+' cm':'chưa đổi rõ'}`:''}.`,['wl11'],c)}
+  else if(dw<=-.5){if(!low)add('good',`Cân giảm ${nfmt(-dw)} kg trong ${nw} tuần`,`${pct>0?`Gần đây ${nfmt(pct)}% mỗi tuần, trong mốc 0,7%`:'Gần đây đã ngừng giảm'}${dwa!=null?`; eo ${w2?'giảm '+nfmt(-dwa)+' cm':'chưa đổi rõ'}`:''}.`,['wl11'],c)}
   else if(dw>=.5)add(thin?'good':dw>=1?'warn':'info',`Cân tăng ${nfmt(dw)} kg trong ${nw} tuần`,thin?'Đúng hướng, vì cân đang thấp.':dwa==null?'Đo thêm vòng eo để biết tăng cơ hay tăng mỡ.':'Eo chưa đổi rõ. Đo lại sau 2 tuần, cùng giờ và cùng cách.',['wt23','waist13'],c);
-  else if(weeks>=4)add('info',`Cân${dwa!=null?' và eo':''} chưa đổi rõ sau ${nw} tuần`,!thin&&aerWk()<300?'Tăng dần cardio về phía 300 phút/tuần, giữ lịch tạ.':'Giữ lịch tập, đo lại cùng giờ và cùng cách.',['who20','waist13','wt23'],c);
+  else if(weeks>=4)add('info',`Cân${dwa!=null?' và eo':''} chưa đổi rõ sau ${nw} tuần`,!low&&aerWk()<300?'Tăng dần cardio về phía 300 phút/tuần, giữ lịch tạ.':'Giữ lịch tập, đo lại cùng giờ và cùng cách.',['who20','waist13','wt23'],c);
   else add('info',`Cân ${sg(dw)} kg: chưa đủ rõ`,'Cần đo thêm vài lần, cùng giờ và cùng cách.',['wt23','waist13'],c);
  }else add('info','Cần thêm số đo','Đo cân, eo, mông, đùi mỗi 2 tuần để app đánh giá xu hướng.',['waist13','own'],'Mốc 2 tuần là quy ước. Đo cùng giờ, cùng cách và đo 2 lần lấy trung bình để giảm sai số.');
  {const s14=ymd(new Date(today.getFullYear(),today.getMonth(),today.getDate()-14)),rec=ws.filter(w=>w.date>=s14),pain={},painAt={},cnt={1:0,2:0,3:0,4:0};let n=0;
@@ -2310,6 +2316,7 @@ function meClick(e){
   const p=DB.profile||{};
   sheet('Hồ sơ học viên',`<form id="fp">${PF.map(([f,l,ty])=>`<div class="fld"><label for="p_${f}">${l}</label>${ty==='area'?`<textarea id="p_${f}" maxlength="600">${esc(p[f]||'')}</textarea>`:`<input id="p_${f}" type="${ty==='number'?'text':ty}" ${ty==='number'?'inputmode="decimal"':''} value="${esc(p[f]||'')}" maxlength="80" ${PF.find(x=>x[0]===f)[3]?`placeholder="Mặc định ${PF.find(x=>x[0]===f)[3]}"`:''}>`}</div>`).join('')}<button class="btn">Lưu hồ sơ</button></form>`,b=>{
    b.querySelector('#fp').addEventListener('submit',ev=>{ev.preventDefault();const np={...DB.profile};for(const [f] of PF){const v=b.querySelector('#p_'+f).value.trim();if(v!==String(p[f]||''))np[f]=v}
+    if(np.height&&!hMet(np.height)){toast('Chiều cao phải từ 120 đến 220 cm.');return}
     DB.profile=np;saveDB();putDoc('profile',np);closeSheet();render();toast('Đã lưu hồ sơ.')})});
   return;
  }
