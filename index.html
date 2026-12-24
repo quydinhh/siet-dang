@@ -422,7 +422,9 @@ body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-se
 h1,h2,h3{font-weight:600;line-height:1.3}
 .hi h2{font-size:24px;font-weight:700;line-height:1.33}.hi p{font-size:14px;margin:2px 0 16px}
 .card h2{font-size:16px}.card h3,.pi h3,.wh h3{font-size:16px}
-main.view,.top .in,.bar .in{max-width:448px}
+main.view,.bar .in{max-width:448px}
+/* Phần thân có đệm 16px mỗi bên, đầu trang thì không: trừ đi để hai bên thẳng hàng. */
+.top .in{max-width:416px}
 main.view{padding-top:20px}
 .login{background:var(--bg2);color:var(--ink)}.login h1{font-size:24px;font-weight:700}
 .login p,.login small{color:var(--mu)}.login .err{color:var(--dg)}
@@ -520,7 +522,7 @@ html[data-embed] .badge{background:color-mix(in srgb,var(--ac) 12%,transparent);
 html[data-embed] .badge.warn{background:color-mix(in srgb,var(--dg) 12%,transparent);color:var(--dg)}
 html[data-embed] .dot{background:var(--ac)}html[data-embed] .dot.wait{background:var(--wn)}html[data-embed] .dot.off{background:var(--dg)}
 html[data-embed] .bar{position:sticky;top:0;bottom:auto;z-index:10;border:0;background:var(--bg2);padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;margin-top:calc(8px - env(safe-area-inset-top))}
-html[data-embed] .bar .in{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px}
+html[data-embed] .bar .in{max-width:416px;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px}
 html[data-embed] .bar button{min-height:44px;border-radius:8px;font-size:13px;padding:0}html[data-embed] .bar button svg{display:none}
 html[data-embed] .bar button[aria-current=page]{background:var(--ac);color:var(--on)}
 html[data-embed] main.view{padding-top:8px}
@@ -2359,7 +2361,6 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 
 if(code&&DB){render();flush()}else if(code){showLogin();login(code)}else showLogin();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register(...SW).catch(()=>{});if(EMBED)navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{})});
-if(EMBED&&new URLSearchParams(location.search).has('offline')){history.replaceState(null,'','/coach');toast('Đang mất mạng. Lúc này chỉ mở được mục Coach.')}
 }
 </script>
 </body>
