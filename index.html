@@ -2278,11 +2278,21 @@ VIEWS.me=()=>{
   <dl class="kv"><dt>Vai trò</dt><dd>${isPT()?'Huấn luyện viên (PT) — sửa được mọi thứ':'Học viên — xem giáo án, ghi buổi tập và số đo'}</dd><dt>Đồng bộ</dt><dd id="syncline"></dd></dl>
   ${iOS&&!standalone?`<p class="pn" style="margin-top:12px">Cài lên iPhone: trong Safari bấm nút Chia sẻ → “Thêm vào MH chính”. App mở toàn màn hình và vẫn ghi được khi mất mạng.</p>`:''}
   <div class="row" style="margin-top:12px"><button class="btn3" id="syncnow">Đồng bộ ngay</button><span class="sp"></span><button class="lnk mu" id="logout">${EMBED?'Thoát Coach':'Đăng xuất'}</button></div>
- </div>`;
+ </div>
+ ${isPT()?`<div class="card"><h2>Bản sao dữ liệu</h2><p class="mu" style="margin:6px 0 12px;font-size:15px">Hồ sơ, giáo án, buổi tập và số đo trong một file, không gồm ảnh. Hãy cất ở nơi riêng tư.</p><button class="btn3" id="dlall">Tải dữ liệu về máy</button></div>`:''}`;
 };
+/* App mở từ Màn hình chính iPhone không tải file được nên dùng bảng Chia sẻ. */
+async function saveCopy(){
+ const f=new File([JSON.stringify({app:'siet-dang',version:1,exportedAt:new Date().toISOString(),...DB})],`coach-${ymd()}.json`,{type:'application/json'});
+ if(navigator.maxTouchPoints>0&&navigator.canShare&&navigator.canShare({files:[f]})){
+  try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+ }
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);
+}
 function meClick(e){
  const t=e.target;
  if(t.closest('#syncnow')){flush();toast('Đang đồng bộ…');return}
+ if(t.closest('#dlall')&&isPT()){if(OUT.length)toast(`Còn ${OUT.length} thay đổi chưa gửi lên máy chủ, file vẫn có đủ.`);saveCopy();return}
  if(t.closest('#pon'))return pushOn();
  if(t.closest('#poff'))return pushOff();
  if(t.closest('#ptest'))return pushTest();
