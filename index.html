@@ -917,28 +917,33 @@ function queue(op){
  if(op.m==='PUT')OUT=OUT.filter((o,i)=>!(i>0&&o.m==='PUT'&&o.p===op.p));
  OUT.push(op);ls.set('out',OUT);status();flush();
 }
+/* Máy chủ gắn cho mỗi tài liệu một dấu (rev) theo nội dung. App gửi kèm dấu của bản đã đọc; có người sửa xen giữa thì máy chủ từ chối thay vì ghi đè. */
+function putDoc(k,data){const rev=(DB.rev||{})[k];queue({m:'PUT',p:'/api/doc/'+k,b:{data,...(rev!=null?{rev}:{})}})}
+function gotRev(p,rev){if(!DB)return;DB.rev={...DB.rev,[p.slice(9)]:rev};saveDB();for(const o of OUT)if(o.m==='PUT'&&o.p===p&&o.b.rev!=null)o.b.rev=rev}
 async function flush(){
- if(syncing||!code)return;syncing=true;status();
+ if(syncing||!code)return;syncing=true;status();let ok=true;
  try{
   while(OUT.length){
-   const op=OUT[0];
-   try{await api(op.m,op.p,op.b)}
+   const op=OUT[0];let j;
+   try{j=await api(op.m,op.p,op.b)}
    catch(e){
     if(e.auth){logout('Mã truy cập không còn đúng — nhập lại mã.');return}
     if(e.status&&e.status<500){OUT.shift();ls.set('out',OUT);if(op.p==='/api/photos'){op.err=e.message;FAILED.push(op);ls.set('failed',FAILED);toast('Ảnh chưa lưu được — mở lại vận động đó, chạm vào ảnh để thử lại hoặc xoá.')}else toast('Không lưu được: '+e.message);continue}
     throw e;
    }
-   OUT.shift();ls.set('out',OUT);
+   OUT.shift();if(op.m==='PUT'&&j.rev)gotRev(op.p,j.rev);ls.set('out',OUT);
   }
   const s=await api('GET','/api/state');
   online=true;
   if(!OUT.length)apply(s);
- }catch(e){if(e.auth){logout('Mã truy cập không còn đúng — nhập lại mã.');return}online=!e.net}
- finally{syncing=false;status();if(OUT.length&&online)setTimeout(flush,800)}
+ }catch(e){if(e.auth){logout('Mã truy cập không còn đúng — nhập lại mã.');return}online=!e.net;ok=false}
+ finally{syncing=false;status();if(ok&&OUT.length&&online)setTimeout(flush,800)}
 }
 function apply(s){
  role=s.role;ls.set('role',role);
- DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:unround(s.workouts||[]),measures:s.measures||[],aiweek:s.aiweek||null,sched:s.sched||{},habits:s.habits||{},photos:s.photos||[],activities:s.activities||[],cycle:s.cycle||{}};
+ /* Mục đang chờ gửi vẫn sửa trên bản cũ nên giữ dấu cũ. */
+ const old=(DB&&DB.rev)||{},rev={...s.rev};if(pPend&&old.program!=null)rev.program=old.program;if(amP&&old.aiweek!=null)rev.aiweek=old.aiweek;
+ DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:unround(s.workouts||[]),measures:s.measures||[],aiweek:s.aiweek||null,sched:s.sched||{},habits:s.habits||{},photos:s.photos||[],activities:s.activities||[],cycle:s.cycle||{},rev};
  if(pPend)DB.program=pPend;if(amP)DB.aiweek=amP;
  for(const [d,p] of Object.entries(hT)){const h={...(DB.habits[d]||{})};for(const [k,v] of Object.entries(p)){if(k==='_t')continue;if(v===''||v==null)delete h[k];else h[k]=v}DB.habits[d]=h}
  for(const o of [...OUT,...FAILED])if(o.p==='/api/photos'&&o.b&&!DB.photos.some(p=>p.id===o.b.id))DB.photos.push({id:o.b.id,date:o.b.date,kind:o.b.kind||'meal',note:o.b.note||'',ai:null,by:role,at:o.b.at||'',has:true});
@@ -1216,7 +1221,7 @@ const CPCT={r10:10,r20:20};
 const CYC=()=>{const c=(DB&&DB.cycle)||{};return c.on?c:null};
 const cycCut=()=>{const c=CYC();return c?CPCT[c.mode]||0:0};
 const cycDay=c=>Math.max(1,Math.round((pdt(ymd())-pdt(c.start||ymd()))/864e5)+1);
-function saveCyc(c){DB.cycle=c;saveDB();queue({m:'PUT',p:'/api/doc/cycle',b:{data:c}})}
+function saveCyc(c){DB.cycle=c;saveDB();putDoc('cycle',c)}
 function cycHTML(){
  const c=CYC();
  if(!c)return `<div class="card cyc0"><span class="sp">${isPT()?'Học viên đang tới tháng?':'Bạn đang tới tháng?'}</span><button class="btn3" id="cycon">Đang tới tháng</button></div>`;
@@ -1240,7 +1245,7 @@ function cycClick(t){
  return false;
 }
 const SCH=()=>(((DB&&DB.sched&&DB.sched.list)||[]).slice()).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
-function saveSched(list){DB.sched={list};saveDB();queue({m:'PUT',p:'/api/doc/sched',b:{data:DB.sched}})}
+function saveSched(list){DB.sched={list};saveDB();putDoc('sched',DB.sched)}
 const ACT={walk:'Đi bộ',run:'Chạy bộ',bike:'Đạp xe',swim:'Bơi',yoga:'Yoga',badminton:'Cầu lông',pickle:'Pickleball',dance:'Nhảy',other:'Khác'};
 const DISTT=new Set(['walk','run','bike','swim']);
 const RPEL={1:'Nhẹ',2:'Vừa',3:'Mạnh'},RPEH={1:'còn hát được',2:'nói được, không hát được',3:'chỉ nói được vài từ'};
@@ -1794,7 +1799,7 @@ VIEWS.plan=()=>{
 let pT=null;
 /* Giữ bản đang chờ gửi để lần đồng bộ xen giữa không ghi đè giáo án vừa sửa. */
 let pPend=null,amP=null;
-function saveProgram(){saveDB();pPend=DB.program;clearTimeout(pT);pT=setTimeout(()=>{const d=pPend;pPend=null;if(d)queue({m:'PUT',p:'/api/doc/program',b:{data:d}})},700)}
+function saveProgram(){saveDB();pPend=DB.program;clearTimeout(pT);pT=setTimeout(()=>{const d=pPend;pPend=null;if(d)putDoc('program',d)},700)}
 function planClick(e){
  const t=e.target;let b;
  if(b=t.closest('[data-pday]')){pday=b.dataset.pday;render();return}
@@ -2055,7 +2060,7 @@ function dxInfo(p,key,a){
  if(p.loai==='gym'){const l=up(p.ngay);return {t:`Hẹn buổi ${p.buoi||'gym'} — ${dl(l)}`,off:!l.length,ap:1,l}}
  return {t:asText(p.tieu_de),off:!p.tieu_de};
 }
-const dxSrc=key=>{if(key==='week')return DB.aiweek?{a:DB.aiweek,save:()=>queue({m:'PUT',p:'/api/doc/aiweek',b:{data:DB.aiweek}})}:null;const w=DB.workouts.find(x=>x.id===key);return w&&w.ai?{a:w.ai,save:()=>queue({m:'POST',p:'/api/workouts',b:w})}:null};
+const dxSrc=key=>{if(key==='week')return DB.aiweek?{a:DB.aiweek,save:()=>putDoc('aiweek',DB.aiweek)}:null;const w=DB.workouts.find(x=>x.id===key);return w&&w.ai?{a:w.ai,save:()=>queue({m:'POST',p:'/api/workouts',b:w})}:null};
 function dxDo(key,i,act){
  const z=dxSrc(key),p=z&&z.a.r&&z.a.r.de_xuat&&z.a.r.de_xuat[i];if(!p||!isPT())return;
  const src=key+':'+i,setGoal=(kg,reps)=>{const w=lastW(p.ma);itemsOf(p.ma).forEach(it=>{it.goal={kg,reps,last:(w&&w.id)||'',src,at:ymd()}});saveProgram()};
@@ -2242,7 +2247,7 @@ function progClick(e){
  if(b=t.closest('[data-ai]')){const k=b.dataset.ai;if(k==='session')openW=b.dataset.id;aiRun(k,b.dataset.id);return}
  if(b=t.closest('[data-aipub]')){
   const k=b.dataset.aipub;
-  if(k==='week'){if(!DB.aiweek)return;DB.aiweek.pub=!DB.aiweek.pub;saveDB();queue({m:'PUT',p:'/api/doc/aiweek',b:{data:DB.aiweek}});render();toast(DB.aiweek.pub?'Học viên đã xem được đánh giá tuần.':'Đã ẩn đánh giá khỏi học viên.');return}
+  if(k==='week'){if(!DB.aiweek)return;DB.aiweek.pub=!DB.aiweek.pub;saveDB();putDoc('aiweek',DB.aiweek);render();toast(DB.aiweek.pub?'Học viên đã xem được đánh giá tuần.':'Đã ẩn đánh giá khỏi học viên.');return}
   const w=DB.workouts.find(x=>x.id===k);if(!w||!w.ai)return;openW=k;w.ai.pub=!w.ai.pub;saveDB();queue({m:'POST',p:'/api/workouts',b:w});render();toast(w.ai.pub?'Học viên đã xem được nhận xét buổi này.':'Đã ẩn nhận xét khỏi học viên.');return;
  }
  if(b=t.closest('[data-wdur]'))return editDur(b.dataset.wdur);
@@ -2304,8 +2309,8 @@ function meClick(e){
  if(t.closest('#pfedit')){
   const p=DB.profile||{};
   sheet('Hồ sơ học viên',`<form id="fp">${PF.map(([f,l,ty])=>`<div class="fld"><label for="p_${f}">${l}</label>${ty==='area'?`<textarea id="p_${f}" maxlength="600">${esc(p[f]||'')}</textarea>`:`<input id="p_${f}" type="${ty==='number'?'text':ty}" ${ty==='number'?'inputmode="decimal"':''} value="${esc(p[f]||'')}" maxlength="80" ${PF.find(x=>x[0]===f)[3]?`placeholder="Mặc định ${PF.find(x=>x[0]===f)[3]}"`:''}>`}</div>`).join('')}<button class="btn">Lưu hồ sơ</button></form>`,b=>{
-   b.querySelector('#fp').addEventListener('submit',ev=>{ev.preventDefault();const np={...p};for(const [f] of PF)np[f]=b.querySelector('#p_'+f).value.trim();
-    DB.profile=np;saveDB();queue({m:'PUT',p:'/api/doc/profile',b:{data:np}});closeSheet();render();toast('Đã lưu hồ sơ.')})});
+   b.querySelector('#fp').addEventListener('submit',ev=>{ev.preventDefault();const np={...DB.profile};for(const [f] of PF){const v=b.querySelector('#p_'+f).value.trim();if(v!==String(p[f]||''))np[f]=v}
+    DB.profile=np;saveDB();putDoc('profile',np);closeSheet();render();toast('Đã lưu hồ sơ.')})});
   return;
  }
  if(t.closest('#pkgedit')){
@@ -2320,7 +2325,7 @@ function meClick(e){
    b.querySelector('#fk').addEventListener('submit',ev=>{ev.preventDefault();
     const np={total:Math.max(0,Math.round(num(b.querySelector('#k_total').value))),start:b.querySelector('#k_start').value,end:b.querySelector('#k_end').value,note:b.querySelector('#k_note').value.trim()};
     if(np.end&&np.start&&np.end<np.start){toast('Ngày hết hạn phải sau ngày bắt đầu.');return}
-    DB.pkg=np;saveDB();queue({m:'PUT',p:'/api/doc/pkg',b:{data:np}});closeSheet();render();toast('Đã lưu gói buổi tập.')})});
+    DB.pkg=np;saveDB();putDoc('pkg',np);closeSheet();render();toast('Đã lưu gói buổi tập.')})});
  }
 }
 
@@ -2362,7 +2367,7 @@ $('#view').addEventListener('click',e=>{
  ({today:todayClick,train:trainClick,plan:planClick,prog:progClick,me:meClick})[tab](e);
 });
 $('#view').addEventListener('input',e=>{if(tab==='train')trainInput(e);if(tab==='plan')planInput(e);if(tab==='today')todayInput(e);
- if(e.target.id==='aimsg'&&DB.aiweek&&isPT()){DB.aiweek.r=DB.aiweek.r||{};DB.aiweek.r.loi_nhan_hoc_vien=e.target.value.slice(0,800);saveDB();amP=DB.aiweek;clearTimeout(amT);amT=setTimeout(()=>{const d=amP;amP=null;if(d&&DB)queue({m:'PUT',p:'/api/doc/aiweek',b:{data:d}})},900)}});
+ if(e.target.id==='aimsg'&&DB.aiweek&&isPT()){DB.aiweek.r=DB.aiweek.r||{};DB.aiweek.r.loi_nhan_hoc_vien=e.target.value.slice(0,800);saveDB();amP=DB.aiweek;clearTimeout(amT);amT=setTimeout(()=>{const d=amP;amP=null;if(d&&DB)putDoc('aiweek',d)},900)}});
 $('#view').addEventListener('toggle',e=>{const d=e.target;if(!d.matches)return;if(d.matches('details[data-w]')){if(d.open)openW=d.dataset.w;else if(openW===d.dataset.w)openW=null}
  if(d.matches('details[data-wu]'))wuOpen=d.open;if(d.matches('details[data-fh]'))fhOpen=d.open;if(d.matches('details[data-sec]'))secOpen[d.dataset.sec]=d.open},true);
 $('#view').addEventListener('change',e=>{if(tab==='train'&&(e.target.id==='twpt'||e.target.id==='tdate'))trainInput(e);});
