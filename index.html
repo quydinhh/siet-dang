@@ -547,7 +547,7 @@ const pdt=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,(
 const WD=['CN','T2','T3','T4','T5','T6','T7'];
 const fd=s=>{if(!s)return '';const d=pdt(s);return `${WD[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth()+1)}`};
 const fds=s=>{if(!s)return '—';const d=pdt(s);return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`};
-const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?Math.round(n*10)/10:0};
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?Math.round(n*100)/100:0};
 const nfmt=n=>String(n).replace('.',',');
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const normCode=s=>String(s||'').normalize('NFC').replace(/[Ưư]/g,'W').replace(/[Đđ]/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^0-9A-Z]/g,'');
@@ -873,6 +873,9 @@ if(!TABS.includes(tab))tab='today';
 const DAYS=()=>['A','B','C'].filter(k=>DB&&DB.program&&DB.program[k]);
 const sortW=()=>DB.workouts.sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
 const sortM=()=>DB.measures.sort((a,b)=>a.date.localeCompare(b.date));
+/* Trước bản 19 app làm tròn 1 số lẻ (3,75 thành 3,8): trả các buổi cũ về đúng nấc tạ 1,25 kg. */
+const unround=W=>{for(const w of W)if(w.date<='2026-12-24')for(const e of w.entries||[])if(EX[e.ex]&&EX[e.ex].st>0&&EX[e.ex].st%1.25===0)for(const z of e.sets||[]){const f=Math.round((z.kg||0)%1*100);if(f===30||f===80)z.kg=Math.round(z.kg*100-5)/100}return W};
+if(DB&&DB.workouts)unround(DB.workouts);
 const saveDB=()=>ls.set('db',DB);
 const saveD=()=>ls.set('draft',D);
 
@@ -911,7 +914,7 @@ async function flush(){
 }
 function apply(s){
  role=s.role;ls.set('role',role);
- DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:s.workouts||[],measures:s.measures||[],aiweek:s.aiweek||null,sched:s.sched||{},habits:s.habits||{},photos:s.photos||[],activities:s.activities||[],cycle:s.cycle||{}};
+ DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:unround(s.workouts||[]),measures:s.measures||[],aiweek:s.aiweek||null,sched:s.sched||{},habits:s.habits||{},photos:s.photos||[],activities:s.activities||[],cycle:s.cycle||{}};
  if(pPend)DB.program=pPend;if(amP)DB.aiweek=amP;
  for(const [d,p] of Object.entries(hT)){const h={...(DB.habits[d]||{})};for(const [k,v] of Object.entries(p)){if(k==='_t')continue;if(v===''||v==null)delete h[k];else h[k]=v}DB.habits[d]=h}
  for(const o of [...OUT,...FAILED])if(o.p==='/api/photos'&&o.b&&!DB.photos.some(p=>p.id===o.b.id))DB.photos.push({id:o.b.id,date:o.b.date,kind:o.b.kind||'meal',note:o.b.note||'',ai:null,by:role,at:o.b.at||'',has:true});
@@ -949,7 +952,9 @@ function nextDay(){const ds=DAYS();if(!ds.length)return 'A';const w=DB.workouts[
 function lastOf(ex){for(const w of DB.workouts){const e=(w.entries||[]).find(e=>e.ex===ex&&e.sets&&e.sets.length);if(e)return {date:w.date,sets:e.sets}}return null}
 function bestOf(ex){let b=null;for(const w of DB.workouts)for(const e of w.entries||[])if(e.ex===ex)for(const s of e.sets||[])if(!b||s.kg>b.kg||(s.kg===b.kg&&s.reps>b.reps))b={...s,date:w.date};return b}
 const wSets=w=>(w.entries||[]).reduce((a,e)=>a+(e.sets||[]).length,0);
-const wVol=w=>Math.round((w.entries||[]).reduce((a,e)=>a+(e.sets||[]).reduce((b,s)=>b+(s.kg||0)*(s.reps||0),0),0));
+const VX={rdl:2,lr:2,dbr:2,kb:2,su:4}; /* ghi tạ một tay hoặc số lần một bên: nhân đủ hai tay, hai bên */
+const wVol=w=>Math.round((w.entries||[]).reduce((a,e)=>a+(VX[e.ex]||1)*(e.sets||[]).reduce((b,s)=>b+(s.kg||0)*(s.reps||0),0),0));
+const goalWk=()=>Math.max(2,DAYS().length||3); /* số buổi mỗi tuần theo giáo án, ít nhất 2 */
 function weekStart(){const d=new Date(),k=(d.getDay()+6)%7;return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-k))}
 
 /* ---------- nguồn khoa học của từng quy tắc ---------- */
@@ -964,10 +969,14 @@ two2:['c','Quy tắc 2-for-2 (NASM, NSCA)','Lên tạ khi hiệp cuối dư từ
 reps22:['r','Plotkin 2022 · Thêm tạ hay thêm số lần','43 người đã tập từ 1 năm, theo dõi 8 tuần: thêm số lần cho kết quả gần như thêm tạ.','https://pubmed.ncbi.nlm.nih.gov/36199287/'],
 rir22:['r','Halperin 2022 · Đoán số lần còn dư','Gộp 12 nghiên cứu: người tập thường đoán thiếu khoảng 1 lần, tức thực tế còn dư nhiều hơn.','https://pubmed.ncbi.nlm.nih.gov/34542869/'],
 deload24:['r','Coleman 2024 · Nghỉ tạ giữa chương trình','39 người đã tập: nghỉ tạ hẳn 1 tuần không giúp cơ to hơn, còn sức mạnh chân tăng ít hơn.','https://pubmed.ncbi.nlm.nih.gov/38274324/'],
-wl11:['r','Garthe 2011 · Tốc độ giảm cân','Vận động viên giảm 0,7% cân nặng mỗi tuần tăng cơ và sức mạnh tốt hơn nhóm giảm 1,4%.','https://pubmed.ncbi.nlm.nih.gov/21558571/'],
+wl11:['r','Garthe 2011 · Tốc độ giảm cân','24 vận động viên: nhóm giảm 0,7% cân nặng mỗi tuần tăng được cơ, nhóm giảm khoảng 1% thì không. Riêng ở nữ, khác biệt chưa rõ.','https://pubmed.ncbi.nlm.nih.gov/21558571/'],
 waist13:['r','Verweij 2013 · Sai số khi đo eo','Sai số đo eo khác nhau rất nhiều giữa các nghiên cứu, thấp nhất đã 0,7 cm. Nên đo cùng một cách và đo lặp lại.','https://pubmed.ncbi.nlm.nih.gov/22626254/'],
 wt23:['r','Kanellakis 2023 · Cân nặng theo chu kỳ','42 phụ nữ: cân những ngày hành kinh cao hơn khoảng 0,45 kg, chủ yếu do giữ nước.','https://pubmed.ncbi.nlm.nih.gov/37395124/'],
 mc20:['r','McNulty 2020 · Chu kỳ và sức tập','Tổng hợp 78 nghiên cứu: sức tập đầu chu kỳ giảm rất ít, chất lượng bằng chứng thấp. Nên theo từng người.','https://pmc.ncbi.nlm.nih.gov/articles/PMC7497427/'],
+reps21:['r','Schoenfeld 2021 · Tạ nhẹ, nhiều lần','Tạ nhẹ làm nhiều lần giúp cơ to lên tương đương tạ nặng, khi tập gần tới mức không làm thêm được.','https://pmc.ncbi.nlm.nih.gov/articles/PMC8126497/'],
+brk13:['r','Bosquet 2013 · Ngừng tập','Gộp 103 nghiên cứu: ngừng tập thì sức mạnh giảm, nghỉ càng lâu giảm càng nhiều.','https://pubmed.ncbi.nlm.nih.gov/23347054/'],
+bmi:['g','Office on Women’s Health · Cân nặng thấp','Nữ có BMI dưới 18,5 là thiếu cân: dễ rối loạn kinh nguyệt và loãng xương. BMI chỉ là một chỉ số, có người nhẹ cân vẫn khoẻ.','https://womenshealth.gov/healthy-weight/underweight'],
+amen:['g','Endocrine Society 2017 · Mất kinh','Không có kinh từ 3 tháng, hoặc vòng kinh thường xuyên dài hơn 45 ngày, thì nên đi khám.','https://www.endocrine.org/clinical-practice-guidelines/hypothalamic-amenorrhea'],
 own:['c','Quy ước của app','Chưa có nghiên cứu trực tiếp cho con số này. Bạn điều chỉnh theo thực tế.','']
 };
 const srcOk=l=>(Array.isArray(l)?l:[]).filter(k=>SRC[k]).sort((a,b)=>(a==='own')-(b==='own'));
@@ -985,7 +994,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const tset=S=>{const k=Math.max(0,...S.map(s=>s.kg||0)),T=S.filter(s=>(s.kg||0)===k),r=T.map(s=>s.reps||0);return {k,T,n:T.length,best:Math.max(0,...r),min:r.length?Math.min(...r):0,sum:r.reduce((a,b)=>a+b,0),last:r.length?r[r.length-1]:0}};
 const better=(A,B)=>{const a=tset(A),b=tset(B);return a.k>b.k||(a.k===b.k&&(a.best>b.best||(a.best===b.best&&a.sum>b.sum)))};
 const WHOLE=new Set(['su','gs']); /* bài đứng, chân nâng cả thân người: % tăng tính cả cân nặng */
-const bodyKg=()=>{const l=series('weight');return l.length?l[l.length-1].v:0};
+const bodyKg=()=>{const l=series('weight');return l.length?l[l.length-1].v:50}; /* chưa đo thì tạm tính 50 kg */
 const stepPct=(ex,top)=>{const x=EX[ex]||{},h=x.ph?2:1;return x.st>0&&top>0?x.st*h/(top*h+(WHOLE.has(ex)?bodyKg():0))*100:0};
 const MUSN={mong:'Mông',lung:'Lưng – xô',sau:'Đùi sau',truoc:'Đùi trước',duoi:'Lưng dưới',bung:'Bụng',vai:'Vai'};
 const MUS={ht:['mong'],rdl:['sau','mong'],lat:['lung'],row:['lung'],kb:['mong'],plank:['bung'],lp:['mong','sau'],su:['mong','truoc'],abd:['mong'],lc:['sau'],be:['duoi','mong'],bug:['bung'],gs:['mong','truoc'],pt:['mong','sau'],dbr:['lung'],lr:['vai'],lgr:['bung']};
@@ -1001,52 +1010,74 @@ function histOf(ex){const o=[];for(const w of DB.workouts){const e=(w.entries||[
 const startOf=it=>{const x=EX[it.ex]||{};return it.start!=null&&it.start!==''?num(it.start):(x.w0||0)};
 const lastW=ex=>DB.workouts.find(w=>(w.entries||[]).some(e=>e.ex===ex&&e.sets&&e.sets.length))||null;
 const itemsOf=ex=>DAYS().flatMap(d=>DB.program[d].items).filter(i=>i.ex===ex);
-const goalOf=it=>{const g=it.goal;if(!g)return null;const w=lastW(it.ex);return ((w&&w.id)||'')===(g.last||'')?g:null};
+/* Khoảng nghỉ tập dài nhất (ngày) từ lần gần nhất làm bài này tới hôm nay. Tính mọi buổi gym, nên tập thưa hoặc đổi bài không bị coi là nghỉ. */
+const breakOf=ex=>{const w=lastW(ex);if(!w)return 0;const d=[ymd(),...DB.workouts.map(x=>x.date).filter(x=>x>=w.date)].sort();return d.reduce((m,x,i)=>i?Math.max(m,Math.round((pdt(x)-pdt(d[i-1]))/864e5)):0,0)};
+const goalOf=it=>{const g=it.goal;if(!g)return null;const w=lastW(it.ex);if(((w&&w.id)||'')!==(g.last||''))return null;return breakOf(it.ex)>14&&!(g.at>=addD(ymd(),-14))?null:g};
 function suggest(it){
  const gl=goalOf(it),gx=EX[it.ex]||{},gs=gx.tb||rng(it.reps).sec;
  const g=gl?{kg:+gl.kg||0,kind:'pt',reps:+gl.reps||rng(it.reps).lo,txt:`PT chọn: ${+gl.kg>0?`${nfmt(gl.kg)} kg${gx.ph?' mỗi tay':''} × `:''}${+gl.reps||rng(it.reps).lo} ${gs?'giây':'lần'}`,s:[]}:suggest0(it);
- const p=cycCut();if(!p||g.kind==='pain')return g;
+ const cy=CYC(),p=cycCut();if(!cy||g.kind==='pain')return g;
+ const x=EX[it.ex]||{},R=rng(it.reps),st=x.st||0,ph=x.ph?' mỗi tay':'',u=gs?'giây':'lần',H=histOf(it.ex),last=H.length?Math.max(...H[0].sets.map(s=>s.kg||0)):null;
+ if(cy.mode==='light'&&last!=null){const kg=Math.min(g.kg,last);return {kg,kind:'keep',reps:R.lo,txt:`PT cho nghỉ hoặc đi bộ. Nếu vẫn tập: ${kg>0?`${nfmt(kg)} kg${ph} × `:''}${R.lo} ${u}, không tăng`,s:['mc20','own'],c:g.c}}
+ if(!p)return g;
  const cs={s:['mc20','own'],c:`Bạn chọn giảm ${p}% trong những ngày này. Mức giảm là quy ước, nghiên cứu cho thấy ảnh hưởng khác nhau ở từng người.`};
- const x=EX[it.ex]||{},R=rng(it.reps),st=x.st||0,ph=x.ph?' mỗi tay':'',H=histOf(it.ex),last=H.length?Math.max(...H[0].sets.map(s=>s.kg||0)):null;
- const base=last>0?Math.min(g.kg,last):g.kg,kg=st>0?Math.round(base*(1-p/100)/st)*st:base;
- if(base>0&&kg>0&&kg<base)return {kg:Math.round(kg*100)/100,kind:'down',reps:R.lo,txt:`PT giảm tải: ${nfmt(Math.round(kg*100)/100)} kg${ph} × ${R.lo} (bình thường ${nfmt(base)} kg)`,...cs};
- return {kg:base,kind:'down',reps:R.lo,txt:`PT giảm tải: ${base>0?`giữ ${nfmt(base)} kg${ph} (tạ đã nhỏ), `:''}bớt 1 hiệp, làm ${R.lo} ${(x.tb||R.sec)?'giây':'lần'}`,...cs};
+ /* Giảm tính từ mức tạ lần trước; bài đang tập không tạ thì giữ không tạ. */
+ const base=last??g.kg,kg=Math.round(Math.max(0,Math.min(g.kg,base-(st>0?Math.round(base*p/100/st)*st:0)))*100)/100;
+ if(kg<base)return {kg,kind:'down',reps:R.lo,txt:`PT giảm tải: ${kg>0?`${nfmt(kg)} kg${ph}`:'không dùng tạ'} × ${R.lo} (lần trước ${nfmt(base)} kg)`,...cs};
+ return {kg:base,kind:'down',reps:R.lo,txt:`PT giảm tải: ${base>0?`giữ ${nfmt(base)} kg${ph} (tạ đã nhỏ), `:''}bớt 1 hiệp, làm ${R.lo} ${u}`,...cs};
 }
+/* Sau khi nghỉ tập dài: trên 2 tuần chưa tăng, trên 4 tuần giảm khoảng 20%, trên 8 tuần chọn lại tạ. */
 function suggest0(it){
+ const g=sugRule(it),d=g.kind==='first'?0:breakOf(it.ex);if(d<=14)return g;
+ const x=EX[it.ex]||{},R=rng(it.reps),st=x.st||0,u=(x.tb||R.sec)?'giây':'lần',top=tset(histOf(it.ex)[0].sets).k,t=`Nghỉ tập ${Math.floor(d/7)} tuần`;
+ if(d<=28&&(g.kind==='down'||g.kind==='pain'))return g;
+ const cut=d>56?.4:d>28?.2:0,kg=Math.round(Math.min(d>28?g.kg:top,top-(st>0?Math.round(top*cut/st)*st:0))*100)/100,W=`${nfmt(kg)} kg${x.ph?' mỗi tay':''}`;
+ const o={kg,kind:d>28?'down':'keep',reps:R.lo,s:['brk13','own'],c:`${g.c} Khoảng nghỉ dài nhất từ lần đó: ${d} ngày. Mốc 2, 4, 8 tuần và mức giảm là quy ước.`};
+ if(g.kind==='pain')return {...o,kind:'pain',txt:`${t} và lần trước có hiệp báo đau → ${kg>0?W:'trọng lượng cơ thể'} × ${R.lo}, làm chậm; còn đau thì dừng và PT đổi bài`};
+ if(!(kg>0))return {...o,kg:0,txt:`${t} → làm lại từ ${R.lo} ${u}${top>0?', chưa dùng tạ':''}, ưu tiên đúng form`};
+ return {...o,txt:d>56?`${t} → chọn lại tạ: thử ${W} × ${R.lo}, chỉnh để còn dư 2–3 lần`:d>28?`${t} → ${kg<top?'giảm còn':'giữ'} ${W} × ${R.lo}, quen lại rồi tăng`:`${t} → giữ ${W} × ${R.lo}, chưa tăng`};
+}
+function sugRule(it){
  const x=EX[it.ex]||{},R=rng(it.reps),H=histOf(it.ex),sets=+it.sets||1,sec=!!(x.tb||R.sec),unit=sec?'giây':'lần',st=x.st||0,ph=x.ph?' mỗi tay':'';
  const W=k=>k>0?`${nfmt(k)} kg${ph}`:'trọng lượng cơ thể',lim=(v,a,b)=>Math.max(a,Math.min(b,v));let C='';
  const mk=(kg,kind,txt,reps,s)=>({kg:Math.max(0,Math.round(kg*100)/100),kind,txt,reps:reps??R.lo,s,c:C});
  if(!H.length){const s0=startOf(it),rr=R.lo===R.hi?R.lo:`${R.lo}–${R.hi}`;C='Mức khởi điểm là ước lượng cho nữ mới tập. Chỉnh ngay trong buổi để mỗi hiệp còn dư 2–3 lần.';
   return mk(s0,'first',s0>0?`Buổi đầu: thử ${W(s0)} × ${rr} — chỉnh để còn dư 2–3 ${unit}`:`Buổi đầu: trọng lượng cơ thể, ${rr} ${unit}, ưu tiên đúng form`,R.lo,['own','rir22'])}
- const L=H[0].sets,A=tset(L),top=A.k,full=A.n>=sets,hard=A.T.some(z=>z.f===3),easy=A.n>0&&A.T.every(z=>z.f===1),felt=A.T.some(z=>z.f);
- const p=stepPct(it.ex,top),big=p>10,nk=top>0?top+st:(x.fl||st),goal=R.hi+(big?2:1);
+ const L=H[0].sets,A=tset(L),top=A.k,full=A.n>=sets,hard=A.T.some(z=>z.f===3),easy=A.n>0&&A.T.every(z=>z.f===1),felt=A.T.some(z=>z.f),still=stalled(H);
+ const p=stepPct(it.ex,top),big=p>10,nk=top>0?top+st:(x.fl||st);
+ /* Số lần cần đạt ở mức tạ này để lên một nấc vẫn làm được n lần (công thức Epley). */
+ const need=n=>Math.ceil(30*((1+p/100)*(1+n/30)-1)-1e-9),goal=big?Math.max(R.hi+2,Math.min(30,need(R.lo))):R.hi+1;
  C=`Lần gần nhất (${fd(H[0].date)}): ${L.map(z=>`${top>0?nfmt(z.kg||0)+'×':''}${z.reps||0}`).join(', ')}. Mục tiêu ${sets} hiệp × ${it.reps}.`
-  +(st>0&&top>0&&!sec?` Lên một nấc là +${nfmt(st)} kg${ph}, bằng ${nfmt(Math.round(p))}%${WHOLE.has(it.ex)?' (tính cả cân nặng)':''}, ${big?`vượt mốc 10%. Vì vậy app cho tăng số lần trước, đủ 2 buổi dư từ 2 lần mới lên tạ. Nếu phòng tập có nấc nhỏ hơn (tối đa ${nfmt(Math.round(top*10)/100)} kg) thì tăng được sớm hơn. Phần trăm này chưa gồm khối lượng của máy.`:'trong mốc 2–10%.'}`:'');
+  +(st>0&&top>0&&!sec?` Lên một nấc là +${nfmt(st)} kg${ph}, bằng ${nfmt(Math.round(p))}%${WHOLE.has(it.ex)?' (tính cả cân nặng)':''}, ${big?`vượt mốc 10%. Vì vậy app cho tăng số lần trước: 2 buổi hiệp cuối đạt ${goal} lần mới lên tạ, để lên rồi vẫn làm được ít nhất ${R.lo} lần (ước tính). Nếu phòng tập có nấc nhỏ hơn (tối đa ${nfmt(Math.round(top*10)/100)} kg) thì tăng được sớm hơn. Phần trăm này chưa gồm khối lượng của máy.`:'trong mốc 2–10%.'}`:'');
  if(L.some(z=>z.f===4)){const k=top>0&&st>0?Math.max(0,top-st):top;return mk(k,'pain',`Lần trước có hiệp báo đau → ${top>0&&st>0?`giảm còn ${W(k)}`:'giữ nhẹ'}, làm chậm, kiểm tra form; còn đau thì dừng và PT đổi bài`,R.lo,['own'])}
  if(sec){
-  if(hard)return mk(top,'keep',`Lần trước có hiệp nặng → giữ ${lim(A.min,R.lo,A.best)} giây`,lim(A.min,R.lo,A.best),['own']);
-  if(full&&A.min>=60)return mk(top,'keep',`Đã giữ ${A.min} giây mọi hiệp → PT cân nhắc bài khó hơn`,A.min,['own']);
-  if(full&&A.min>=R.hi)return mk(top,'up',`Lần trước giữ đủ ${A.min} giây mọi hiệp → hôm nay +5 giây`,A.min+5,['acsm26','own']);
+  if(full&&!hard&&A.min>=60)return mk(top,'keep',`Đã giữ ${A.min} giây mọi hiệp → PT cân nhắc bài khó hơn`,A.min,['own']);
+  if(full&&!hard&&A.min>=R.hi)return mk(top,'up',`Lần trước giữ đủ ${A.min} giây mọi hiệp → hôm nay +5 giây`,A.min+5,['acsm26','own']);
+  const hold=lim(A.min,R.lo,Math.max(R.lo,A.best));
+  if(still)return mk(top,'stall',`Chững 3 buổi → giữ ${hold} giây, nghỉ giữa hiệp lâu hơn; PT cân nhắc đổi bài`,hold,['acsm11','own']);
+  if(hard)return mk(top,'keep',`Lần trước có hiệp nặng → giữ ${hold} giây`,hold,['own']);
   return mk(top,'keep',`Cố giữ đủ ${R.hi} giây ở cả ${sets} hiệp`,R.hi,['own']);
  }
+ if(st>0&&top>0&&A.best>0&&A.best<=R.lo-3){const k=Math.max(0,top-st*Math.max(1,Math.round((1-(1+A.best/30)/(1+R.lo/30))*100/p)));return mk(k,'down',`Quá nặng, lần trước chỉ được ${A.best} lần → giảm còn ${W(k)} × ${R.lo}`,R.lo,['own'])}
  const ok=full&&A.min>=R.hi;
  if(!(st>0)&&ok&&!hard)return A.min>=R.hi*2?mk(0,'keep',`Đã ${A.min} lần mọi hiệp (mục tiêu ${it.reps}) → hạ chậm 3 giây hoặc PT đổi bài khó hơn`,A.min,['own']):mk(0,'up',`Lần trước đạt ${A.min} lần mọi hiệp → thêm 2 lần`,A.min+2,['reps22','own']);
- if(st>0&&easy&&A.min>=(big?R.hi:R.lo))return mk(nk,'up',`Lần trước các hiệp đều “dễ” (còn dư nhiều) → tăng lên ${W(nk)}`,R.lo,['rir22','own']);
- if(ok&&hard)return mk(top,'keep',`Đủ ${R.hi} lần nhưng có hiệp nặng → giữ ${W(top)} thêm 1 buổi`,R.hi,['acsm09','own']);
+ if(st>0&&easy&&A.min>=(big?Math.max(R.hi,goal-4):R.lo))return mk(nk,'up',`Lần trước các hiệp đều “dễ” (còn dư nhiều) → tăng lên ${W(nk)}`,R.lo,['rir22','own']);
+ if(!(st>0)&&ok&&!still)return mk(0,'keep',`Đủ ${R.hi} lần nhưng có hiệp nặng → giữ ${A.min} lần thêm 1 buổi`,A.min,['own']);
  if(st>0&&ok&&A.last>=goal){
   if(!big)return mk(nk,'up',`Tăng lên ${W(nk)} — lần trước đủ ${R.hi} lần mọi hiệp, hiệp cuối còn dư`,R.lo,['acsm09']);
   const P=H[1]&&tset(H[1].sets);
-  if(P&&P.k===top&&P.n>=sets&&P.min>=R.hi&&P.last>=goal&&!P.T.some(z=>z.f===3))return mk(nk,'up',`Tăng lên ${W(nk)} — 2 buổi liền hiệp cuối dư từ 2 lần`,R.lo,['two2','acsm09']);
-  return mk(top,'keep',`Giữ ${W(top)} × ${goal}. Thêm 1 buổi dư 2 lần như lần trước thì lên ${W(nk)}`,goal,['two2','acsm09','reps22']);
+  if(P&&P.k===top&&P.n>=sets&&P.min>=R.hi&&P.last>=goal)return mk(nk,'up',`Tăng lên ${W(nk)} — 2 buổi liền hiệp cuối đạt ${goal} lần`,R.lo,['two2','acsm09','own']);
+  return mk(top,'keep',`Giữ ${W(top)} × ${goal}. Thêm 1 buổi đạt ${goal} lần như lần trước thì lên ${W(nk)}`,goal,['two2','reps21','own']);
  }
- if(st>0&&ok)return mk(top,'keep',`Giữ ${W(top)}, hiệp cuối cố đạt ${goal} lần${big?' trong 2 buổi liền':''} rồi lên ${W(nk)}`,Math.min(goal,A.best+1),big?['two2','acsm09','reps22']:['acsm09']);
+ if(st>0&&ok&&still&&!big&&A.min>=need(R.lo))return mk(nk,'up',`3 buổi liền đủ ${R.hi} lần → thử ${W(nk)} × ${R.lo}`,R.lo,['acsm09','own']);
+ if(st>0&&ok&&!still)return mk(top,'keep',`${hard?`Đủ ${R.hi} lần nhưng có hiệp nặng → giữ`:'Giữ'} ${W(top)}, hiệp cuối cố đạt ${goal} lần${big?' trong 2 buổi liền':''} rồi lên ${W(nk)}`,Math.min(goal,A.best+1),big?['two2','reps21','own']:['acsm09']);
  if(A.T.some(z=>(z.reps||0)<R.lo)){
   const P=H[1]&&tset(H[1].sets);
   if(P&&P.k===top&&P.min<R.lo&&top>0&&st>0)return mk(top-st,'down',`Giảm còn ${W(Math.max(0,top-st))} — 2 buổi liền chưa đạt ${R.lo} lần`,R.lo,['own']);
   return mk(top,'keep',`Giữ ${W(top)}, cố đạt ít nhất ${R.lo} lần mọi hiệp`,R.lo,['own']);
  }
- if(stalled(H)){
-  if(hard)return mk(top,'stall',`Chững 3 buổi và có hiệp nặng → giữ ${W(top)}, nghỉ giữa hiệp lâu hơn; PT cân nhắc hạ 1 nấc`,lim(A.best,R.lo,R.hi),['acsm11','deload24','own']);
+ if(still){
+  if(hard)return mk(top,'stall',`Chững 3 buổi và có hiệp nặng → giữ ${W(top)}, nghỉ giữa hiệp lâu hơn; PT cân nhắc hạ 1 nấc`,ok?A.best:lim(A.best,R.lo,R.hi),['acsm11','deload24','own']);
   if(felt)return mk(top,'stall',`Chững 3 buổi nhưng vẫn còn sức → giữ ${W(top)}, làm thêm 1–2 lần mỗi hiệp`,A.best+1,['rir22','reps22','own']);
   return mk(top,'stall',`Chững 3 buổi → giữ ${W(top)} và ghi cảm giác từng hiệp để biết nên đẩy thêm hay nghỉ`,A.best,['own']);
  }
@@ -1165,8 +1196,8 @@ function cycBanner(){
 }
 function cycClick(t){
  let b;
- if(t.closest('#cycon')){saveCyc({on:true,start:ymd(),mode:null,note:''});render();toast(isPT()?'Đã bật. Chọn mức tập cho học viên.':'Đã báo PT.',{label:'Hoàn tác',fn:()=>{saveCyc({on:false});render()}});return true}
- if(t.closest('#cycoff')){const old={...DB.cycle};saveCyc({on:false});render();toast('Đã tắt — tạ trở về mức bình thường.',{label:'Hoàn tác',fn:()=>{saveCyc(old);render()}});return true}
+ if(t.closest('#cycon')){const old={...DB.cycle};saveCyc({on:true,start:ymd(),mode:null,note:''});render();toast(isPT()?'Đã bật. Chọn mức tập cho học viên.':'Đã báo PT.',{label:'Hoàn tác',fn:()=>{saveCyc({...old,on:false});render()}});return true}
+ if(t.closest('#cycoff')){const old={...DB.cycle};saveCyc({on:false,start:old.start||ymd()});render();toast('Đã tắt — tạ trở về mức bình thường.',{label:'Hoàn tác',fn:()=>{saveCyc(old);render()}});return true}
  if(b=t.closest('[data-cym]')){const k=b.dataset.cym;saveCyc({...DB.cycle,mode:DB.cycle.mode===k?null:k});render();return true}
  return false;
 }
@@ -1367,7 +1398,7 @@ function spTick(){if(!SP)return;const sec=STR[SP.i][2],ms=SP.pause?SP.left:SP.en
 }
 VIEWS.today=()=>{
  const t=ymd(),wk=DB.workouts.filter(w=>w.date>=weekStart()).length;
- return `<div class="hi"><h2>Hôm nay</h2><p class="mu">${fd(t)} · tuần này ${wk}/3 buổi gym</p></div>
+ return `<div class="hi"><h2>Hôm nay</h2><p class="mu">${fd(t)} · tuần này ${wk}/${goalWk()} buổi gym</p></div>
  ${openHTML()}${isPT()?todoHTML():''}${CYC()?cycHTML():''}${schedHTML()}${moveTodayHTML()}${CYC()?'':cycHTML()}${pushNudgeHTML()}`;
 };
 function todayClick(e){
@@ -1502,7 +1533,7 @@ VIEWS.train=()=>{
  const totN=pr.items.reduce((a,it,i)=>a+rowsFor(day,i,it).length,0);
  const mins=D&&D.day===day?durMin(true):0;
  return `
- <div class="hi"><h2>${D&&D.day===day?`Đang tập buổi ${day}`:`Hôm nay tập buổi ${day}`}</h2><p class="mu">${lw?`Buổi gần nhất: ${esc(lw.day)} · ${fd(lw.date)}`:'Chưa có buổi nào được ghi'} · Tuần này ${wk}/3 buổi</p></div>
+ <div class="hi"><h2>${D&&D.day===day?`Đang tập buổi ${day}`:`Hôm nay tập buổi ${day}`}</h2><p class="mu">${lw?`Buổi gần nhất: ${esc(lw.day)} · ${fd(lw.date)}`:'Chưa có buổi nào được ghi'} · Tuần này ${wk}/${goalWk()} buổi</p></div>
  <div class="seg" role="group" aria-label="Chọn buổi">${ds.map(d=>`<button data-day="${d}" aria-pressed="${d===day}"><b>Buổi ${d}</b><small>${esc(P[d].name||'')}</small></button>`).join('')}</div>
  ${openHTML()}${loadNote()}
  <div class="sum"><div><b>${doneN}/${totN}</b><span>hiệp đã xong</span></div><div><b>${mins}<small class="u"> phút</small></b><span>thời gian tập</span></div><div><b>${k.total?k.left:'—'}</b><span>buổi còn trong gói</span></div></div>
@@ -1797,11 +1828,12 @@ function evaluate(){
  const first=ws.length?ws[ws.length-1].date:null,start=pr.startDate||first||ymd();
  const dsince=Math.max(0,Math.round((today-pdt(start))/864e5)),wk=Math.floor(dsince/7)+1;
  const items=DAYS().flatMap(d=>DB.program[d].items);
- const win=Math.min(28,Math.max(7,dsince+1)),since=ymd(new Date(today.getFullYear(),today.getMonth(),today.getDate()-win+1));
- const n=ws.filter(w=>w.date>=since).length,per=r1(n/(win/7)),cPer=`${n} buổi trong ${win} ngày gần nhất, quy ra ${nfmt(per)} buổi/tuần. Tối thiểu là 2, giáo án của bạn cần 3.`;
+ const gw=goalWk(),seen=first?Math.max(0,Math.round((today-pdt(first))/864e5)):0,win=Math.min(28,Math.max(7,seen+1)),since=ymd(new Date(today.getFullYear(),today.getMonth(),today.getDate()-win+1));
+ const n=ws.filter(w=>w.date>=since).length,per=r1(n/(win/7)),cPer=`${n} buổi trong ${win} ngày gần nhất, quy ra ${nfmt(per)} buổi/tuần. Tối thiểu là 2, giáo án có ${gw} buổi.`;
  if(!ws.length)add('info','Chưa có buổi tập nào','Ghi buổi đầu ở tab Tập — app sẽ bắt đầu theo dõi và đề xuất.');
- else if(per>=2.5)add('good',`Chuyên cần tốt: ${nfmt(per)} buổi/tuần`,`Trong ${win} ngày gần nhất. Giữ nhịp 3 buổi/tuần.`,['acsm26','acsm09'],cPer);
- else add(per>=2?'info':'warn',`Chuyên cần: ${nfmt(per)} buổi/tuần (mục tiêu 3)`,`${per>=2?'Đạt mức tối thiểu 2 buổi. ':''}Hẹn đủ 3 buổi/tuần ở tab Hôm nay (VD: T2 – T4 – T6); lỡ buổi thì bù ngày kế tiếp.`,['acsm26','acsm09'],cPer);
+ else if(seen<7&&n<gw)add('info',`Tuần đầu: đã tập ${n} buổi`,`Mục tiêu ${gw} buổi/tuần, mỗi buổi cách nhau ít nhất 48 giờ.`,['acsm26','acsm11'],'Đủ 7 ngày kể từ buổi đầu app mới tính chuyên cần.');
+ else if(per>=gw-.5)add('good',`Chuyên cần tốt: ${nfmt(per)} buổi/tuần`,`Trong ${win} ngày gần nhất. Giữ nhịp ${gw} buổi/tuần.`,['acsm26','acsm09'],cPer);
+ else add(per>=2?'info':'warn',`Chuyên cần: ${nfmt(per)} buổi/tuần (mục tiêu ${gw})`,`${per>=2?'Đạt mức tối thiểu 2 buổi. ':''}Hẹn đủ ${gw} buổi/tuần ở tab Hôm nay, cách nhau ít nhất 48 giờ.`,['acsm26','acsm09'],cPer);
  /* 48 giờ giữa hai buổi tạ cùng nhóm cơ */
  {const g=w=>new Set((w.entries||[]).flatMap(e=>MUS[e.ex]||[])),d7=addD(ymd(),-7);
   for(let i=0;i+1<ws.length&&ws[i].date>=d7;i++){const gap=Math.round((pdt(ws[i].date)-pdt(ws[i+1].date))/864e5);if(gap>=2)continue;const b=g(ws[i+1]),sh=[...g(ws[i])].filter(m=>b.has(m));if(!sh.length)continue;
@@ -1809,30 +1841,43 @@ function evaluate(){
   const nx=SCH().filter(x=>x.kind!=='act'&&x.date>=ymd()).sort((a,b)=>a.date<b.date?-1:1)[0];
   if(nx&&ws.length&&ws[0].date<nx.date&&Math.round((pdt(nx.date)-pdt(ws[0].date))/864e5)<2)add('warn',`Lịch gym ${fds(nx.date).slice(0,5)} chỉ cách buổi trước 1 ngày`,R('Dời thêm 1 ngày để đủ 48 giờ nghỉ.','Nhắn PT dời thêm 1 ngày để cơ kịp nghỉ.'),['acsm11'],`Buổi gần nhất ngày ${fds(ws[0].date).slice(0,5)}.`)}
  /* số hiệp mỗi nhóm cơ trong một tuần tập đủ các buổi */
- if(ws.length){const S=setsWk(),low=AIMM.filter(m=>S[m]&&S[m].n<9),cnt=d=>ws.filter(w=>w.day===d).length;
+ if(ws.length){const S=setsWk(),none=AIMM.filter(m=>!S[m]),low=AIMM.filter(m=>S[m]&&S[m].n<9),nmOf=l=>l.map(m=>m==='mong'?'mông':'lưng').join(' và '),cnt=d=>ws.filter(w=>w.day===d).length;
   const c=`Tính theo giáo án, mỗi buổi tập 1 lần/tuần: ${setsTxt(S)}. Một bài có thể tính cho 2 nhóm cơ. Mốc khoảng 10 áp dụng cho nhóm cần tăng cơ: mông và lưng.`;
-  const h=`Hiệp mỗi tuần: ${AIMM.filter(m=>S[m]).map(m=>`${m==='mong'?'mông':'lưng'} ${S[m].n}`).join(', ')} (mốc khoảng 10)`;
-  if(!low.length)add('good',h,'Đủ số hiệp cho mục tiêu mông – lưng.',['acsm26'],c);
-  else{const its=low.flatMap(m=>S[m].it),ds=[...new Set(low.flatMap(m=>S[m].d))],need=ds.filter(d=>cnt(d)<2),up=its.filter(i=>(+i.sets||0)<3),nm=low.map(m=>m==='mong'?'mông':'lưng').join(' và ');
+  const h=`Hiệp mỗi tuần: ${AIMM.map(m=>`${nmOf([m])} ${S[m]?S[m].n:0}`).join(', ')} (mốc khoảng 10)`;
+  if(none.length)add('warn',h,R(`Giáo án chưa có bài cho ${nmOf(none)}. Vào Giáo án, thêm bài.`,`PT sẽ thêm bài cho ${nmOf(none)} trong giáo án.`),['acsm26'],c);
+  else if(!low.length)add('good',h,'Đủ số hiệp cho mục tiêu mông – lưng.',['acsm26'],c);
+  else{const its=low.flatMap(m=>S[m].it),ds=[...new Set(low.flatMap(m=>S[m].d))],need=ds.filter(d=>cnt(d)<2),up=its.filter(i=>(+i.sets||0)<3),nm=nmOf(low);
    if(need.length)add('info',h,R(`Chưa cần thêm ngay: tập buổi ${need.join(', ')} ít nhất 2 lần cho chắc form rồi thêm hiệp cho ${nm}.`,`PT sẽ thêm hiệp cho ${nm} khi bạn đã quen bài.`),['acsm26','own'],c+` Mốc “2 lần mỗi buổi” là quy ước.`);
    else add('warn',h,R(up.length?`Vào Giáo án, tăng ${[...new Set(up.map(i=>EX[i.ex]?.vn||i.ex))].join(', ')} lên 3 hiệp.`:`Vào Giáo án, thêm 1 bài cho ${nm}.`,`PT sẽ thêm hiệp cho ${nm} trong giáo án.`),['acsm26'],c)}}
- if(wk>=8)add('info',`Đã tập ${wk} tuần: đến lúc đo lại`,R('Đo lại số đo, chụp ảnh so sánh. Chỉ đổi bài khi bài đó gây đau, chững hoặc học viên chán.','Đo lại số đo và chụp ảnh so sánh với lúc bắt đầu.'),['acsm26','own'],'Mốc 8 tuần là quy ước để đo lại. Đổi bài theo chu kỳ không cho kết quả hơn rõ rệt.');
+ const lastM=DB.measures.length?DB.measures[DB.measures.length-1].date:null,ago=lastM?Math.round((today-pdt(lastM))/864e5):null;
+ if(wk>=8&&wk%8<2&&!(ago!=null&&ago<=7))add('info',`Đã tập ${wk} tuần: đến lúc đo lại`,R('Đo lại số đo, chụp ảnh so sánh. Chỉ đổi bài khi bài đó gây đau, chững hoặc học viên chán.','Đo lại số đo và chụp ảnh so sánh với lúc bắt đầu.'),['acsm26','own'],'Mốc 8 tuần là quy ước để đo lại. Đổi bài theo chu kỳ không cho kết quả hơn rõ rệt.');
  const exs=[...new Set(items.map(i=>i.ex))],prog=[],stall=[];
  for(const id of exs){const H=histOf(id);if(H.length<2)continue;const o=H[H.length-1].sets,l=H[0].sets;prog.push({id,a:tset(o),b:tset(l),up:better(l,o)});if(stalled(H))stall.push(id)}
  if(prog.length){const u=prog.filter(p=>p.up).length;add(u/prog.length>=.5?'good':'info',`Tiến bộ: ${u}/${prog.length} bài tăng tạ hoặc số lần`,u/prog.length>=.5?'So buổi gần nhất với buổi đầu của từng bài.':'Kiểm tra việc tăng tạ, tăng số lần theo gợi ý ở tab Tập.',['reps22','acsm09'],'Một bài tính là tiến bộ khi tạ nặng hơn, hoặc cùng mức tạ mà nhiều lần hơn. App không quy ra % sức mạnh vì công thức ước tính chỉ đáng tin khi tập tối đa 10 lần.')}
  if(stall.length)add('warn',`${stall.length} bài đang chững`,`${stall.map(id=>EX[id]?.vn||id).join(', ')}: ${R('còn sức thì làm thêm số lần, thấy nặng thì nghỉ lâu hơn hoặc hạ 1 nấc. Đổi bài khi chững kéo dài.','PT sẽ xem lại số lần, thời gian nghỉ hoặc đổi bài.')}`,['rir22','deload24','own'],'Chững là 3 buổi liền cùng mức tạ mà số lần không tăng. Mốc 3 buổi là quy ước.');
- const sw=series('weight'),sa=series('waist');
+ const sw=series('weight'),sa=series('waist'),kg=sw.length?sw[sw.length-1].v:0;
+ const hm=(h=>h>=1.2&&h<=2.2?h:h>=120&&h<=220?h/100:0)(num(pr.height)),bmi=hm&&kg?r1(kg/hm**2):null,thin=bmi!=null&&bmi<18.5;
+ if(thin)add('bad',`Cân đang thấp: BMI ${nfmt(bmi)}`,R('Dưới mốc 18,5. Dừng mục tiêu giảm cân; học viên mệt hoặc mất kinh thì nên đi khám.','Dưới mốc 18,5. Không giảm cân thêm. Nhắn PT, và đi khám nếu mệt hoặc mất kinh.'),['bmi'],`${nfmt(kg)} kg, cao ${nfmt(Math.round(hm*100))} cm.`);
+ /* kỳ kinh: ngày bắt đầu gần nhất đã ghi, hoặc buổi tập gần nhất có đánh dấu */
+ {const lp=[(DB.cycle||{}).start,...ws.filter(w=>w.per).map(w=>w.date)].filter(Boolean).sort().pop(),dp=lp?Math.round((today-pdt(lp))/864e5):0;
+  if(dp>=90)add('warn',`${Math.floor(dp/30)} tháng chưa ghi kỳ kinh`,R('Hỏi học viên: nếu đúng là chưa có kinh, không phải quên ghi hay mang thai, thì nên đi khám.','Nếu đúng là chưa có kinh, không phải quên ghi hay mang thai, bạn nên đi khám.'),['amen'],`Lần ghi gần nhất: ${fds(lp)}.`)}
  if(sw.length>=2){
-  const days=Math.max(1,(pdt(sw[sw.length-1].d)-pdt(sw[0].d))/864e5),weeks=days/7,kg=sw[sw.length-1].v;
-  const slope=ser=>{const t0=pdt(ser[0].d)/1,xs=ser.map(p=>(pdt(p.d)-t0)/864e5),ys=ser.map(p=>p.v),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,den=xs.reduce((a,x)=>a+(x-mx)**2,0);return den?xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/den:0};
-  const span=ser=>Math.max(1,(pdt(ser[ser.length-1].d)-pdt(ser[0].d))/864e5),chg=ser=>ser.length>=3?r1(slope(ser)*span(ser)):ser.length>=2?r1(ser[ser.length-1].v-ser[0].v):null;
-  const dw=chg(sw),dwa=chg(sa),rate=dw/Math.max(1,weeks),pct=r1(-rate/kg*100),w2=-dwa>=2;
-  const c=`Cân đổi ${dw>0?'+':''}${nfmt(dw)} kg trong ${nfmt(r1(weeks))} tuần (${sw.length} lần đo)${dwa!=null?`; eo đổi ${dwa>0?'+':''}${nfmt(dwa)} cm`:''}. Mốc 0,7%/tuần với ${nfmt(kg)} kg là ${nfmt(Math.round(kg*.7)/100)} kg. Lệch dưới 0,5 kg hoặc dưới 2 cm coi như chưa rõ.`;
-  if(dw<=-.5&&weeks>=1.5&&pct>.7)add('warn',`Cân giảm nhanh: ${nfmt(pct)}% mỗi tuần`,R('Trên mốc 0,7% dễ mất cơ. Xem mức tạ có tụt không và trao đổi với học viên.','Nhanh hơn mức nên có. Nhắn PT để điều chỉnh.'),['wl11','wt23'],c);
-  else if(w2&&Math.abs(dw)<.5)add('good',`Eo giảm ${nfmt(-dwa)} cm, cân gần như giữ nguyên`,'Đúng hướng siết dáng.',['waist13','wt23'],c);
-  else if(dw<=-.5)add('good',`Cân giảm ${nfmt(-dw)} kg (${nfmt(pct)}% mỗi tuần)`,`Tốc độ trong mốc 0,7%${dwa!=null?`; eo ${w2?'giảm '+nfmt(-dwa)+' cm':'chưa đổi rõ'}`:''}.`,['wl11'],c);
-  else if(weeks>=4)add('info',`Cân và eo chưa đổi rõ sau ${Math.round(weeks)} tuần`,aerWk()<300?'Tăng dần cardio về phía 300 phút/tuần, giữ lịch tạ.':'Giữ lịch tập, đo lại cùng giờ và cùng cách.',['who20','waist13','wt23'],c);
-  else add('info',`Cân đổi ${dw>=0?'+':''}${nfmt(dw)} kg: chưa đủ rõ`,'Cần đo thêm vài lần, cùng giờ và cùng cách.',['wt23','waist13'],c);
+  /* Xu hướng xét 8 tuần gần nhất, tốc độ giảm xét 4 tuần gần nhất (ít nhất 2 lần đo cách nhau 10 ngày). */
+  const span=S=>Math.max(1,(pdt(S[S.length-1].d)-pdt(S[0].d))/864e5);
+  const slope=S=>{const t0=pdt(S[0].d)/1,xs=S.map(p=>(pdt(p.d)-t0)/864e5),ys=S.map(p=>p.v),mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,den=xs.reduce((a,x)=>a+(x-mx)**2,0);return den?xs.reduce((a,x,i)=>a+(x-mx)*(ys[i]-my),0)/den:0};
+  const chg=S=>S.length>=3?r1(slope(S)*span(S)):r1(S[S.length-1].v-S[0].v);
+  const recent=(S,d)=>{const f=addD(S[S.length-1].d,-d);let i=S.findIndex(p=>p.d>=f);while(i>0&&(S.length-i<2||span(S.slice(i))<10))i--;return S.slice(i)};
+  const T8=recent(sw,56),T4=recent(sw,28),W8=sa.length>=2&&Math.abs(pdt(sa[sa.length-1].d)-pdt(sw[sw.length-1].d))/864e5<=21?recent(sa,56):null;
+  const dw=chg(T8),weeks=span(T8)/7,nw=Math.max(1,Math.round(weeks)),dwa=W8&&span(W8)>=10?chg(W8):null,w2=dwa!=null&&dwa<=-2,pct=r1(-chg(T4)/(span(T4)/7)/kg*100),sg=v=>(v>0?'+':'')+nfmt(v);
+  const c=`Trong ${nfmt(r1(weeks))} tuần gần đây (${T8.length} lần đo): cân ${sg(dw)} kg${dwa!=null?`, eo ${sg(dwa)} cm`:''}. Mốc giảm 0,7%/tuần với ${nfmt(kg)} kg là ${nfmt(Math.round(kg*.7)/100)} kg. Lệch dưới 0,5 kg hoặc dưới 2 cm coi như chưa rõ.`;
+  if(span(T4)>=10&&chg(T4)<=-.5&&pct>.7)add('warn',`Cân giảm nhanh: ${nfmt(pct)}% mỗi tuần`,R('Trên mốc 0,7% dễ mất cơ. Xem mức tạ có tụt không và trao đổi với học viên.','Nhanh hơn mức nên có. Nhắn PT để điều chỉnh.'),['wl11','wt23'],c);
+  else if(weeks<1.5)add('info',`Cân ${sg(dw)} kg: chưa đủ rõ`,'Cần đo thêm vài lần, cùng giờ và cùng cách.',['wt23','waist13'],c);
+  else if(dwa>=2)add('warn',`Eo tăng ${nfmt(dwa)} cm trong ${nw} tuần`,`${dw>=.5?`Cân cũng tăng ${nfmt(dw)} kg. `:dw<=-.5?`Cân lại giảm ${nfmt(-dw)} kg. `:''}Đo lại cùng cách${thin?'.':'; nếu đúng, tăng dần cardio về phía 300 phút/tuần.'}`,['waist13','who20'],c);
+  else if(w2&&dw>-.5)add('good',`Eo giảm ${nfmt(-dwa)} cm, cân ${dw<.5?'gần như giữ nguyên':`tăng ${nfmt(dw)} kg`}`,'Đúng hướng siết dáng.',['waist13','wt23'],c);
+  else if(dw<=-.5){if(!thin)add('good',`Cân giảm ${nfmt(-dw)} kg trong ${nw} tuần`,`${pct>0?`Gần đây ${nfmt(pct)}% mỗi tuần, trong mốc 0,7%`:'Gần đây đã ngừng giảm'}${dwa!=null?`; eo ${w2?'giảm '+nfmt(-dwa)+' cm':'chưa đổi rõ'}`:''}.`,['wl11'],c)}
+  else if(dw>=.5)add(thin?'good':dw>=1?'warn':'info',`Cân tăng ${nfmt(dw)} kg trong ${nw} tuần`,thin?'Đúng hướng, vì cân đang thấp.':dwa==null?'Đo thêm vòng eo để biết tăng cơ hay tăng mỡ.':'Eo chưa đổi rõ. Đo lại sau 2 tuần, cùng giờ và cùng cách.',['wt23','waist13'],c);
+  else if(weeks>=4)add('info',`Cân${dwa!=null?' và eo':''} chưa đổi rõ sau ${nw} tuần`,!thin&&aerWk()<300?'Tăng dần cardio về phía 300 phút/tuần, giữ lịch tạ.':'Giữ lịch tập, đo lại cùng giờ và cùng cách.',['who20','waist13','wt23'],c);
+  else add('info',`Cân ${sg(dw)} kg: chưa đủ rõ`,'Cần đo thêm vài lần, cùng giờ và cùng cách.',['wt23','waist13'],c);
  }else add('info','Cần thêm số đo','Đo cân, eo, mông, đùi mỗi 2 tuần để app đánh giá xu hướng.',['waist13','own'],'Mốc 2 tuần là quy ước. Đo cùng giờ, cùng cách và đo 2 lần lấy trung bình để giảm sai số.');
  {const s14=ymd(new Date(today.getFullYear(),today.getMonth(),today.getDate()-14)),rec=ws.filter(w=>w.date>=s14),pain={},painAt={},cnt={1:0,2:0,3:0,4:0};let n=0;
   for(const w of rec)for(const e of w.entries||[])for(const x of e.sets||[])if(x.f){n++;cnt[x.f]++;if(x.f===4){pain[e.ex]=(pain[e.ex]||0)+1;if(x.dau)(painAt[e.ex]=painAt[e.ex]||new Set).add(String(x.dau).toLowerCase())}}
@@ -1850,8 +1895,7 @@ function evaluate(){
   const pl=SCH().filter(x=>x.kind==='act'&&x.date<td&&x.date>=addD(td,-14)),dn=pl.filter(x=>acts.some(a=>a.plan===x.id));
   if(pl.length>=2)add(dn.length/pl.length<.6?'warn':'good',`Vận động PT giao: làm ${dn.length}/${pl.length} lần (2 tuần)`,dn.length/pl.length<.6?R('Giao mục tiêu nhỏ hơn hoặc đổi sang hoạt động học viên thích.','Chọn giờ cố định cho vận động PT giao, đặt nhắc trên điện thoại.'):'Duy trì tốt — giữ nhịp này.',['own'],'Mốc 60% là quy ước.');
  }
- const lastM=DB.measures.length?DB.measures[DB.measures.length-1].date:null;
- if(lastM){const ago=Math.round((today-pdt(lastM))/864e5);if(ago>14)add('warn',`Đã ${ago} ngày chưa đo`,'Đo lại buổi sáng, trước khi ăn — bấm “Thêm số đo”.',['waist13','own'],'Mốc 2 tuần là quy ước. Đo cùng giờ, cùng cách để giảm sai số.')}
+ if(lastM){if(ago>14)add('warn',`Đã ${ago} ngày chưa đo`,'Đo lại buổi sáng, trước khi ăn — bấm “Thêm số đo”.',['waist13','own'],'Mốc 2 tuần là quy ước. Đo cùng giờ, cùng cách để giảm sai số.')}
  const k=pkgInfo();if(k.warn)add('bad',k.left<=0?'Gói đã dùng hết':`Gói sắp hết: còn ${k.left} buổi`,R('Nhắc học viên gia hạn để không đứt lịch tập.','Trao đổi với PT để gia hạn, tránh đứt lịch tập.'));
  return {wk,start,out,prog:prog.sort((a,b)=>b.up-a.up)};
 }
@@ -1885,7 +1929,7 @@ function dxInfo(p,key,a){
 const dxSrc=key=>{if(key==='week')return DB.aiweek?{a:DB.aiweek,save:()=>queue({m:'PUT',p:'/api/doc/aiweek',b:{data:DB.aiweek}})}:null;const w=DB.workouts.find(x=>x.id===key);return w&&w.ai?{a:w.ai,save:()=>queue({m:'POST',p:'/api/workouts',b:w})}:null};
 function dxDo(key,i,act){
  const z=dxSrc(key),p=z&&z.a.r&&z.a.r.de_xuat&&z.a.r.de_xuat[i];if(!p||!isPT())return;
- const src=key+':'+i,setGoal=(kg,reps)=>{const w=lastW(p.ma);itemsOf(p.ma).forEach(it=>{it.goal={kg,reps,last:(w&&w.id)||'',src}});saveProgram()};
+ const src=key+':'+i,setGoal=(kg,reps)=>{const w=lastW(p.ma);itemsOf(p.ma).forEach(it=>{it.goal={kg,reps,last:(w&&w.id)||'',src,at:ymd()}});saveProgram()};
  if(act==='un'){
   if(p.loai==='ta'){itemsOf(p.ma).forEach(it=>{if(it.goal&&it.goal.src===src)delete it.goal});saveProgram()}
   else if(p.st==='ap'&&Array.isArray(p.bk)){
@@ -1955,7 +1999,7 @@ function aiWorkoutHTML(w){
 }
 
 /* ---------- TAB: Tiến độ ---------- */
-const MET=[['weight','Cân nặng','kg'],['waist','Vòng eo','cm'],['hip','Vòng mông','cm'],['thigh','Vòng đùi','cm']];
+const MET=[['weight','Cân nặng','kg',30,200],['waist','Vòng eo','cm',40,160],['hip','Vòng mông','cm',50,180],['thigh','Vòng đùi','cm',25,110]];
 function series(k){return DB.measures.filter(m=>m[k]!=null&&m[k]!=='').map(m=>({d:m.date,v:+m[k]}))}
 const delta=(k)=>{const s=series(k);if(s.length<2)return null;return Math.round((s[s.length-1].v-s[0].v)*10)/10};
 VIEWS.prog=()=>{
@@ -1973,7 +2017,7 @@ VIEWS.prog=()=>{
  const hasDraft=isPT()&&ws.some(w=>w.ai&&!w.ai.pub),hOpen=secOpen.h??(hasDraft||!!openW);
  return `
  <div class="stats">
-  <div class="st"><span>Tuần này</span><b>${wk}/3</b><span>buổi</span></div>
+  <div class="st"><span>Tuần này</span><b>${wk}/${goalWk()}</b><span>buổi</span></div>
   <div class="st"><span>Tháng này</span><b>${mo}</b><span>buổi · tổng ${ws.length}</span></div>
   <div class="st"><span>Cân nặng</span><b>${cw!=null?nfmt(cw):'—'}</b><em class="${dw!=null&&dw<0?'ok':''}">${dw!=null?sgn(dw)+' kg từ đầu':'kg'}</em></div>
   <div class="st"><span>Vòng eo</span><b>${wa.length?nfmt(wa[wa.length-1].v):'—'}</b><em class="${dwa!=null&&dwa<0?'ok':''}">${dwa!=null?sgn(dwa)+' cm từ đầu':'cm'}</em></div>
@@ -2049,7 +2093,7 @@ function editMeasure(id){
   const f=b.querySelector('#fm');
   f.addEventListener('submit',ev=>{ev.preventDefault();
    const v={id:m?m.id:uid('m'),date:b.querySelector('#mdate').value||ymd(),note:b.querySelector('#mnote').value.trim(),by:m?m.by:role};
-   let any=false;for(const [k] of MET){const s=b.querySelector('#m'+k).value.trim();v[k]=s===''?null:num(s);if(v[k]!=null)any=true}
+   let any=false;for(const [k,l,u,lo,hi] of MET){const q=b.querySelector('#m'+k),s=q.value.trim();v[k]=s===''?null:num(s);if(v[k]!=null)any=true;if(v[k]!=null&&(v[k]<lo||v[k]>hi)){toast(`Xem lại ${l.toLowerCase()}: ${s} ${u}.`);q.focus();return}}
    if(!any){toast('Nhập ít nhất một số đo.');return}
    const i=DB.measures.findIndex(x=>x.id===v.id);if(i>=0)DB.measures[i]=v;else DB.measures.push(v);sortM();saveDB();
    queue({m:'POST',p:'/api/measures',b:v});closeSheet();render();toast('Đã lưu số đo.')});
