@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Siết dáng · PT</title>
 <meta name="description" content="Sổ tay PT – học viên: giáo án có hình minh hoạ, ghi tạ từng hiệp, số đo và biểu đồ, gói buổi tập. Dữ liệu dùng chung giữa PT và học viên.">
-<meta name="theme-color" content="#2a1220">
+<meta name="theme-color" content="#0f7a55">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,8 +14,6 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:#fff;--bg2:#fbf3f6;--ink:#22101a;--mu:#7b6370;--ln:#f0dbe3;--bl:#ffe4eb;--fd:#2a1220;--ac:#ff4f5a;--on:#2a070c;--ok:#1f9d6a;--fig:#2a1220;--far:#caa8b8;--eq:#d8c3cd;--ir:#7d6672;--pd:#efb6c6;--sh:0 1px 2px rgba(42,18,32,.06),0 6px 20px rgba(42,18,32,.06)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#140a10;--bg2:#1c0f17;--ink:#f7ebf0;--mu:#b69ba8;--ln:#33202b;--bl:#26131d;--fd:#2e1423;--fig:#f6e6ed;--far:#6f4c5e;--eq:#4f3846;--ir:#a8919d;--pd:#7a3a53;--ok:#46c48f;--sh:none}}
@@ -415,6 +413,122 @@ body.resting main.view{padding-bottom:calc(250px + env(safe-area-inset-bottom))}
 .wkc span{font-size:13px;font-weight:600;color:var(--mu)}
 .lg{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);margin:8px 0 0}.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}.lg .o{margin-left:10px}
 </style>
+<style id="theme">
+/* Giao diện chung với app Sức khỏe. Khối này nằm sau cùng nên thắng các luật phía trên. */
+:root{--bg:#fff;--bg2:#f6f7f5;--ink:#16201b;--mu:#647067;--ln:#dfe4df;--bl:#f6f7f5;--fd:#0f7a55;--ac:#0f7a55;--on:#fff;--ok:#0f7a55;--dg:#b42318;--ond:#fff;--wn:#b8480c;--onw:#fff;--pg:#2f56c8;--mv:#0f7a55;--pd:#c9d1ca;--far:#8c978f;--sh:none;--hd:#0f7a55}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#151d19;--bg2:#0c1210;--ink:#e9efeb;--mu:#94a199;--ln:#26322c;--bl:#0c1210;--fd:#34c38f;--ac:#34c38f;--on:#06140e;--ok:#34c38f;--dg:#ff8a7a;--ond:#2a0905;--wn:#ffa468;--onw:#241500;--pg:#93b0ff;--mv:#34c38f;--pd:#3a4841;--far:#6f7c74;--sh:none;--hd:#10281e}}
+body{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-weight:600;line-height:1.3}
+.hi h2{font-size:24px;font-weight:700;line-height:1.33}.hi p{font-size:14px;margin:2px 0 16px}
+.card h2{font-size:16px}.card h3,.pi h3,.wh h3{font-size:16px}
+main.view,.top .in,.bar .in{max-width:448px}
+main.view{padding-top:20px}
+.login{background:var(--bg2);color:var(--ink)}.login h1{font-size:24px;font-weight:700}
+.login p,.login small{color:var(--mu)}.login .err{color:var(--dg)}
+.login input,.login input::placeholder{color:var(--ink)}.login input::placeholder{color:var(--far)}
+.login input{height:48px;font-size:16px;border:1px solid var(--ln);border-radius:12px;background:var(--bg)}
+.login input.bad{border-color:var(--dg);background:var(--bg)}
+#lpaste{height:48px;border:1px solid var(--ln);border-radius:12px;background:var(--bg);color:var(--ink);font-weight:600}
+.top{background:var(--hd)}.top h1{font-size:18px}.top p{color:rgba(255,255,255,.85)}
+.badge{font-weight:600}.badge.warn{background:#fff;color:#b42318}
+.bar{background:var(--bg);padding:0 0 env(safe-area-inset-bottom)}
+.bar button{min-height:56px;font-weight:500;align-content:center}.bar svg{width:24px;height:24px;stroke-width:1.8}
+.card,.st{border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:none}.st{margin:0;padding:12px 16px}
+.stats{margin-bottom:16px}
+.sec,.evh{font-weight:600}
+.seg{gap:8px;background:none;border:0;padding:0;border-radius:0;margin-bottom:16px}
+.seg button{border:1px solid var(--ln);border-radius:12px;background:var(--bg)}
+.seg b{font-size:15px;font-weight:600}.seg small{font-size:12px}
+.seg button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}.seg button[aria-pressed=true] small{color:inherit}
+.btn{min-height:48px;border-radius:12px;font-weight:600;font-size:16px}
+.btn2{min-height:48px;border:1px dashed var(--mu);border-radius:12px;font-weight:600}
+.btn3,.ib{border:1px solid var(--ln);border-radius:12px;background:var(--bl);font-size:14px;font-weight:500}
+.btn3.dk{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.btn:active,.btn3:active,.seg button:active{opacity:.8}
+.lnk{font-weight:500;font-size:14px}
+.chip,.fchip{border-width:1px;background:var(--bl);font-weight:500;font-size:14px}
+.fchip[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.sc3 button,.sc5 button,.seg2 button,.cym button{border:1px solid var(--ln);background:var(--bl);font-weight:600}
+.sc3 button[aria-pressed=true],.sc5 button[aria-pressed=true],.seg2 button[aria-pressed=true],.cym button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.cym b{font-size:15px;font-weight:600}
+.fld{font-weight:500;color:var(--ink)}
+.fld input,.fld textarea,.fld select,.meta input[type=date],.hb input{border:1px solid var(--ln);background:var(--bg2);font-weight:400}
+/* iPhone tự cho ô ngày, giờ một bề ngang riêng nếu còn giữ kiểu gốc. */
+input[type=date],input[type=time]{appearance:none;-webkit-appearance:none;min-width:0;max-width:100%}
+::-webkit-date-and-time-value{margin:0;min-height:1lh;text-align:left}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);outline-offset:-1px}
+/* Hình bài tập đặt trên nền tối như ảnh 3D, giống nhau ở cả hai chế độ sáng, tối. */
+.thumb,.bigf,.spf{background:#0f1a1d;--fig:#e6eae8;--far:#7f8d89;--eq:#53646a;--ir:#93a3a8;--pd:#6f8088;--ac:#ff6a2b;--ln:#2a3a3f;border-radius:12px;overflow:hidden}
+.thumb img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.bigf{padding:0}.bigf img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.bigf svg,.spf svg{padding:8px}
+.exl .exh{grid-template-columns:88px minmax(0,1fr)}.pi{grid-template-columns:72px minmax(0,1fr) auto}
+.thumb{min-height:0;display:grid;place-items:center;aspect-ratio:1/1;padding:0}
+.exl .rx,.pi .rx{font-weight:600;font-size:14px}.tg2{font-weight:500}.tg2::before{display:none}
+.pn,.ptn{border-radius:12px;padding:8px 12px;background:var(--bl);font-weight:400}
+.sum{gap:8px;margin:0 0 16px}.sum div{background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:10px 6px}
+.sum b,.st b,.pkg .big b,.wbig,.stp output{font-weight:700}.sum b{font-size:20px}.sum span,.st span,.st em{font-size:12px;font-weight:400}.st b{font-size:22px;line-height:1.3}
+.sh{font-size:12px;font-weight:400}.sh span:nth-child(2),.sh span:nth-child(3){text-align:center}
+.sr input{height:48px;border:1px solid var(--ln);background:var(--bg2);font-weight:600}
+.sr .n{font-weight:600;font-size:14px}.dn{height:48px;border:2px solid var(--ln)}.sr.ok .dn svg,.dn[aria-pressed=true] svg{stroke:var(--on)}
+.sr.ok input{background:var(--bg2);border-color:var(--ln)}
+.sg{border-radius:12px;font-size:14px;line-height:1.45;border:1px solid var(--ln);background:var(--bl)}
+.sg b{background:var(--mu);color:var(--bg);font-weight:600}
+.sg.up{background:color-mix(in srgb,var(--ac) 10%,transparent);border-color:color-mix(in srgb,var(--ac) 40%,transparent);color:var(--ink)}.sg.up b{background:var(--ac);color:var(--on)}
+.sg.down b,.sg.stall b{background:var(--wn);color:var(--onw)}.sg.pain b{background:var(--dg);color:var(--ond)}
+.sg.pain{outline:0;border-color:var(--dg)}.sg.pt b{background:var(--ac);color:var(--on)}
+.fl button{border:1px solid var(--ln);border-radius:12px;background:var(--bl);font-weight:500}
+.fl .f1[aria-pressed=true],.fl .f2[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.fl .f3[aria-pressed=true]{background:var(--wn);border-color:var(--wn);color:var(--onw)}
+.fl .f4{border-color:var(--ln);color:var(--dg)}.fl .f4[aria-pressed=true],.pwr button[aria-pressed=true]{background:var(--dg);border-color:var(--dg);color:var(--ond)}
+.pwr{color:var(--dg);font-weight:500}.pwr button{border-width:1px;background:var(--bl);font-weight:500}
+.fw{font-weight:600;background:var(--ln)}.fw.f1{background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac)}.fw.f3{background:color-mix(in srgb,var(--wn) 15%,transparent);color:var(--wn)}.fw.f4{background:color-mix(in srgb,var(--dg) 15%,transparent);color:var(--dg)}
+.ev b{font-size:15px;font-weight:500}.ev span{font-size:14px}.ev li::before{width:8px;height:8px;margin-top:8px;background:var(--mu)}
+.ev li{grid-template-columns:8px minmax(0,1fr)}.ev.sr3 li,.ev.todo li{grid-template-columns:8px minmax(0,1fr) auto}
+.ev.todo li{align-items:start}.ev.todo .btn3{align-self:center}
+.ev li.good::before{background:var(--ac)}.ev li.warn::before{background:var(--wn)}.ev li.bad::before{background:var(--dg)}
+.adv{font-size:12px;font-weight:600;border:0;padding:3px 10px;background:color-mix(in srgb,var(--mu) 14%,transparent);color:var(--mu)}.adv::before{display:none}
+.adv.y{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}.adv.m{background:color-mix(in srgb,var(--wn) 14%,transparent);color:var(--wn)}
+.dx{border:1px solid var(--ln);border-radius:12px}.dxt{font-size:16px;font-weight:600}.dx p,.dxd,.dxk p{font-size:14px}.dx i{font-weight:400}
+.kl{font-weight:500;font-size:15px}.msg{font-weight:400;font-size:15px;background:var(--bl)}
+.ptb{font-weight:600;border-radius:999px;padding:1px 8px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}
+.ptb.hv{background:color-mix(in srgb,var(--mu) 16%,transparent);color:var(--mu)}.ptb.ai{background:color-mix(in srgb,var(--pg) 15%,transparent);color:var(--pg)}
+.ptb.wait{background:color-mix(in srgb,var(--wn) 15%,transparent);color:var(--wn)}
+.warnb{background:color-mix(in srgb,var(--dg) 10%,transparent);border:1px solid color-mix(in srgb,var(--dg) 40%,transparent);color:var(--dg);font-weight:500;font-size:14px}
+.track{height:8px}.track i{background:var(--ac)}
+.kv dt{font-weight:400}.kv,.wl,.tbl{font-size:14px}
+.tbl th{font-size:12px;font-weight:400}
+.plb b,.arow b,.scr2 .scr b{font-weight:600}
+.sheet{background:rgba(0,0,0,.45)}.sheet .pn2{border-radius:16px 16px 0 0;max-width:480px}.sheet header h2{font-size:18px}
+.rest{width:min(calc(100vw - 24px),424px);background:var(--bg);color:var(--ink);border:1px solid var(--ln);border-radius:16px;padding:10px 12px 14px 16px;box-shadow:0 10px 24px rgba(0,0,0,.18);bottom:calc(64px + env(safe-area-inset-bottom))}
+.rest .rt1{color:var(--mu);font-weight:500}.rest .tm{font-size:32px;font-weight:700}
+.rest button{min-height:44px;border-radius:12px;background:var(--bg2);font-weight:600;font-size:14px}.rest i{height:4px}
+.rest.go{background:var(--bg);color:var(--ac);border-color:var(--ac)}.rest.go .rt1{color:var(--ac)}.rest.go button{background:var(--bg2);color:var(--ink)}
+body.resting main.view{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+.toast{border-radius:12px;font-size:14px}.toast button{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.ph.fail{box-shadow:inset 0 0 0 2px var(--dg)}
+.wkc em,.wkc span,.lg{font-weight:400}.wks{border-radius:6px}
+#chart text{font-family:inherit}#chart .lv{font-weight:600}
+.srch,.srci b{font-weight:600;font-size:16px}.srcc,.srci p{font-size:14px}
+.opn{border-color:var(--wn)}
+/* Khi nằm trong app Sức khỏe: tiêu đề và thanh dưới của app đó, 5 phần thành hàng nút trên cùng. */
+html[data-embed] .top{position:static;background:none;color:var(--ink);padding:calc(env(safe-area-inset-top) + 20px) 16px 0}
+html[data-embed] .top .in{align-items:flex-start}
+html[data-embed] .top h1{font-size:24px;font-weight:700}html[data-embed] .top p{font-size:14px;color:var(--mu);white-space:normal}
+html[data-embed] .badge{background:color-mix(in srgb,var(--ac) 12%,transparent);color:var(--ac);margin-top:4px}
+html[data-embed] .badge.warn{background:color-mix(in srgb,var(--dg) 12%,transparent);color:var(--dg)}
+html[data-embed] .dot{background:var(--ac)}html[data-embed] .dot.wait{background:var(--wn)}html[data-embed] .dot.off{background:var(--dg)}
+html[data-embed] .bar{position:sticky;top:0;bottom:auto;z-index:10;border:0;background:var(--bg2);padding:calc(env(safe-area-inset-top) + 4px) 16px 8px;margin-top:calc(8px - env(safe-area-inset-top))}
+html[data-embed] .bar .in{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding:4px}
+html[data-embed] .bar button{min-height:44px;border-radius:8px;font-size:13px;padding:0}html[data-embed] .bar button svg{display:none}
+html[data-embed] .bar button[aria-current=page]{background:var(--ac);color:var(--on)}
+html[data-embed] main.view{padding-top:8px}
+html[data-embed] .hi h2{font-size:18px;font-weight:600}
+.hostnav{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--bg);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
+.hostnav div{display:flex;max-width:448px;margin:0 auto}
+.hostnav a{flex:1;height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:500;color:var(--mu);text-decoration:none}
+.hostnav a[aria-current]{color:var(--ac)}
+.hostnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sht"><div class="pn2"><header><h2 id="sht"></h2><button class="x" id="shx" aria-label="Đóng">×</button></header><div class="bd" id="shb"></div></div></div>
 <div class="rest" id="rest" hidden role="timer" aria-live="off"><div class="rt1"><span id="rlb">Nghỉ giữa hiệp</span><span id="rnx"></span></div><div class="rt2"><span class="tm" id="rtm">0:00</span><button id="rminus" aria-label="Bớt 15 giây">−15s</button><button id="rplus" aria-label="Thêm 15 giây">+15s</button><button id="rskip">Bỏ qua</button></div><i id="rbar"></i></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -423,6 +537,8 @@ body.resting main.view{padding-bottom:calc(250px + env(safe-area-inset-bottom))}
 {
 const API='https://br-bold-water-bi2jc0y4-sietdang.compute.c-5.ap-southeast-1.aws.neon.tech';
 const K='sd2:';
+/* Tab Coach của app Sức khỏe dùng chung file này: scripts/sync-coach.mjs bên đó gắn data-embed vào thẻ html. */
+const EMBED='embed' in document.documentElement.dataset,HOST=EMBED?'Sức khỏe':'Siết dáng';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
@@ -741,7 +857,10 @@ const GROUPS=[['all','Tất cả'],['mong','Mông'],['dui','Đùi'],['lung','Lư
 const grp=t=>{t=t.toLowerCase();return {mong:t.includes('mông'),dui:t.includes('đùi'),lung:t.includes('lưng')||t.includes('xô'),bung:t.includes('bụng'),vai:t.includes('vai')}};
 const restOf=s=>{const m=String(s).match(/\d+/g);return m?+m[m.length-1]:60};
 const fmtRest=s=>s>=60?`${Math.floor(s/60)}:${pad(s%60)}`:`${s}s`;
-const svgFig=(id,o=0)=>{const x=EX[id];if(!x)return '';const f=x.fg;return `<svg viewBox="0 ${f.vb} 200 ${134-f.vb}" data-x="${id}" data-o="${((o*.17)%1).toFixed(2)}" role="img" aria-label="Minh hoạ ${esc(x.vn)}"><line x1="4" y1="130" x2="196" y2="130" stroke-width="2" class="gr"/>${f.bg||''}<g class="dy"></g></svg>`};
+/* Bài có ảnh 3D (chung với app Sức khỏe): danh sách dùng ảnh nhỏ, trang kỹ thuật dùng ảnh chuyển động. */
+const PIC={ht:'hip-thrust',rdl:'dumbbell-romanian-deadlift',lat:'lat-pulldown',row:'seated-cable-row',plank:'plank',lp:'leg-press',su:'step-up',lc:'lying-leg-curl',be:'back-extension'};
+const picUrl=(id,k)=>`${EMBED?'/':''}exercises/${PIC[id]}${k}.webp`;
+const svgFig=(id,o)=>{const x=EX[id];if(!x)return '';if(PIC[id])return `<img src="${picUrl(id,o==null?(RM?'-still':''):'-thumb')}" alt="Minh hoạ ${esc(x.vn)}">`;o=o||0;const f=x.fg;return `<svg viewBox="0 ${f.vb} 200 ${134-f.vb}" data-x="${id}" data-o="${((o*.17)%1).toFixed(2)}" role="img" aria-label="Minh hoạ ${esc(x.vn)}"><line x1="4" y1="130" x2="196" y2="130" stroke-width="2" class="gr"/>${f.bg||''}<g class="dy"></g></svg>`};
 
 /* ---------- trạng thái ---------- */
 let code=ls.get('code',''),role=ls.get('role',''),DB=ls.get('db',null),OUT=ls.get('out',[]),D=ls.get('draft',null);
@@ -987,6 +1106,7 @@ let FAILED=ls.get('failed',[]);
 const opImg=id=>{for(const o of [...OUT,...FAILED])if(o.p==='/api/photos'&&o.b&&o.b.id===id)return o.b.img;return null};
 const phState=id=>FAILED.some(o=>o.b&&o.b.id===id)?'fail':OUT.some(o=>o.p==='/api/photos'&&o.b&&o.b.id===id)?'wait':'';
 const phSrc=id=>{const u=PHL.get(id)||PHC.get(id)||opImg(id);return u?`src="${u}"`:''};
+document.addEventListener('load',e=>{const t=e.target;if(t.matches&&t.matches('img[data-ph]')){const p=t.closest('.ph');p&&p.classList.add('ok')}},true);
 let thumbBusy=false;
 async function loadThumbs(){
  if(thumbBusy)return;thumbBusy=true;
@@ -1115,7 +1235,7 @@ function actSheet(id,planId){
   <div class="g2"><div class="fld"><label for="a_date">Ngày</label><input type="date" id="a_date" value="${esc(v.date)}" max="${ymd()}" ${dis}></div>
    <div class="fld"><label for="a_hr">Nhịp tim TB</label><input id="a_hr" inputmode="numeric" value="${v.hr||''}" placeholder="Nếu có" ${dis}></div></div>
   <div class="fld"><label for="a_note">Ghi chú</label><input id="a_note" maxlength="300" value="${esc(v.note||'')}" placeholder="VD: chạy quanh hồ, mỏi bắp chân" ${dis}></div>
-  ${sh?`<button type="button" class="ph shotv ${phState(sh.id)}" data-phv="${esc(sh.id)}" aria-label="Xem ảnh màn hình"><img data-ph="${esc(sh.id)}" ${phSrc(sh.id)} alt="" onload="this.parentNode.classList.add('ok')"></button>`:''}
+  ${sh?`<button type="button" class="ph shotv ${phState(sh.id)}" data-phv="${esc(sh.id)}" aria-label="Xem ảnh màn hình"><img data-ph="${esc(sh.id)}" ${phSrc(sh.id)} alt=""></button>`:''}
   ${can?`<label class="btn3 wide phadd" style="margin-top:0"><input type="file" accept="image/*" id="a_shot" class="vh">${ICO.cam}<span id="a_shl">${sh?'Đổi ảnh màn hình':'Thêm ảnh màn hình đồng hồ / Strava'}</span></label>
   <img id="a_prev" class="phbig" hidden alt="Ảnh màn hình vừa chọn" style="margin-top:10px">
   <p class="mu tip">Có ảnh màn hình thì có thể để trống thời gian và quãng đường — Claude đọc ảnh lúc khoảng 22:15 và điền giúp.</p>`:''}
@@ -1290,7 +1410,11 @@ const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 const isStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
 const b64u8=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-async function pushSub(){try{const reg=await navigator.serviceWorker.getRegistration();return reg?await reg.pushManager.getSubscription():null}catch(e){return null}}
+/* Trong app Sức khỏe còn một service worker khác ở gốc trang, nên luôn hỏi đúng phạm vi của mình thay vì dùng .ready. */
+const SW=EMBED?['/coach-sw.js',{scope:'/coach',updateViaCache:'none'}]:['sw.js'];
+const swReg=async()=>{const u=new URL(EMBED?'/coach':'./',location.href).href,g=await navigator.serviceWorker.getRegistration(u);return g&&g.scope===u?g:null};
+async function swActive(){for(let i=0;i<40;i++){const g=await swReg();if(g&&g.active)return g;await new Promise(d=>setTimeout(d,200))}throw new Error('app chưa sẵn sàng, đóng hẳn app rồi mở lại')}
+async function pushSub(){try{const reg=await swReg();return reg?await reg.pushManager.getSubscription():null}catch(e){return null}}
 function pushNudgeHTML(){
  if(!pushOK()||Notification.permission!=='default'||Date.now()-(ls.get('nudge',0)||0)<7*864e5)return '';
  return `<div class="card"><div class="nud"><span class="ico" aria-hidden="true">${ICO.bell}</span><p>Bật thông báo để được nhắc lịch tập và xem nhận xét mới.</p></div><div class="row" style="margin-top:10px"><button class="btn3" id="pnon">Bật thông báo</button><span class="sp"></span><button class="lnk mu" id="pnx">Để sau</button></div></div>`;
@@ -1298,9 +1422,9 @@ function pushNudgeHTML(){
 async function pushOn(){
  if(!pushOK()){toast('Máy này chưa hỗ trợ thông báo.');return}
  let perm;try{perm=await Notification.requestPermission()}catch(e){perm=Notification.permission}
- if(perm!=='granted'){toast(perm==='denied'?'Thông báo đang bị chặn — bật lại trong Cài đặt iPhone → Thông báo → Siết dáng.':'Chưa cấp quyền thông báo.');pushStatus();if(tab==='today')render();return}
+ if(perm!=='granted'){toast(perm==='denied'?'Thông báo đang bị chặn — bật lại trong Cài đặt iPhone → Thông báo → '+HOST+'.':'Chưa cấp quyền thông báo.');pushStatus();if(tab==='today')render();return}
  try{
-  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('app chưa sẵn sàng, đóng hẳn app rồi mở lại')),8000))]);
+  const reg=await swActive();
   const k=await api('GET','/api/push/key');if(!k.key)throw new Error('máy chủ chưa có khoá thông báo');
   let sub=await reg.pushManager.getSubscription();
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(k.key)});
@@ -1337,7 +1461,7 @@ async function pushStatus(){
  const el=$('#pst');if(!el)return;
  let h;
  if(!pushOK())h=isIOS()&&!isStandalone()?'<p class="pn">Trên iPhone: mở Safari → nút Chia sẻ → “Thêm vào MH chính”, rồi mở app từ biểu tượng đó và bật thông báo ở đây (cần iOS 16.4 trở lên).</p>':'<p class="pn">Máy hoặc trình duyệt này chưa hỗ trợ thông báo. iPhone cần iOS 16.4 trở lên và mở app từ Màn hình chính.</p>';
- else if(Notification.permission==='denied')h='<p class="pn">Thông báo đang bị chặn. Vào Cài đặt iPhone → Thông báo → Siết dáng → bật “Cho phép thông báo”.</p>';
+ else if(Notification.permission==='denied')h='<p class="pn">Thông báo đang bị chặn. Vào Cài đặt iPhone → Thông báo → '+HOST+' → bật “Cho phép thông báo”.</p>';
  else{const sub=Notification.permission==='granted'?await pushSub():null;
   h=sub?'<div class="row"><span class="okc">Đã bật trên máy này ✓</span><span class="sp"></span><button class="btn3" id="ptest">Gửi thử</button><button class="lnk mu" id="poff">Tắt</button></div>'
    :'<button class="btn" id="pon">Bật thông báo trên máy này</button>';}
@@ -1980,7 +2104,7 @@ VIEWS.me=()=>{
   <h2>Tài khoản</h2>
   <dl class="kv"><dt>Vai trò</dt><dd>${isPT()?'Huấn luyện viên (PT) — sửa được mọi thứ':'Học viên — xem giáo án, ghi buổi tập và số đo'}</dd><dt>Đồng bộ</dt><dd id="syncline"></dd></dl>
   ${iOS&&!standalone?`<p class="pn" style="margin-top:12px">Cài lên iPhone: trong Safari bấm nút Chia sẻ → “Thêm vào MH chính”. App mở toàn màn hình và vẫn ghi được khi mất mạng.</p>`:''}
-  <div class="row" style="margin-top:12px"><button class="btn3" id="syncnow">Đồng bộ ngay</button><span class="sp"></span><button class="lnk mu" id="logout">Đăng xuất</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn3" id="syncnow">Đồng bộ ngay</button><span class="sp"></span><button class="lnk mu" id="logout">${EMBED?'Thoát Coach':'Đăng xuất'}</button></div>
  </div>`;
 };
 function meClick(e){
@@ -2035,7 +2159,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeShe
 /* ---------- đăng nhập ---------- */
 async function login(c){
  code=normCode(c);if(!code){$('#lerr').textContent='Nhập mã truy cập.';return}$('#lbtn').disabled=true;$('#lerr').textContent='';$('#lbtn').textContent='Đang kiểm tra…';
- try{const s=await api('GET','/api/state');ls.set('code',code);online=true;apply(s);render();toast(role==='pt'?'Chào PT! Dữ liệu học viên đã tải xong.':'Chào bạn! Giáo án đã sẵn sàng.')}
+ try{const s=await api('GET','/api/state');if(EMBED&&s.role!=='pt')throw new Error('Đây là mã học viên. Mục Coach cần mã PT.');ls.set('code',code);online=true;apply(s);render();toast(role==='pt'?'Chào PT! Dữ liệu học viên đã tải xong.':'Chào bạn! Giáo án đã sẵn sàng.')}
  catch(e){const got=showCode(code);code='';$('#lcode').classList.add('bad');$('#lcode').setAttribute('aria-invalid','true');$('#lerr').textContent=e.auth?`Mã không đúng. App đọc được: ${got} — so lại từng ký tự (nên sao chép – dán mã).`:e.net?'Không kết nối được máy chủ — kiểm tra Internet rồi thử lại.':e.message}
  finally{$('#lbtn').disabled=false;$('#lbtn').textContent='Vào app'}
 }
@@ -2063,7 +2187,8 @@ addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includ
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const t=e.data&&e.data.tab;if(TABS.includes(t)&&code&&DB){tab=t;ls.set('tab',tab);render();scrollTo(0,0);flush()}});
 
 if(code&&DB){render();flush()}else if(code){showLogin();login(code)}else showLogin();
-if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register(...SW).catch(()=>{});if(EMBED)navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{})});
+if(EMBED&&new URLSearchParams(location.search).has('offline')){history.replaceState(null,'','/coach');toast('Đang mất mạng. Lúc này chỉ mở được mục Coach.')}
 }
 </script>
 </body>

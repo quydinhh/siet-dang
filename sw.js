@@ -1,13 +1,14 @@
 // Cache app để mở được khi mất mạng (phòng gym sóng yếu).
 // Mỗi lần sửa index.html, tăng VERSION để điện thoại tải bản mới.
-const VERSION = 'siet-dang-v16';
+const VERSION = 'siet-dang-v17';
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
-  'apple-touch-icon.png'
+  'apple-touch-icon.png',
+  ...['hip-thrust', 'dumbbell-romanian-deadlift', 'lat-pulldown', 'seated-cable-row', 'plank', 'leg-press', 'step-up', 'lying-leg-curl', 'back-extension'].map((n) => `exercises/${n}-thumb.webp`)
 ];
 
 self.addEventListener('install', (e) => {
@@ -71,15 +72,14 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Font Google và file tĩnh: dùng bản đã lưu, đồng thời cập nhật ngầm.
-  const isFont = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
-  if (url.origin === self.location.origin || isFont) {
+  // File tĩnh: dùng bản đã lưu, đồng thời cập nhật ngầm.
+  if (url.origin === self.location.origin) {
     e.respondWith(
       caches.open(VERSION).then((c) =>
         c.match(req).then((hit) => {
           const net = fetch(req)
             .then((res) => {
-              if (res.ok || res.type === 'opaque') c.put(req, res.clone());
+              if (res.ok) c.put(req, res.clone());
               return res;
             })
             .catch(() => hit);
