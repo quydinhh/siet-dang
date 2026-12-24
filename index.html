@@ -858,7 +858,7 @@ const grp=t=>{t=t.toLowerCase();return {mong:t.includes('mông'),dui:t.includes(
 const restOf=s=>{const m=String(s).match(/\d+/g);return m?+m[m.length-1]:60};
 const fmtRest=s=>s>=60?`${Math.floor(s/60)}:${pad(s%60)}`:`${s}s`;
 /* Bài có ảnh 3D (chung với app Sức khỏe): danh sách dùng ảnh nhỏ, trang kỹ thuật dùng ảnh chuyển động. */
-const PIC={ht:'hip-thrust',rdl:'dumbbell-romanian-deadlift',lat:'lat-pulldown',row:'seated-cable-row',plank:'plank',lp:'leg-press',su:'step-up',lc:'lying-leg-curl',be:'back-extension'};
+const PIC={ht:'hip-thrust',rdl:'dumbbell-romanian-deadlift',lat:'lat-pulldown',row:'seated-cable-row',plank:'plank',lp:'leg-press',su:'step-up',lc:'lying-leg-curl',be:'back-extension',kb:'cable-kickback',abd:'hip-abduction-machine',bug:'dead-bug',gs:'goblet-box-squat',pt:'cable-pull-through',dbr:'one-arm-dumbbell-row',lr:'dumbbell-lateral-raise',lgr:'lying-leg-raise'};
 const picUrl=(id,k)=>`${EMBED?'/':''}exercises/${PIC[id]}${k}.webp`;
 const svgFig=(id,o)=>{const x=EX[id];if(!x)return '';if(PIC[id])return `<img src="${picUrl(id,o==null?(RM?'-still':''):'-thumb')}" alt="Minh hoạ ${esc(x.vn)}">`;o=o||0;const f=x.fg;return `<svg viewBox="0 ${f.vb} 200 ${134-f.vb}" data-x="${id}" data-o="${((o*.17)%1).toFixed(2)}" role="img" aria-label="Minh hoạ ${esc(x.vn)}"><line x1="4" y1="130" x2="196" y2="130" stroke-width="2" class="gr"/>${f.bg||''}<g class="dy"></g></svg>`};
 
