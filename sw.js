@@ -1,6 +1,6 @@
 // Cache app để mở được khi mất mạng (phòng gym sóng yếu).
 // Mỗi lần sửa index.html, tăng VERSION để điện thoại tải bản mới.
-const VERSION = 'siet-dang-v20';
+const VERSION = 'siet-dang-v21';
 const SHELL = [
   './',
   'index.html',
@@ -8,7 +8,7 @@ const SHELL = [
   'icon-192.png',
   'icon-512.png',
   'apple-touch-icon.png',
-  ...['hip-thrust', 'dumbbell-romanian-deadlift', 'lat-pulldown', 'seated-cable-row', 'plank', 'leg-press', 'step-up', 'lying-leg-curl', 'back-extension', 'cable-kickback', 'hip-abduction-machine', 'dead-bug', 'goblet-box-squat', 'cable-pull-through', 'one-arm-dumbbell-row', 'dumbbell-lateral-raise', 'lying-leg-raise'].map((n) => `exercises/${n}-thumb.webp`)
+  ...['hip-thrust', 'dumbbell-romanian-deadlift', 'lat-pulldown', 'seated-cable-row', 'plank', 'leg-press', 'step-up', 'lying-leg-curl', 'back-extension', 'cable-kickback', 'hip-abduction-machine', 'dead-bug', 'goblet-box-squat', 'cable-pull-through', 'one-arm-dumbbell-row', 'dumbbell-lateral-raise', 'lying-leg-raise', 'close-grip-pulldown', 'reverse-lunge', 'side-plank', 'bicycle-crunch', 'dumbbell-shoulder-press'].map((n) => `exercises/${n}-thumb.webp`)
 ];
 
 self.addEventListener('install', (e) => {
