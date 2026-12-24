@@ -1257,7 +1257,15 @@ const pace=a=>{if(!a||!a.min||!a.dist||!DISTT.has(a.type))return '';if(a.type===
 const actsOf=d=>((DB&&DB.activities)||[]).filter(a=>a.date===d);
 const moveMin=d=>((DB&&DB.workouts)||[]).filter(w=>w.date===d).reduce((x,w)=>x+(+w.dur||0),0)+actsOf(d).reduce((x,a)=>x+(+a.min||0),0);
 /* Mốc 150–300 phút của WHO chỉ tính cardio: mức Nhẹ không tính, mức Mạnh nhân đôi, buổi tạ đếm riêng. */
-const cardMin=d=>{const t=String(((DB.program||{})[d]||{}).cardio||'');let m=t.match(/(\d+)(?:\s*[–-]\s*\d+)?\s*phút/);if(m)return +m[1];m=t.match(/(\d+)\s*giây\D*(\d+)\s*giây\D*(\d+)/);return m?Math.round((+m[1]+ +m[2])*m[3]/60):0};
+/* Số phút trong chữ PT ghi: "15 phút", "20'", "1 giờ 30", "3 x 10 phút", "30 giây nhanh, 60 giây chậm × 8". Không đọc được thì trả về 0. */
+const CARD0='15 phút nhịp vừa',MINU="(?:phút|['’′]|(?:ph|p|min)(?![a-zà-ỹ]))";
+const textMin=v=>{const t=String(v||'').normalize('NFC').toLowerCase().replace(/(\d),(\d)/g,'$1.$2');let m;
+ if(m=t.match(new RegExp(`(\\d+)\\s*(?:x|×|hiệp)\\s*(\\d+)(?:\\s*[–-]\\s*\\d+)?\\s*${MINU}`)))return m[1]*m[2];
+ if(m=t.match(/(\d+(?:\.\d+)?)\s*(?:giờ|tiếng|h)(?![a-zà-ỹ])\s*(\d+|rưỡi)?/))return Math.round(m[1]*60)+(m[2]==='rưỡi'?30:+m[2]||0);
+ if(m=t.match(new RegExp(`(\\d+)(?:\\s*[–-]\\s*\\d+)?\\s*${MINU}`)))return +m[1];
+ m=t.match(/(\d+)\s*giây\D*(\d+)\s*giây\D*(\d+)/);return m?Math.round((+m[1]+ +m[2])*m[3]/60):0};
+const cardMin=d=>textMin(((DB.program||{})[d]||{}).cardio||CARD0);
+const cardNote=v=>{const m=textMin(v||CARD0);return m?`Tính ${m} phút cardio mỗi buổi.`:'Chưa đọc được số phút nên không tính vào mốc 150 phút. Hãy ghi như “15 phút”.'};
 const gymCar=w=>w.cardio?Math.min(+w.dur||999,cardMin(w.day)):0;
 const aerOf=a=>(+a.min||0)*({1:0,3:2}[a.rpe]??1);
 const aerDay=d=>DB.workouts.filter(w=>w.date===d).reduce((x,w)=>x+gymCar(w),0)+actsOf(d).reduce((x,a)=>x+aerOf(a),0);
@@ -1588,7 +1596,7 @@ VIEWS.train=()=>{
  <details class="card fold" data-wu ${wuOpen?'open':''}><summary><h3>Khởi động 7 phút</h3><span class="mu" id="wuc">${Object.values((D&&D.day===day&&D.warm)||{}).filter(Boolean).length}/${WU.length}</span></summary><p class="mu" style="margin:4px 0 0;font-size:14px">Bấm vào hình để xem cách làm.</p><div class="wul">${WU.map((w,i)=>`<div class="wui"><button class="thumb" data-info="${w.id}" aria-label="Xem cách làm ${esc(EX[w.id].vn)}">${svgFig(w.id,i)}</button><div><b>${esc(EX[w.id].vn)}</b><span class="mu">${w.d}</span></div><button class="dn" data-warm="${i}" aria-pressed="${!!(D&&D.day===day&&D.warm[i])}" aria-label="Xong ${esc(EX[w.id].vn)}">${ICO.chk}</button></div>`).join('')}</div></details>
  ${pr.items.map((it,i)=>exLog(day,it,i)).join('')}
  <details class="card fold" data-fh ${fhOpen?'open':''}><summary><h3>Chọn cảm giác sau mỗi hiệp</h3></summary><p class="mu" style="margin:4px 0 0;font-size:15px">Bấm ✓ xong hiệp rồi chọn: <b>Dễ</b> = còn dư từ 4 lần · <b>Vừa</b> = còn 2–3 · <b>Nặng</b> = còn 0–1 · <b>Đau</b> = đau khớp, khó chịu.</p></details>
- <div class="card"><h3>Cardio</h3><p class="mu" style="margin:4px 0 10px">${esc(pr.cardio||'15 phút nhịp vừa')}</p>
+ <div class="card"><h3>Cardio</h3><p class="mu" style="margin:4px 0 10px">${esc(pr.cardio||CARD0)}</p>
   <button class="chip" id="tcardio" aria-pressed="${!!(D&&D.day===day&&D.cardio)}"><i></i>Đã xong cardio</button>
   <div class="fld" style="margin:14px 0 0"><label for="tnote">Ghi chú buổi tập</label><textarea id="tnote" placeholder="Cảm giác, chỗ đau, điều cần nhớ cho buổi sau…">${esc(D&&D.day===day?D.note:'')}</textarea></div>
  </div>
@@ -1788,7 +1796,7 @@ VIEWS.plan=()=>{
  const sw=swapHTML(),top=!!sw&&swNow().length>0;
  return `${top?sw:''}
  <div class="seg" role="group" aria-label="Chọn buổi">${ds.map(d=>`<button data-pday="${d}" aria-pressed="${d===pday}"><b>Buổi ${d}</b><small>${esc(DB.program[d].name||'')}</small></button>`).join('')}</div>
- <div class="card">${isPT()?`<div class="fld"><label for="pname">Tên buổi</label><input id="pname" value="${esc(pr.name||'')}" maxlength="40"></div><div class="fld" style="margin:0"><label for="pcardio">Cardio cuối buổi</label><input id="pcardio" value="${esc(pr.cardio||'')}" maxlength="120"></div>`
+ <div class="card">${isPT()?`<div class="fld"><label for="pname">Tên buổi</label><input id="pname" value="${esc(pr.name||'')}" maxlength="40"></div><div class="fld" style="margin:0"><label for="pcardio">Cardio cuối buổi</label><input id="pcardio" value="${esc(pr.cardio||'')}" placeholder="${CARD0}" maxlength="120"><p class="mu" id="pcmin" style="font-size:14px;margin:6px 0 0">${cardNote(pr.cardio)}</p></div>`
   :`<h2>Buổi ${pday} · ${esc(pr.name||'')}</h2><p class="mu" style="margin:6px 0 0">Cardio: ${esc(pr.cardio||'—')}</p>`}</div>
  <ol class="plist">${pr.items.map((it,i)=>{const x=EX[it.ex];if(!x)return '';return `<li class="card pi"><button class="thumb" data-info="${it.ex}" aria-label="Xem kỹ thuật ${esc(x.vn)}">${svgFig(it.ex,i)}</button>
   <div><h3>${esc(x.vn)}</h3><span class="tg2">${esc(x.tg)}</span><p class="rx">${+it.sets} hiệp × ${esc(it.reps)} · nghỉ ${fmtRest(+it.rest||60)}</p><p class="last">${(()=>{const g=suggest(it);return g.kind==='first'?(g.kg>0?`Tạ khởi điểm: <b>${nfmt(g.kg)} kg${x.ph?' mỗi tay':''}</b>`:'Trọng lượng cơ thể'):`Buổi tới: <b>${g.kg>0?nfmt(g.kg)+' kg':'không tạ'}</b> ${SGI[g.kind]}`})()}</p>${it.note?`<p class="pn">${esc(it.note)}</p>`:''}</div>
@@ -1818,7 +1826,7 @@ function planClick(e){
 function planInput(e){
  const t=e.target,pr=DB.program[pday];if(!isPT()||!pr)return;
  if(t.id==='pname')pr.name=t.value.slice(0,40);
- if(t.id==='pcardio')pr.cardio=t.value.slice(0,120);
+ if(t.id==='pcardio'){pr.cardio=t.value.slice(0,120);const n=$('#pcmin');if(n)n.textContent=cardNote(pr.cardio)}
  if(t.id==='pname'||t.id==='pcardio'){saveProgram();header()}
 }
 function editItem(i){
@@ -2198,7 +2206,7 @@ function moveCardHTML(){
  return `<div class="card"><div class="row"><h2 class="sp">Vận động 7 ngày</h2>${srcBtn('mv',['who20'])}</div>
  <p class="mvs"><span>Cardio <b class="${tot>=150?'okc':''}">${tot}</b>/150 phút</span><span>Tập tạ <b class="${gw>=2?'okc':''}">${gw}</b>/2 buổi</span><span>Giãn cơ <b class="${st>=2?'okc':''}">${st}</b>/2 ngày</span></p>
  <div class="wkb" role="img" aria-label="Phút vận động 7 ngày: ${per.map(x=>`${fd(x.d)} ${x.g+x.o} phút`).join(', ')}">${per.map(x=>`<div class="wkc"><em>${x.g+x.o||''}</em><div class="wks" style="height:${Math.max(3,Math.round((x.g+x.o)/mx*90))}px">${x.o?`<i class="o" style="flex:${x.o}"></i>`:''}${x.g?`<i class="g" style="flex:${x.g}"></i>`:''}</div><span>${x.d===t?'Nay':WD[pdt(x.d).getDay()]}</span></div>`).join('')}</div>
- <p class="lg"><i class="g"></i>Tập tạ <i class="o"></i>Cardio</p>
+ <p class="lg"><i class="g"></i>Tập tạ <i class="o"></i>Cardio</p>${per.reduce((a,x)=>a+x.o,0)!==tot?'<p class="mu" style="font-size:13px;margin:4px 0 0">Mốc 150 phút tính mức Mạnh gấp đôi và không tính mức Nhẹ. Cột là phút thật.</p>':''}
  ${rec.length?`<p class="evh" style="margin:12px 0 0">Gần đây</p>${rec.map(a=>`<button class="arow" data-acte="${esc(a.id)}"><span><b>${esc(actTxt(a))}</b><small>${fd(a.date)}${pace(a)?' · '+pace(a):''}${a.hr?` · ${a.hr} bpm`:''}${a.ai&&!a.ai.pub&&isPT()?' · nhận xét AI chờ duyệt':''}</small>${a.ai&&a.ai.r&&(a.ai.pub||isPT())?`<em>${esc(asText(a.ai.r.nhan_xet||''))}</em>`:''}</span><span class="mu" aria-hidden="true">›</span></button>`).join('')}`:`<p class="aim">Chưa có vận động ngoài phòng tập. Ghi ở tab Hôm nay → “+ Vận động”.</p>`}</div>`;
 }
 let ro=null;
