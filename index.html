@@ -915,7 +915,7 @@ async function api(method,path,body){
  let r;
  try{r=await fetch(API+path,{method,headers:{'Authorization':'Bearer '+encodeURIComponent(code),...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'})}
  catch(e){throw Object.assign(new Error('offline'),{net:1})}
- let j={};try{j=await r.json()}catch(e){}
+ let j={};try{j=await r.json()}catch(e){if(r.ok)throw Object.assign(new Error('offline'),{net:1})} /* đứt giữa chừng: như mất mạng, không lấy dữ liệu trống */
  if(r.status===401)throw Object.assign(new Error(j.error||'Mã không đúng'),{auth:1});
  if(!r.ok)throw Object.assign(new Error(j.error||('Lỗi '+r.status)),{status:r.status});
  return j;
@@ -927,6 +927,8 @@ function queue(op){
  if(op.m==='PUT')OUT=OUT.filter((o,i)=>!(i>0&&o.m==='PUT'&&o.p===op.p));
  OUT.push(op);if(!saveOut())setTimeout(()=>{if(full)toast('Máy hết chỗ lưu. Đừng đóng app cho tới khi gửi xong.')},online?3000:0);status();flush();
 }
+/* Nhận xét gửi riêng để không ghi đè số học viên vừa sửa và không tạo lại buổi đã xoá. */
+const putAi=(kind,x)=>queue({m:'PUT',p:`/api/${kind}/${encodeURIComponent(x.id)}/ai`,b:{ai:x.ai}});
 /* Máy chủ gắn cho mỗi tài liệu một dấu (rev) theo nội dung. App gửi kèm dấu của bản đã đọc; có người sửa xen giữa thì máy chủ từ chối thay vì ghi đè. */
 function putDoc(k,data){const rev=(DB.rev||{})[k];queue({m:'PUT',p:'/api/doc/'+k,b:{data,...(rev!=null?{rev}:{})}})}
 function gotRev(p,rev){if(!DB)return;DB.rev={...DB.rev,[p.slice(9)]:rev};saveDB();for(const o of OUT)if(o.m==='PUT'&&o.p===p&&o.b.rev!=null)o.b.rev=rev}
@@ -1345,7 +1347,7 @@ function actSheet(id,planId){
   b.addEventListener('click',ev=>{
    const t2=ev.target.closest('[data-at]');if(t2){typ=t2.dataset.at;b.querySelectorAll('[data-at]').forEach(x=>x.setAttribute('aria-pressed',x===t2));b.querySelector('#a_dw').hidden=!DISTT.has(typ);upd();return}
    const r=ev.target.closest('[data-rpe]');if(r){rp=+r.dataset.rpe;b.querySelectorAll('[data-rpe]').forEach(x=>x.setAttribute('aria-pressed',x===r));return}
-   if(ev.target.closest('#a_pub')){a.ai.pub=!a.ai.pub;saveDB();queue({m:'POST',p:'/api/activities',b:a});closeSheet();render();toast(a.ai.pub?'Học viên đã xem được nhận xét.':'Đã ẩn nhận xét khỏi học viên.');return}
+   if(ev.target.closest('#a_pub')){a.ai.pub=!a.ai.pub;saveDB();putAi('activities',a);closeSheet();render();toast(a.ai.pub?'Học viên đã xem được nhận xét.':'Đã ẩn nhận xét khỏi học viên.');return}
    const dl=ev.target.closest('#a_del');if(dl){if(!dl.dataset.c){dl.dataset.c=1;dl.textContent='Bấm lần nữa để xoá';return}
     DB.activities=(DB.activities||[]).filter(x=>x.id!==a.id);DB.photos=(DB.photos||[]).filter(p=>!(p.kind==='act'&&p.ref===a.id));saveDB();
     queue({m:'DELETE',p:'/api/activities/'+encodeURIComponent(a.id)});closeSheet();render();toast('Đã xoá vận động.');return}
@@ -1359,7 +1361,7 @@ function actSheet(id,planId){
    const o={...(a||{}),id:a?a.id:uid('a'),date,type:typ,rpe:rp,note:b.querySelector('#a_note').value.trim(),by:a?a.by:role,at:a?a.at:new Date().toISOString()};
    if(mn)o.min=mn;else delete o.min;if(ds>0)o.dist=ds;else delete o.dist;if(hr)o.hr=hr;else delete o.hr;if(plan)o.plan=plan.id;
    DB.activities=[o,...(DB.activities||[]).filter(x=>x.id!==o.id)];saveDB();
-   const body={...o};delete body.by;delete body.at;delete body.ai;queue({m:'POST',p:'/api/activities',b:body});
+   const body={...o,...(a?{edit:true}:{})};delete body.by;delete body.at;delete body.ai;queue({m:'POST',p:'/api/activities',b:body});
    if(shot){const pid=uid('p'),at2=new Date().toISOString();PHL.set(pid,shot);
     if(sh){DB.photos=(DB.photos||[]).filter(p=>p.id!==sh.id);queue({m:'DELETE',p:'/api/photos/'+encodeURIComponent(sh.id)})}
     DB.photos=DB.photos||[];DB.photos.push({id:pid,date,kind:'act',ref:o.id,note:'',ai:null,by:role,at:at2,has:true});saveDB();
@@ -1761,7 +1763,7 @@ function finish(){
 function editDur(id){
  const w=DB.workouts.find(x=>x.id===id);if(!w)return;
  sheet('Sửa thời gian tập',`<form id="fed"><p class="mu" style="margin:0 0 12px">Buổi ${esc(w.day)} · ${fd(w.date)}</p>${durField(w.dur)}<button class="btn">Lưu</button></form>`,b=>{
-  durBind(b);b.querySelector('#fed').addEventListener('submit',ev=>{ev.preventDefault();const v=durVal(b);if(!v)return;const x=DB.workouts.find(y=>y.id===id);if(!x)return;x.dur=v;openW=id;saveDB();queue({m:'POST',p:'/api/workouts',b:x});closeSheet();render();toast('Đã sửa thời gian buổi tập.')})});
+  durBind(b);b.querySelector('#fed').addEventListener('submit',ev=>{ev.preventDefault();const v=durVal(b);if(!v)return;const x=DB.workouts.find(y=>y.id===id);if(!x)return;x.dur=v;openW=id;saveDB();const body={...x,edit:true};delete body.ai;queue({m:'POST',p:'/api/workouts',b:body});closeSheet();render();toast('Đã sửa thời gian buổi tập.')})});
 }
 function saveWorkout(day,dur){
  const pr=DB.program[day];
@@ -2085,7 +2087,7 @@ function dxInfo(p,key,a){
  if(p.loai==='gym'){const l=up(p.ngay);return {t:`Hẹn buổi ${p.buoi||'gym'} — ${dl(l)}`,off:!l.length,ap:1,l}}
  return {t:asText(p.tieu_de),off:!p.tieu_de};
 }
-const dxSrc=key=>{if(key==='week')return DB.aiweek?{a:DB.aiweek,save:()=>putDoc('aiweek',DB.aiweek)}:null;const w=DB.workouts.find(x=>x.id===key);return w&&w.ai?{a:w.ai,save:()=>queue({m:'POST',p:'/api/workouts',b:w})}:null};
+const dxSrc=key=>{if(key==='week')return DB.aiweek?{a:DB.aiweek,save:()=>putDoc('aiweek',DB.aiweek)}:null;const w=DB.workouts.find(x=>x.id===key);return w&&w.ai?{a:w.ai,save:()=>putAi('workouts',w)}:null};
 function dxDo(key,i,act){
  const z=dxSrc(key),p=z&&z.a.r&&z.a.r.de_xuat&&z.a.r.de_xuat[i];if(!p||!isPT())return;
  const src=key+':'+i,setGoal=(kg,reps)=>{const w=lastW(p.ma);itemsOf(p.ma).forEach(it=>{it.goal={kg,reps,last:(w&&w.id)||'',src,at:ymd()}});saveProgram()};
@@ -2274,7 +2276,7 @@ function progClick(e){
  if(b=t.closest('[data-aipub]')){
   const k=b.dataset.aipub;
   if(k==='week'){if(!DB.aiweek)return;DB.aiweek.pub=!DB.aiweek.pub;saveDB();putDoc('aiweek',DB.aiweek);render();toast(DB.aiweek.pub?'Học viên đã xem được đánh giá tuần.':'Đã ẩn đánh giá khỏi học viên.');return}
-  const w=DB.workouts.find(x=>x.id===k);if(!w||!w.ai)return;openW=k;w.ai.pub=!w.ai.pub;saveDB();queue({m:'POST',p:'/api/workouts',b:w});render();toast(w.ai.pub?'Học viên đã xem được nhận xét buổi này.':'Đã ẩn nhận xét khỏi học viên.');return;
+  const w=DB.workouts.find(x=>x.id===k);if(!w||!w.ai)return;openW=k;w.ai.pub=!w.ai.pub;saveDB();putAi('workouts',w);render();toast(w.ai.pub?'Học viên đã xem được nhận xét buổi này.':'Đã ẩn nhận xét khỏi học viên.');return;
  }
  if(b=t.closest('[data-wdur]'))return editDur(b.dataset.wdur);
  if(b=t.closest('[data-wdel]')){
@@ -2310,20 +2312,30 @@ VIEWS.me=()=>{
   ${iOS&&!standalone?`<p class="pn" style="margin-top:12px">Cài lên iPhone: trong Safari bấm nút Chia sẻ → “Thêm vào MH chính”. App mở toàn màn hình và vẫn ghi được khi mất mạng.</p>`:''}
   <div class="row" style="margin-top:12px"><button class="btn3" id="syncnow">Đồng bộ ngay</button><span class="sp"></span><button class="lnk mu" id="logout">${EMBED?'Thoát Coach':'Đăng xuất'}</button></div>
  </div>
- ${isPT()?`<div class="card"><h2>Bản sao dữ liệu</h2><p class="mu" style="margin:6px 0 12px;font-size:15px">Hồ sơ, giáo án, buổi tập và số đo trong một file, không gồm ảnh. Hãy cất ở nơi riêng tư.</p><button class="btn3" id="dlall">Tải dữ liệu về máy</button></div>`:''}`;
+ ${isPT()?`<div class="card"><h2>Bản sao dữ liệu</h2><p class="mu" style="margin:6px 0 12px;font-size:15px">Toàn bộ dữ liệu trong một file, không gồm ảnh. Hãy cất ở nơi riêng tư.</p><button class="btn3" id="dlall">Tải dữ liệu về máy</button></div>`:''}`;
 };
-/* App mở từ Màn hình chính iPhone không tải file được nên dùng bảng Chia sẻ. */
+/* File lấy từ máy chủ nên đủ mọi thứ, kể cả buổi cũ app không giữ. App mở từ Màn hình chính iPhone không tải file được nên dùng bảng Chia sẻ. */
 async function saveCopy(){
- const f=new File([JSON.stringify({app:'siet-dang',version:1,exportedAt:new Date().toISOString(),...DB})],`coach-${ymd()}.json`,{type:'application/json'});
+ if(OUT.length)await flush();
+ let d;try{d=await api('GET','/api/export')}catch(e){toast(e.net?'Cần có mạng để tải dữ liệu.':'Chưa tải được: '+e.message);return}
+ if(OUT.length)toast(`Còn ${OUT.length} thay đổi chưa gửi nên chưa có trong file.`);
+ const f=new File([JSON.stringify(d)],`coach-${ymd()}.json`,{type:'application/json'});
+ await giveFile(f);
+}
+async function giveFile(f){
  if(navigator.maxTouchPoints>0&&navigator.canShare&&navigator.canShare({files:[f]})){
-  try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.share({files:[f]});return}catch(e){
+   if(e.name==='AbortError')return;
+   /* Mạng chậm: iPhone chỉ mở bảng Chia sẻ ngay sau một lần chạm, nên xin chạm lại. */
+   if(e.name==='NotAllowedError'){toast('Đã tải xong dữ liệu.',{label:'Lưu file',fn:()=>giveFile(f)});return}
+  }
  }
  const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),6e4);
 }
 function meClick(e){
  const t=e.target;
  if(t.closest('#syncnow')){flush();toast('Đang đồng bộ…');return}
- if(t.closest('#dlall')&&isPT()){if(OUT.length)toast(`Còn ${OUT.length} thay đổi chưa gửi lên máy chủ, file vẫn có đủ.`);saveCopy();return}
+ if(t.closest('#dlall')&&isPT()){const b=t.closest('#dlall');b.disabled=true;saveCopy().finally(()=>{b.disabled=false});return}
  if(t.closest('#pon'))return pushOn();
  if(t.closest('#poff'))return pushOff();
  if(t.closest('#ptest'))return pushTest();
