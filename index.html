@@ -558,7 +558,7 @@ const hMet=v=>{const h=num(v);return h>=1.2&&h<=2.2?h:h>=120&&h<=220?h/100:0};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const normCode=s=>String(s||'').normalize('NFC').replace(/[Ưư]/g,'W').replace(/[Đđ]/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^0-9A-Z]/g,'');
 const showCode=c=>c.length===10?c.slice(0,2)+'-'+c.slice(2,6)+'-'+c.slice(6):c;
-const ls={get(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(K+k)}catch(e){}}};
+const ls={get(k,d){try{const v=localStorage.getItem(K+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(K+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(K+k)}catch(e){}}};
 const ICO={edit:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',chk:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',cam:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>',cal:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>'};
 
 /* ---------- vẽ dụng cụ ---------- */
@@ -903,7 +903,12 @@ const sortM=()=>DB.measures.sort((a,b)=>a.date.localeCompare(b.date));
 const unround=W=>{for(const w of W)if(w.date<='2026-12-24')for(const e of w.entries||[])if(EX[e.ex]&&EX[e.ex].st>0&&EX[e.ex].st%1.25===0)for(const z of e.sets||[]){const f=Math.round((z.kg||0)%1*100);if(f===30||f===80)z.kg=Math.round(z.kg*100-5)/100}return W};
 if(DB&&DB.workouts)unround(DB.workouts);
 const saveDB=()=>ls.set('db',DB);
-const saveD=()=>ls.set('draft',D);
+const saveD=()=>{if(!ls.set('draft',D))toast('Máy hết chỗ lưu. Đừng đóng app cho tới khi lưu buổi.')};
+/* full: máy hết chỗ, thay đổi chưa gửi chỉ còn trong bộ nhớ của app đang mở. */
+let full=false;
+const saveOut=()=>(full=!ls.set('out',OUT),!full);
+/* Ảnh chờ gửi chỉ được dùng phần chỗ còn dư, luôn chừa khoảng 200 KB cho hiệp tập và số đo. */
+const fits=op=>{const ok=ls.set('out',[...OUT,op,'x'.repeat(2e5)]);saveOut();return ok};
 
 /* ---------- API + đồng bộ ---------- */
 async function api(method,path,body){
@@ -915,9 +920,12 @@ async function api(method,path,body){
  if(!r.ok)throw Object.assign(new Error(j.error||('Lỗi '+r.status)),{status:r.status});
  return j;
 }
+/* Dấu của bản vừa tải về. Có thay đổi trên máy thì bỏ dấu, để lần đồng bộ sau tải lại đủ và số bị máy chủ từ chối không ở lại trên màn hình. */
+let gotMark=null;
 function queue(op){
+ gotMark=null;
  if(op.m==='PUT')OUT=OUT.filter((o,i)=>!(i>0&&o.m==='PUT'&&o.p===op.p));
- OUT.push(op);ls.set('out',OUT);status();flush();
+ OUT.push(op);if(!saveOut())setTimeout(()=>{if(full)toast('Máy hết chỗ lưu. Đừng đóng app cho tới khi gửi xong.')},online?3000:0);status();flush();
 }
 /* Máy chủ gắn cho mỗi tài liệu một dấu (rev) theo nội dung. App gửi kèm dấu của bản đã đọc; có người sửa xen giữa thì máy chủ từ chối thay vì ghi đè. */
 function putDoc(k,data){const rev=(DB.rev||{})[k];queue({m:'PUT',p:'/api/doc/'+k,b:{data,...(rev!=null?{rev}:{})}})}
@@ -930,18 +938,19 @@ async function flush(){
    try{j=await api(op.m,op.p,op.b)}
    catch(e){
     if(e.auth){logout('Mã truy cập không còn đúng — nhập lại mã.');return}
-    if(e.status&&e.status<500){OUT.shift();ls.set('out',OUT);if(op.p==='/api/photos'){op.err=e.message;FAILED.push(op);ls.set('failed',FAILED);toast('Ảnh chưa lưu được — mở lại vận động đó, chạm vào ảnh để thử lại hoặc xoá.')}else toast('Không lưu được: '+e.message);continue}
+    if(e.status&&e.status<500&&e.status!==408&&e.status!==429){OUT.shift();saveOut();if(op.p==='/api/photos'){op.err=e.message;FAILED.push(op);ls.set('failed',FAILED);toast('Ảnh chưa lưu được — mở lại vận động đó, chạm vào ảnh để thử lại hoặc xoá.')}else toast('Không lưu được: '+e.message);continue}
     throw e;
    }
-   OUT.shift();if(op.m==='PUT'&&j.rev)gotRev(op.p,j.rev);ls.set('out',OUT);
+   OUT.shift();if(op.m==='PUT'&&j.rev)gotRev(op.p,j.rev);saveOut();
   }
-  const s=await api('GET','/api/state');
+  const s=await api('GET','/api/state'+(gotMark?'?have='+gotMark:''));
   online=true;
-  if(!OUT.length)apply(s);
+  if(!OUT.length){if(s.same){lastSync=Date.now();ls.set('sync',lastSync);soft()}else apply(s)}
  }catch(e){if(e.auth){logout('Mã truy cập không còn đúng — nhập lại mã.');return}online=!e.net;ok=false}
  finally{syncing=false;status();if(ok&&OUT.length&&online)setTimeout(flush,800)}
 }
 function apply(s){
+ gotMark=s.mark||null;
  role=s.role;ls.set('role',role);
  /* Mục đang chờ gửi vẫn sửa trên bản cũ nên giữ dấu cũ. */
  const old=(DB&&DB.rev)||{},rev={...s.rev};if(pPend&&old.program!=null)rev.program=old.program;if(amP&&old.aiweek!=null)rev.aiweek=old.aiweek;
@@ -964,6 +973,7 @@ function status(){
  const who=isPT()?'PT':'Học viên';
  let cls='',txt;
  if(syncing)txt='Đang đồng bộ…';
+ else if(OUT.length&&full){cls='off';txt='Máy hết chỗ lưu, đừng đóng app'}
  else if(OUT.length&&!online){cls='off';txt=`Ngoại tuyến · ${OUT.length} thay đổi chờ gửi`}
  else if(OUT.length){cls='wait';txt=`${OUT.length} thay đổi chờ gửi`}
  else if(!online){cls='off';txt='Ngoại tuyến'}
@@ -1209,7 +1219,7 @@ function showPhoto(id){
   ${can&&!st?`<p style="text-align:right;margin:8px 0 0"><button class="lnk mu" id="phdel">Xoá ảnh</button></p>`:''}`,b=>{
   setTimeout(loadThumbs,0);
   b.addEventListener('click',ev=>{
-   if(ev.target.closest('#phretry')){FAILED=FAILED.filter(o=>o!==fo);ls.set('failed',FAILED);delete fo.err;OUT.push(fo);ls.set('out',OUT);closeSheet();render();flush();toast('Đang gửi lại ảnh…');return}
+   if(ev.target.closest('#phretry')){FAILED=FAILED.filter(o=>o!==fo);ls.set('failed',FAILED);delete fo.err;OUT.push(fo);saveOut();closeSheet();render();flush();toast('Đang gửi lại ảnh…');return}
    if(ev.target.closest('#phdrop')){FAILED=FAILED.filter(o=>o!==fo);ls.set('failed',FAILED);DB.photos=DB.photos.filter(x=>x.id!==id);saveDB();closeSheet();render();toast('Đã xoá ảnh.');return}
    const d=ev.target.closest('#phdel');if(!d)return;
    if(!d.dataset.c){d.dataset.c=1;d.textContent='Bấm lần nữa để xoá';return}
@@ -1343,6 +1353,7 @@ function actSheet(id,planId){
   });
   b.querySelector('#fa').addEventListener('submit',ev=>{ev.preventDefault();if(!can)return;
    const mn=parseInt(b.querySelector('#a_min').value)||0,ds=DISTT.has(typ)?num(b.querySelector('#a_dist').value)||0:0,hr=parseInt(b.querySelector('#a_hr').value)||0;
+   if(shot&&!online&&!fits({img:shot})){shot=null;b.querySelector('#a_prev').hidden=true;b.querySelector('#a_shl').textContent='Thêm ảnh khi có mạng';toast('Máy hết chỗ nên chưa nhận thêm ảnh. Bấm Lưu để ghi vận động trước, thêm ảnh khi có mạng.');return}
    if(!mn&&!shot&&!sh){toast('Nhập thời gian, hoặc thêm ảnh màn hình để Claude đọc giúp.');return}
    const date=b.querySelector('#a_date').value||ymd();
    const o={...(a||{}),id:a?a.id:uid('a'),date,type:typ,rpe:rp,note:b.querySelector('#a_note').value.trim(),by:a?a.by:role,at:a?a.at:new Date().toISOString()};
@@ -2241,7 +2252,8 @@ function editMeasure(id){
   const f=b.querySelector('#fm');
   f.addEventListener('submit',ev=>{ev.preventDefault();
    const v={id:m?m.id:uid('m'),date:b.querySelector('#mdate').value||ymd(),note:b.querySelector('#mnote').value.trim(),by:m?m.by:role};
-   let any=false;for(const [k,l,u,lo,hi] of MET){const q=b.querySelector('#m'+k),s=q.value.trim();v[k]=s===''?null:num(s);if(v[k]!=null)any=true;if(v[k]!=null&&(v[k]<lo||v[k]>hi)){toast(`Xem lại ${l.toLowerCase()}: ${s} ${u}.`);q.focus();return}}
+   if(v.date>ymd()){toast('Ngày đo chưa tới.');b.querySelector('#mdate').focus();return}
+   let any=false;for(const [k,l,u,lo,hi] of MET){const q=b.querySelector('#m'+k),s=q.value.trim();v[k]=s===''?null:Math.round(num(s)*10)/10;if(v[k]!=null)any=true;if(v[k]!=null&&(v[k]<lo||v[k]>hi)){toast(`Xem lại ${l.toLowerCase()}: ${s} ${u}.`);q.focus();return}}
    if(!any){toast('Nhập ít nhất một số đo.');return}
    const i=DB.measures.findIndex(x=>x.id===v.id);if(i>=0)DB.measures[i]=v;else DB.measures.push(v);sortM();saveDB();
    queue({m:'POST',p:'/api/measures',b:v});closeSheet();render();toast('Đã lưu số đo.')});
@@ -2362,13 +2374,27 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeShe
 /* ---------- đăng nhập ---------- */
 async function login(c){
  code=normCode(c);if(!code){$('#lerr').textContent='Nhập mã truy cập.';return}$('#lbtn').disabled=true;$('#lerr').textContent='';$('#lbtn').textContent='Đang kiểm tra…';
- try{const s=await api('GET','/api/state');if(EMBED&&s.role!=='pt')throw new Error('Đây là mã học viên. Mục Coach cần mã PT.');ls.set('code',code);online=true;apply(s);render();toast(role==='pt'?'Chào PT! Dữ liệu học viên đã tải xong.':'Chào bạn! Giáo án đã sẵn sàng.')}
+ try{const s=await api('GET','/api/state');if(EMBED&&s.role!=='pt')throw new Error('Đây là mã học viên. Mục Coach cần mã PT.');ls.set('code',code);online=true;const n=unhold();apply(s);render();if(n)flush();toast(n?`Đang gửi ${n} thay đổi còn giữ trong máy.`:role==='pt'?'Chào PT! Dữ liệu học viên đã tải xong.':'Chào bạn! Giáo án đã sẵn sàng.')}
  catch(e){const got=showCode(code);code='';$('#lcode').classList.add('bad');$('#lcode').setAttribute('aria-invalid','true');$('#lerr').textContent=e.auth?`Mã không đúng. App đọc được: ${got} — so lại từng ký tự (nên sao chép – dán mã).`:e.net?'Không kết nối được máy chủ — kiểm tra Internet rồi thử lại.':e.message}
  finally{$('#lbtn').disabled=false;$('#lbtn').textContent='Vào app'}
 }
+/* Máy chủ báo sai mã: cất thay đổi chưa gửi theo mã đang dùng, đăng nhập lại đúng mã đó thì gửi tiếp. */
+function hold(){
+ for(const [date,p] of Object.entries(hT)){const b={...p};delete b._t;queue({m:'POST',p:'/api/habits',b:{date,...b}})}
+ if(pPend)putDoc('program',pPend);if(amP)putDoc('aiweek',amP);
+ return OUT.length||D?{out:OUT,draft:D}:null;
+}
+function unhold(){
+ const h=ls.get('held',{}),x=h[code];if(!x)return 0;
+ delete h[code];ls.set('held',h);OUT=x.out;saveOut();if(x.draft){D=x.draft;saveD()}return OUT.length;
+}
 function logout(msg){
  if(code&&pushOK()&&Notification.permission==='granted')pushOff(true);
- code='';role='';DB=null;pPend=amP=null;OUT=[];D=null;tab='today';selDay=null;['code','role','db','out','draft','sync','tab'].forEach(k=>ls.del(k));stopRest();
+ if(ro){ro.disconnect();ro=null} /* biểu đồ còn theo dõi kích thước thì sẽ vẽ lại khi dữ liệu đã xoá */
+ const was=code,h=msg?hold():null;
+ for(const [d,p] of Object.entries(hT)){clearTimeout(p._t);delete hT[d]}
+ code='';role='';DB=null;pPend=amP=null;OUT=[];D=null;tab='today';selDay=null;['code','role','db','out','draft','sync','tab'].forEach(k=>ls.del(k));full=false;stopRest();
+ if(h&&ls.set('held',{...ls.get('held',{}),[was]:h})&&h.out.length)msg+=` Còn ${h.out.length} thay đổi chưa gửi, vào lại đúng mã này sẽ tự gửi.`;
  if(!$('#sheet').hidden)closeSheet();showLogin(msg);
 }
 $('#lform').addEventListener('submit',e=>{e.preventDefault();const v=$('#lcode').value;if(v.trim())login(v)});
