@@ -34,12 +34,19 @@ GitHub Actions chạy cả hai lượt mỗi lần đẩy code lên `main`. Test
 App trên điện thoại chưa mở lại vẫn chạy bản cũ, nên máy chủ mới phải chạy được với app cũ. Một test lo việc này; đổi mã commit trong `OLD_APP` khi máy chủ đổi lần kế tiếp.
 
 ## Khôi phục từ file đã tải về
-1. Tạo một project Neon mới (database trống) và chép chuỗi kết nối.
+1. Tạo một project Neon mới (database trống), bấm **Connect** và chép chuỗi kết nối.
 2. Trong thư mục repo, đã chạy `npm ci`:
 
 ```powershell
-$env:DATABASE_URL = "chuoi-ket-noi-cua-database-trong"
+$env:DATABASE_URL = Read-Host "Chuoi ket noi"   # dan vao day de chuoi khong nam trong lich su lenh
 node server/restore.mjs "duong-dan-file-da-tai.json"
+Remove-Item Env:DATABASE_URL
 ```
 
 Lệnh tự tạo bảng, in số dòng từng bảng, và từ chối database đã có dữ liệu. File không gồm ảnh vận động và đăng ký thông báo, nên mỗi máy phải bật lại thông báo.
+
+Nếu project cũ mất hẳn thì làm tiếp để app chạy lại:
+
+1. Deploy `index.mjs` thành function `sietdang` ở project mới, đặt `PT_CODE`, `HV_CODE`, `VAPID_PUBLIC`, `VAPID_PRIVATE`.
+2. Tạo lại bốn lịch gọi (giờ UTC): `/cron/noon` lúc `30 4 * * *`, `/cron/evening` lúc `30 14 * * *`, `/cron/late` lúc `45 15 * * *`, `/cron/live` lúc `*/20 0-16,23 * * *`.
+3. Đổi `API` trong `index.html` sang địa chỉ function mới, tăng `VERSION` trong `sw.js`.
