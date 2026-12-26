@@ -1,0 +1,37 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: coach_e2e
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      LOCAL_DATABASE_URL: postgresql://postgres:test@localhost:5432/coach_e2e
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # một test mở lại bản app cũ từ lịch sử Git
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Test đúng gói sẽ deploy
+        run: npm run -s pack > /dev/null && npm test
+        env:
+          SERVER: server/goi/index.mjs

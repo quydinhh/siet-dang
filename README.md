@@ -14,3 +14,6 @@ Mở link GitHub Pages bằng **Safari** → nút Chia sẻ → **Thêm vào MH 
 
 ## Cập nhật app
 Sửa `index.html`, rồi tăng `VERSION` trong `sw.js` để điện thoại tải bản mới.
+
+## Máy chủ và test
+Mã máy chủ ở `server/`, test ở `test/`. Cách chạy, deploy và khôi phục dữ liệu: [server/README.md](server/README.md).
