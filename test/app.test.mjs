@@ -25,6 +25,7 @@ async function open(who, { html = APP, net = {} } = {}) {
     p.reqs.push([q.method(), u.pathname, q.postDataJSON()]);
     if (net.off) return r.abort();
     if (net.fail) return r.fulfill({ status: net.fail, json: { error: 'x' }, headers: { 'access-control-allow-origin': '*' } });
+    if (net.slow?.[u.pathname]) await new Promise((r) => setTimeout(r, net.slow[u.pathname]));
     const a = await app.fetch(new Request(u.href, { method: q.method(), headers: q.headers(), body: q.postDataBuffer() ?? undefined }));
     if (net.lost && q.method() !== 'GET') { net.lost = false; return r.abort(); }
     return r.fulfill({ status: a.status, headers: Object.fromEntries(a.headers), body: Buffer.from(await a.arrayBuffer()) });
@@ -92,7 +93,16 @@ test('everything recorded in the app comes back with the same values', async () 
     assert.deepEqual(Object.fromEntries(Object.keys(body).map((f) => [f, got[f]])), body, k);
   }
   const w = s.workouts[0]; assert.equal(w.per, true); assert.equal(w.red, 10); assert.deepEqual(w.entries[0].sets, [{ kg: 12.5, reps: 13 }, { kg: 12.5, reps: 13, f: 4, dau: 'Gối' }]);
-  assert.ok(hv.reqs.some((r) => r[1] === '/api/live')); assert.equal(await doc('live_hv'), null); assert.deepEqual(hv.errors, []);
+  assert.ok(hv.reqs.some((r) => r[1] === '/api/live')); assert.deepEqual(hv.errors, []);
+});
+
+test('a session saved while its last set is still on the way is not left open, so nobody is reminded about it', async () => {
+  await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Mông', cardio: '', items: [{ ex: 'ht', sets: 3, reps: '12–15', rest: 60 }] } } });
+  const net = { slow: { '/api/live': 700 } }, hv = await open('hv', { net });
+  await hv.locator('.bar [data-tab="train"]').click();
+  await hv.locator('.exl[data-key="A:0"] .sr[data-j="0"] input').first().fill('20'); await hv.locator('.exl[data-key="A:0"] .sr[data-j="0"] input').nth(1).fill('12'); await hv.locator('.exl[data-key="A:0"] .sr[data-j="0"] [data-done]').click();
+  await hv.evaluate(() => T.saveWorkout('A', 30)); await synced(hv); await hv.waitForTimeout(2000);
+  assert.equal((await call('hv', 'GET', '/api/state')).j.workouts.length, 1); assert.equal(await doc('live_hv'), null); assert.deepEqual(hv.errors, []);
 });
 
 test('server trouble: the change waits and the app does not hammer the server', async () => {

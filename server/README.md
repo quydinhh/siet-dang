@@ -10,7 +10,7 @@
 Mã PT, mã học viên, khóa thông báo và chuỗi kết nối nằm trong cài đặt của function trên Neon, không nằm trong repo. Không ghi giá trị thật vào code, test hay commit.
 
 ## Chạy test
-Cần Node 24 và một Postgres trên máy, database tên kết thúc bằng `_e2e` (mọi bảng trong đó bị xóa rồi tạo lại).
+Cần Node 22 trở lên (Neon và GitHub Actions chạy Node 24) và một Postgres trên máy, database tên kết thúc bằng `_e2e` (mọi bảng trong đó bị xóa rồi tạo lại).
 
 ```powershell
 npm ci

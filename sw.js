@@ -1,6 +1,6 @@
 // Cache app để mở được khi mất mạng (phòng gym sóng yếu).
 // Mỗi lần sửa index.html, tăng VERSION để điện thoại tải bản mới.
-const VERSION = 'siet-dang-v28';
+const VERSION = 'siet-dang-v29';
 const SHELL = [
   './',
   'index.html',

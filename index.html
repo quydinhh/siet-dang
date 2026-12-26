@@ -1771,7 +1771,7 @@ function saveWorkout(day,dur){
  const w={id:uid('w'),date:D.date||ymd(),day,withPt:!!D.withPt,entries,note:D.note||'',dur,cardio:!!D.cardio,warm:Object.values(D.warm||{}).filter(Boolean).length>=3,by:role};
  {const c=CYC();if(c&&w.date>=(c.start||'')){w.per=true;if(cycCut())w.red=cycCut()}}
  DB.workouts.push(w);sortW();saveDB();
- queue({m:'POST',p:'/api/workouts',b:w});
+ queue({m:'POST',p:'/api/workouts',b:w});live_({off:true}); /* hiệp cuối gửi chậm có thể tới sau buổi tập và mở lại buổi */
  D=null;ls.del('draft');selDay=null;stopRest();awake(false);
  const k=pkgInfo();
  render();scrollTo({top:0,behavior:'smooth'});
