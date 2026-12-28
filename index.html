@@ -21,7 +21,8 @@
 :root{color-scheme:light dark;--stage:#0f1a1d;--ember:#ff8147;--onember:#1d0d04;--mint:#a4e6d6;
 --bg:#e9efed;--card:#fff;--ink:#10201f;--mu:#4f605d;--ter:#97a8a3;--ln:#10201f1f;--fill:#10201f0f;--trk:#10201f1a;--tint:#17695a;--ontint:#fff;--bad:#a93612;--wn:#8a5a00;--pane:#f4f8f6;--float:#0f1a1d;--mv:#5f7f9b;
 --sf:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;--disp:"Archivo VN",Impact,var(--sf);
---top:calc(env(safe-area-inset-top) + 12px);--tabsb:max(12px,calc(env(safe-area-inset-bottom) - 12px));--tabst:calc(var(--tabsb) + 62px)}
+/* iOS 27 làm mờ khoảng 34px dưới thanh trạng thái (WebKit 301994), nên dòng đầu phải nằm thấp hơn. */
+--top:calc(env(safe-area-inset-top) + max(12px,min(40px,env(safe-area-inset-top)*.7)));--tabsb:max(12px,calc(env(safe-area-inset-bottom) - 12px));--tabst:calc(var(--tabsb) + 62px)}
 @media(prefers-color-scheme:dark){:root{--bg:#0a1214;--card:#142225;--ink:#eef6f4;--mu:#9fb2ae;--ter:#5d706c;--ln:#ffffff1c;--fill:#ffffff12;--trk:#ffffff1f;--tint:#a4e6d6;--ontint:#10201f;--bad:#ff9d76;--wn:#e9b44c;--pane:#142225;--float:#1c2c30;--mv:#8fb2cf}}
 /* Vùng tối ở đầu mỗi màn hình và thanh đang tập: luôn tối, cả khi máy để nền sáng. */
 .top,.bar,.stg,.dock,.login{color-scheme:dark;--card:#1a292c;--ink:#eef6f4;--mu:#a9bcb8;--ter:#ffffff66;--ln:#ffffff24;--fill:#ffffff14;--trk:#ffffff24;--tint:#a4e6d6;--ontint:#10201f;--bad:#ffb795;--wn:#ffd08a}
@@ -267,6 +268,9 @@ svg .gr{stroke:var(--eq)}
 /* ---------- ghi buổi tập: mỗi lần một bài ---------- */
 .lift{height:206px;margin:0 -20px}
 .lift .fig{width:324px;left:50%;margin-left:-162px;top:-18px;-webkit-mask-image:linear-gradient(#000 78%,transparent 97%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(#000 78%,transparent 97%),linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
+/* Máy thấp thì thu hình lại, để nút − + luôn nằm trên thanh "Xong hiệp". */
+.stg .lift{--lh:clamp(112px,100dvh - 726px,206px);height:var(--lh)}
+.stg .lift .fig{width:calc(var(--lh)*1.573);margin-left:calc(var(--lh)*-.786);top:calc(var(--lh)*-.087)}
 .lname{font:800 min(38px,9.2vw)/42px var(--disp);letter-spacing:0;text-transform:uppercase;word-spacing:.08em}
 .lsub{color:var(--mu);font-size:15px;line-height:20px;margin-top:2px}
 .pn{margin-top:8px;padding:8px 12px;border-radius:12px;background:var(--fill);font-size:15px;line-height:20px}
@@ -413,7 +417,7 @@ svg .gr{stroke:var(--eq)}
 /* ---------- màn hình hẹp hoặc thấp ---------- */
 @media (max-width:389px){.scene{height:156px}.when strong{font-size:72px;line-height:66px}.tri strong{font-size:31px}.name h2{font-size:50px;line-height:52px}.days button{padding:8px 10px}}
 @media (max-height:740px){.scene{height:124px}.scene .fig{width:262px;right:-56px;top:-8px}.scene .f-run{width:226px;right:-34px;top:-8px}.scene .f-rest{width:240px;right:-36px;top:-8px}.when strong{font-size:60px;line-height:56px}
-.lift{height:112px}.lift .fig{width:190px;margin-left:-95px;top:-12px}.login .lift{height:180px}.login .lift .fig{width:270px;margin-left:-135px}
+.login .lift{height:180px}.login .lift .fig{width:270px;margin-left:-135px}
 .step input{height:46px;font-size:46px;line-height:46px}.pm{margin-top:4px}.ends button{min-height:54px}.mv{height:142px}}
 .hd2{display:flex;align-items:center;justify-content:space-between;min-height:24px;padding:4px 4px 0}
 .hd2 .srcb{margin:-10px -4px -10px 0}
