@@ -1103,13 +1103,42 @@ let stack=[],shown='';
 const page=()=>stack[stack.length-1];
 const parent=()=>{const p=stack[stack.length-2];return p?PAGES[p.name].t:TABN[tab]};
 const backRow=(r='')=>`<div class="bckr"><button class="bck" data-back>${I('back')}${parent()}</button><span>${r}</span></div>`;
-const openTab=(t,...pages)=>{tab=t;ls.set('tab',tab);stack=pages;render(pages.length?'push':'');scrollTo(0,0)};
-const go=(name,arg)=>{stack.push({name,arg,y:scrollY});render('push');scrollTo(0,0)};
-const back=()=>{const p=stack.pop();render();scrollTo(0,p?p.y||0:0)};
+/* Mỗi lần mở tab, trang con hay khung nhỏ là một bước trong lịch sử trình duyệt, để vuốt từ cạnh trái iPhone quay về đúng một bước.
+   v: tab và các trang đang mở; from: màn hình của bước trước; over: bước của khung nhỏ; n: số tăng dần; y: chỗ đang cuộn. */
+let hst={n:0},going=0;
+const view=(t=tab,s=stack)=>({tab:t,stack:s.map(({name,arg})=>({name,arg}))}),alike=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const put=(s,add,url)=>{hst=s;try{history[add?'pushState':'replaceState'](s,'',url)}catch(e){}};
+function step(v,over){
+ if(over?hst.over:alike(v,hst.v))return;
+ const n=Math.max(hst.n+1,Date.now()),s=over?{...hst,over:1,n}:{v,from:view(),n};
+ /* Khung nhỏ đã đóng thì bước mới thay vào chỗ của nó. */
+ if(hst.over)return put(s);
+ put({...hst,y:scrollY});put(s,true);
+}
+/* Buổi đã lưu hoặc đã huỷ thì không quay lại màn hình ghi của nó nữa. */
+const endLog=()=>{try{sessionStorage.setItem(K+'logn',hst.n)}catch(e){}};
+const ended=s=>{try{return s.v.stack.some(p=>p.name==='log')&&s.n<=+sessionStorage.getItem(K+'logn')}catch(e){return false}};
+const openTab=(t,...pages)=>{step(view(t,pages));tab=t;ls.set('tab',tab);stack=pages;render(pages.length?'push':'');scrollTo(0,0)};
+const go=(name,arg)=>{step(view(tab,[...stack,{name,arg}]));stack.push({name,arg});render('push');scrollTo(0,0)};
+const back=()=>{
+ if(going)return;
+ if(alike(view(tab,stack.slice(0,-1)),hst.from)){going=setTimeout(()=>{going=0},600);history.go(hst.over?-2:-1);return}
+ stack.pop();render();scrollTo(0,0);
+};
+addEventListener('popstate',e=>{
+ const s=e.state,was=hst;clearTimeout(going);going=0;
+ if(!s||!s.v)return;
+ hst=s;if(!code||!DB)return;
+ const open=$('#sheet').classList.contains('on');if(open)closeSheet();
+ if(alike(s.v,view())||ended(s)){if(!open&&s.n<was.n)history.back();return}
+ tab=s.v.tab;ls.set('tab',tab);stack=s.v.stack.slice();render();scrollTo(0,s.y||0);
+});
+{let t=0;addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>put({...hst,y:scrollY}),250)},{passive:true})}
 function render(move){
  if(!code||!DB){showLogin();return}
  $('#login').hidden=true;$('#app').hidden=false;
  if(page()&&PAGES[page().name].gone&&PAGES[page().name].gone(page().arg))stack.pop();
+ if(!alike(view(),hst.v))put({...hst,v:view(),over:0});
  const p=page();$('#app').classList.toggle('sub',!!p);ls.set('log',!!p&&p.name==='log');
  header();
  $$('.bar [data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -1701,7 +1730,7 @@ CLICK.log=t=>{
  if(t.closest('[data-feelinfo]'))return sayFeel();
  if(t.closest('[data-note]'))return noteSheet();
  if(b=t.closest('#tdis')){
-  if(b.dataset.c){D=null;ls.del('draft');live_({off:true});stopRest();awake(false);stack=[];render();scrollTo(0,0);toast('Đã huỷ buổi đang ghi.');return}
+  if(b.dataset.c){D=null;ls.del('draft');live_({off:true});stopRest();awake(false);endLog();stack=[];render();scrollTo(0,0);toast('Đã huỷ buổi đang ghi.');return}
   b.dataset.c=1;b.textContent='Bấm lần nữa để huỷ, mất các hiệp đã ghi';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Huỷ buổi đang ghi'}},4000);return;
  }
  CLICK.train(t);
@@ -1748,7 +1777,7 @@ function saveWorkout(day,dur){
  {const c=CYC();if(c&&w.date>=(c.start||'')){w.per=true;if(cycCut())w.red=cycCut()}}
  DB.workouts.push(w);sortW();saveDB();
  queue({m:'POST',p:'/api/workouts',b:w});live_({off:true}); /* hiệp cuối gửi chậm có thể tới sau buổi tập và mở lại buổi */
- D=null;ls.del('draft');selDay=null;stopRest();awake(false);
+ D=null;ls.del('draft');selDay=null;stopRest();awake(false);endLog();
  const k=pkgInfo();
  openTab('today');
  toast(`Đã lưu buổi ${day}: ${entries.length} bài, ${wSets(w)} hiệp.${w.withPt&&k.total?` Gói còn ${k.left} buổi.`:''}`);
@@ -2318,7 +2347,7 @@ function sheet(title,html,onMount){
  lastFocus=document.activeElement;clearTimeout(shT);
  const s=$('#sheet');$('#sht').textContent=title;
  const old=$('#shb'),nb=old.cloneNode(false);old.replaceWith(nb);nb.innerHTML=html;
- s.hidden=false;requestAnimationFrame(()=>s.classList.add('on'));
+ s.hidden=false;step(view(),1);requestAnimationFrame(()=>s.classList.add('on'));
  onMount&&onMount(nb);mount();
  setTimeout(()=>$('#shx').focus(),50);
 }
@@ -2363,7 +2392,7 @@ $('#lcode').addEventListener('input',()=>{const i=$('#lcode');if(i.classList.con
 if(navigator.clipboard&&navigator.clipboard.readText){$('#lpaste').hidden=false;$('#lpaste').addEventListener('click',async()=>{try{const t=(await navigator.clipboard.readText()||'').trim();if(t){const i=$('#lcode');i.value=t.slice(0,40);i.dispatchEvent(new Event('input'));i.focus()}else toast('Bộ nhớ tạm đang trống — sao chép mã trước.')}catch(e){toast('Không đọc được bộ nhớ tạm — giữ ngón tay vào ô để dán.')}})}
 
 /* ---------- sự kiện chung ---------- */
-$('.bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab===tab&&!page()){scrollTo({top:0,behavior:'smooth'});return}openTab(b.dataset.tab)});
+$('.bar').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;if(b.dataset.tab===tab&&!page()){scrollTo({top:0,behavior:'smooth'});return}if(b.dataset.tab===tab&&stack.length===1)back();else openTab(b.dataset.tab)});
 $('#hpkg').addEventListener('click',()=>openTab('me'));
 $('#view').addEventListener('click',e=>{
  const t=e.target,i=t.closest('[data-info]');if(i)return showInfo(i.dataset.info);
@@ -2376,12 +2405,15 @@ $('#view').addEventListener('input',e=>{
  DB.aiweek.r=DB.aiweek.r||{};DB.aiweek.r.loi_nhan_hoc_vien=e.target.value.slice(0,800);saveDB();amP=DB.aiweek;clearTimeout(amT);amT=setTimeout(()=>{const d=amP;amP=null;if(d&&DB)putDoc('aiweek',d)},900);
 });
 $('#view').addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.sec;if(k)secOpen[k]=e.target.open},true);
-addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&code&&DB){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}openTab(t)}});
+addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TABS.includes(t)&&code&&DB){put({...hst,n:hst.n+1,over:1},false,location.pathname+location.search);openTab(t)}});
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const t=e.data&&e.data.tab;if(TABS.includes(t)&&code&&DB){openTab(t);flush()}});
 
-/* iPhone có thể tải lại app khi mở lại từ nền: đang ghi buổi tập thì về đúng màn hình đó. */
-if(code&&DB&&tab==='train'&&ls.get('log',false)&&D&&(DB.program||{})[D.day])stack=[{name:'log'}];
-if(code&&DB){render();flush()}else if(code){showLogin();login(code)}else showLogin();
+/* Quay lại từ tab khác của app thì về đúng trang đang xem. iPhone có thể tải lại app khi mở lại từ nền: đang ghi buổi tập thì về đúng màn hình đó. */
+try{history.scrollRestoration='manual'}catch(e){}
+{const s=history.state;
+ if(s&&s.v&&TABS.includes(s.v.tab)&&s.v.stack.every(p=>PAGES[p.name])&&!ended(s)){hst=s;tab=s.v.tab;stack=s.v.stack.slice()}
+ else if(code&&DB&&tab==='train'&&ls.get('log',false)&&D&&(DB.program||{})[D.day])stack=[{name:'log'}]}
+if(code&&DB){render();scrollTo(0,hst.y||0);flush()}else if(code){showLogin();login(code)}else showLogin();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register(...SW).catch(()=>{});if(EMBED)navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'}).catch(()=>{})});
 }
 </script>

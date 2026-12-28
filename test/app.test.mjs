@@ -14,7 +14,7 @@ const day = (n) => new Date(Date.parse(today) + n * 864e5).toISOString().slice(0
 const doc = async (k) => JSON.parse((await sql('SELECT data FROM app_doc WHERE key = $1', [k]))[0]?.data ?? 'null');
 
 // Mọi hàm của app nằm trong một khối riêng, nên mở thêm một cửa nhỏ để bài thử gọi được.
-function page(h) { const i = h.lastIndexOf('}\n</script>'); assert.ok(i > 0); return h.slice(0, i) + ';window.T={flush,addSched,saveWorkout,actSheet,editMeasure,setHabit,saveCyc,get D(){return D},get syncing(){return syncing}};\n' + h.slice(i); }
+function page(h) { const i = h.lastIndexOf('}\n</script>'); assert.ok(i > 0); return h.slice(0, i) + ';window.T={flush,addSched,saveWorkout,actSheet,editMeasure,setHabit,saveCyc,get D(){return D},get stack(){return stack},get syncing(){return syncing}};\n' + h.slice(i); }
 async function open(who, { html = APP, net = {} } = {}) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', timezoneId: 'Asia/Ho_Chi_Minh' });
   const p = await c.newPage(); p.errors = []; p.reqs = []; p.net = net; p.on('pageerror', (e) => p.errors.push(e.message));
@@ -104,6 +104,22 @@ test('a session saved while its last set is still on the way is not left open, s
   await openLog(hv); await logSet(hv, '20', '12');
   await hv.evaluate(() => T.saveWorkout('A', 30)); await synced(hv); await hv.waitForTimeout(2000);
   assert.equal((await call('hv', 'GET', '/api/state')).j.workouts.length, 1); assert.equal(await doc('live_hv'), null); assert.deepEqual(hv.errors, []);
+});
+
+test('a swipe back is one step: out of a sub-page, out of a sheet, never into a session that was saved', async () => {
+  await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Mông', cardio: '', items: [{ ex: 'ht', sets: 3, reps: '12–15', rest: 60 }] } } });
+  const p = await open('hv'), tab = (t) => p.locator(`.bar [data-tab="${t}"]`).click();
+  const at = async (name) => { await p.waitForTimeout(250); assert.equal(await p.evaluate(() => [document.querySelector('.bar [aria-current]')?.dataset.tab, ...T.stack.map((x) => x.name), ...(document.querySelector('#sheet').classList.contains('on') ? ['sheet'] : [])].join('/')), name); };
+  const swipe = async (name) => { await p.evaluate(() => history.back()); await at(name); };
+  await tab('train'); await p.locator('[data-go="warm"]').first().click(); await at('train/warm'); await swipe('train'); await swipe('today');
+  await tab('train'); await p.locator('[data-go="warm"]').first().click(); await p.locator('[data-back]').click(); await at('train'); await swipe('today');
+  await p.locator('#slist').first().click(); await at('today/sheet'); await swipe('today');
+  await p.locator('#slist').first().click(); await at('today/sheet'); await p.locator('#shx').click(); await at('today');
+  await openLog(p); await at('train/log'); await swipe('train');
+  await p.locator('.cta[data-log]').click(); await logSet(p, '20', '10'); await p.waitForTimeout(750); await p.locator('[data-fin]').click(); await at('train/log/sheet'); await swipe('train/log');
+  await p.evaluate(() => T.saveWorkout('A', 45)); await synced(p); await at('today'); await swipe('train');
+  await tab('train'); await p.locator('[data-go="warm"]').first().click(); await at('train/warm'); await p.reload(); await at('train/warm'); await swipe('train');
+  assert.deepEqual(p.errors, []);
 });
 
 test('server trouble: the change waits and the app does not hammer the server', async () => {
