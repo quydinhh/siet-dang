@@ -41,6 +41,9 @@ const pull = async (p) => { await p.evaluate(() => T.flush()); await synced(p); 
 async function book(p, note, n = 1) {
   await p.evaluate(() => T.addSched('gym')); await p.locator('#s_date').fill(day(n)); await p.locator('#s_note').fill(note); await p.locator('#fs .btn').click(); await p.waitForTimeout(250);
 }
+// Ghi một hiệp như người tập: sửa số rồi chạm cảm giác (1 Dễ, 2 Vừa, 3 Nặng, 4 Đau). Thanh dưới bỏ qua lần chạm trong 0,7 giây sau lần trước.
+async function openLog(p) { await p.locator('.bar [data-tab="train"]').click(); await p.locator('.cta[data-log]').click(); await p.locator('#skg').waitFor(); }
+async function logSet(p, kg, reps, feel = 2) { await p.waitForTimeout(750); await p.locator('#skg').fill(kg); await p.locator('#srp').fill(reps); await p.locator(`#dk [data-feel="${feel}"]`).click(); }
 const notes = async () => (await doc('sched'))?.list.map((x) => x.note);
 
 test('both sides plan at the same time: the second one is told and nothing disappears', async () => {
@@ -80,9 +83,8 @@ test('everything recorded in the app comes back with the same values', async () 
   await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Mông', cardio: 'Đi bộ 15 phút', items } } });
   await call('pt', 'PUT', '/api/doc/cycle', { data: { on: true, start: day(-1), mode: 'r10', note: '' } });
   const hv = await open('hv'); hv.reqs.length = 0;
-  await hv.locator('.bar [data-tab="train"]').click();
-  for (const j of [0, 1]) { await hv.locator(`.exl[data-key="A:0"] .sr[data-j="${j}"] input`).first().fill('12,5'); await hv.locator(`.exl[data-key="A:0"] .sr[data-j="${j}"] input`).nth(1).fill('13'); await hv.locator(`.exl[data-key="A:0"] .sr[data-j="${j}"] [data-done]`).click(); }
-  await hv.evaluate(() => { Object.assign(T.D.sets['A:0'][1], { f: 4, dau: 'Gối' }); T.D.note = 'ghi chú "có ngoặc" & <b>'; T.D.cardio = true; T.saveWorkout('A', 47); });
+  await openLog(hv); await logSet(hv, '12,5', '13'); await logSet(hv, '12,5', '13', 4); await hv.waitForTimeout(750); await hv.getByRole('button', { name: 'Gối' }).click();
+  await hv.evaluate(() => { T.D.note = 'ghi chú "có ngoặc" & <b>'; T.D.cardio = true; T.saveWorkout('A', 47); });
   await hv.evaluate(() => T.editMeasure()); await hv.locator('#mweight').fill('54,3'); await hv.locator('#mwaist').fill('70,5'); await hv.locator('#fm .btn').click(); await hv.waitForTimeout(250);
   await hv.evaluate(() => T.actSheet()); await hv.locator('[data-at="run"]').click(); await hv.locator('#a_min').fill('32'); await hv.locator('#a_dist').fill('4,25'); await hv.locator('#a_hr').fill('151'); await hv.locator('#a_note').fill('quanh hồ'); await hv.locator('#fa button.btn').click();
   await hv.evaluate(() => T.setHabit(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), { stretch: true })); await hv.waitForTimeout(900); await synced(hv);
@@ -92,15 +94,14 @@ test('everything recorded in the app comes back with the same values', async () 
     const k = path.slice(5), got = k === 'habits' ? { date: body.date, ...s.habits[body.date] } : s[k].find((x) => x.id === body.id);
     assert.deepEqual(Object.fromEntries(Object.keys(body).map((f) => [f, got[f]])), body, k);
   }
-  const w = s.workouts[0]; assert.equal(w.per, true); assert.equal(w.red, 10); assert.deepEqual(w.entries[0].sets, [{ kg: 12.5, reps: 13 }, { kg: 12.5, reps: 13, f: 4, dau: 'Gối' }]);
+  const w = s.workouts[0]; assert.equal(w.per, true); assert.equal(w.red, 10); assert.deepEqual(w.entries[0].sets, [{ kg: 12.5, reps: 13, f: 2 }, { kg: 12.5, reps: 13, f: 4, dau: 'Gối' }]);
   assert.ok(hv.reqs.some((r) => r[1] === '/api/live')); assert.deepEqual(hv.errors, []);
 });
 
 test('a session saved while its last set is still on the way is not left open, so nobody is reminded about it', async () => {
   await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Mông', cardio: '', items: [{ ex: 'ht', sets: 3, reps: '12–15', rest: 60 }] } } });
   const net = { slow: { '/api/live': 700 } }, hv = await open('hv', { net });
-  await hv.locator('.bar [data-tab="train"]').click();
-  await hv.locator('.exl[data-key="A:0"] .sr[data-j="0"] input').first().fill('20'); await hv.locator('.exl[data-key="A:0"] .sr[data-j="0"] input').nth(1).fill('12'); await hv.locator('.exl[data-key="A:0"] .sr[data-j="0"] [data-done]').click();
+  await openLog(hv); await logSet(hv, '20', '12');
   await hv.evaluate(() => T.saveWorkout('A', 30)); await synced(hv); await hv.waitForTimeout(2000);
   assert.equal((await call('hv', 'GET', '/api/state')).j.workouts.length, 1); assert.equal(await doc('live_hv'), null); assert.deepEqual(hv.errors, []);
 });
@@ -139,7 +140,7 @@ test('too many requests or a timeout: the change waits instead of being dropped'
 test('the code is refused: what was not sent waits for the same code, never for another one', async () => {
   await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Mông', items: [{ ex: 'ht', sets: 3, reps: '12', rest: 60 }] } } });
   const net = {}, hv = await open('hv', { net }); net.off = true;
-  await measure(hv, { weight: '54' }); await hv.locator('.bar [data-tab="train"]').click(); await hv.locator('.exl[data-key="A:0"] .sr[data-j="0"] input').first().fill('20'); await hv.waitForTimeout(200);
+  await measure(hv, { weight: '54' }); await openLog(hv); await hv.locator('#skg').fill('20'); await hv.waitForTimeout(200);
   await hv.evaluate(() => T.setHabit(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), { stretch: true })); // còn trong 0,7 giây chờ của app
   net.off = false; net.fail = 401; await hv.evaluate(() => T.flush()); await hv.getByText('Còn 2 thay đổi chưa gửi').waitFor();
   assert.equal(await hv.evaluate(() => localStorage.getItem('sd2:db')), null); net.fail = 0; hv.reqs.length = 0; await hv.waitForTimeout(900);
@@ -162,7 +163,7 @@ test('storage is full: photos stop first, everything else still survives a resta
 });
 
 const show = async (p) => {
-  await p.locator('.bar [data-tab="prog"]').click(); await p.locator('[data-aipub="w1"]').first().evaluate((b) => b.click());
+  await p.locator('.bar [data-tab="prog"]').click(); await p.locator('[data-go="hist"]').first().click(); await p.locator('[data-wo="w1"]').first().click(); await p.locator('[data-aipub="w1"]').click();
   await p.evaluate(() => T.actSheet('a1')); await p.locator('#a_pub').click(); await p.waitForTimeout(250); assert.deepEqual((await out(p)).map((o) => o.p), ['/api/workouts/w1/ai', '/api/activities/a1/ai']);
 };
 test('the coach comments from an old copy: newer numbers stay, a removed session stays removed', async () => {
