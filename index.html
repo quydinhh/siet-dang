@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0f1a1d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Siết dáng">
 <meta name="format-detection" content="telephone=no">
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,6 +31,8 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{height:100%;background:var(--stage)}
+/* iOS 26 trở lên tô thanh trạng thái theo một dải cố định, đục, rộng gần hết màn hình và cao hơn 10px ở đầu trang, và khi đó không phủ lớp mờ bên dưới. Cần kiểu "default" ở trên. */
+.lid{position:fixed;top:0;left:0;right:0;z-index:29;height:max(env(safe-area-inset-top),12px);background:var(--stage);pointer-events:none}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 var(--sf);overflow-x:clip;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{margin:0;font:600 18px/24px var(--sf);letter-spacing:-.015em}
 p,dl,dd,ul,ol,fieldset{margin:0;padding:0;border:0}
@@ -437,6 +439,7 @@ label.phadd{display:flex}.fld .tip{font-weight:400}
 </style>
 </head>
 <body>
+<div class="lid" aria-hidden="true"></div>
 <div class="login" id="login" hidden>
   <div class="lift"><img class="fig" id="lfig" alt=""></div>
   <form id="lform">
