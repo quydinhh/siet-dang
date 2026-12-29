@@ -122,6 +122,39 @@ test('a swipe back is one step: out of a sub-page, out of a sheet, never into a 
   assert.deepEqual(p.errors, []);
 });
 
+test('an exercise can be changed in the middle of a session, for good or for today only', async () => {
+  const items = ['gs', 'pt', 'dbr'].map((ex) => ({ ex, sets: 2, reps: '12–15', rest: 60 })), at = (p) => p.locator('.lname').innerText();
+  await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Khác', cardio: '', items: [{ ex: 'pt', sets: 3, reps: '15', rest: 60 }] }, C: { name: 'Toàn thân', cardio: '', items } } });
+  const p = await open('pt'), swap = async (id, mine) => { await p.locator('[data-swnow]').click(); await p.locator(`#sheet [data-to="${id}"]`).click(); if (mine != null) await p.locator(`#sheet [data-mine="${mine}"]`).click(); };
+  await p.locator('.bar [data-tab="train"]').click(); await p.locator('[data-sel="C"]').click(); await p.locator('[data-lift="1"]').click(); await p.locator('#skg').waitFor();
+  // Đổi hẳn sau một hiệp: hiệp đó vẫn thuộc bài cũ, giáo án đổi ở mọi buổi có bài này.
+  await logSet(p, '20', '15'); await swap('kb', 0); await p.locator('#sheet [data-ok="1"]').click(); assert.match(await at(p), /Đá chân sau với cáp/i);
+  await p.waitForTimeout(900); await synced(p); let g = await doc('program');
+  assert.deepEqual([g.A.items[0].ex, g.C.items.map((i) => i.ex), g.C.items[1].sw.from.ex, g.C.items[1].sets], ['kb', ['gs', 'kb', 'dbr'], 'pt', 2]);
+  await logSet(p, '5', '15'); await logSet(p, '5', '14', 3);
+  // Chỉ đổi hôm nay: các hiệp vừa ghi thuộc bài mới, giáo án giữ nguyên, tắt app mở lại vẫn còn.
+  await p.waitForTimeout(750); await p.locator('#dk [data-lift="2"]').click(); await logSet(p, '7', '12'); await swap('row', 1); await p.locator('#sheet [data-ok=""]').click(); assert.match(await at(p), /Kéo cáp ngồi/i);
+  await p.reload(); await p.locator('#skg').waitFor(); await p.locator('.strip [data-lift="2"]').click(); assert.match(await at(p), /Kéo cáp ngồi/i); await logSet(p, '7', '11');
+  await p.evaluate(() => T.saveWorkout('C', 40)); await p.waitForTimeout(900); await synced(p);
+  const w = (await call('pt', 'GET', '/api/state')).j.workouts[0]; g = await doc('program');
+  assert.deepEqual(w.entries, [{ ex: 'pt', sets: [{ kg: 20, reps: 15, f: 2 }] }, { ex: 'kb', sets: [{ kg: 5, reps: 15, f: 2 }, { kg: 5, reps: 14, f: 3 }] }, { ex: 'row', sets: [{ kg: 7, reps: 12, f: 2 }, { kg: 7, reps: 11, f: 2 }] }]);
+  assert.deepEqual(g.C.items.map((i) => i.ex), ['gs', 'kb', 'dbr']); assert.deepEqual(p.errors, []);
+  // Học viên không có nút đổi bài.
+  const hv = await open('hv'); await openLog(hv); assert.equal(await hv.locator('[data-swnow]').count(), 0); assert.deepEqual(hv.errors, []);
+});
+
+test('sets saved under the wrong exercise move to the right one with the same numbers', async () => {
+  await call('pt', 'PUT', '/api/doc/program', { data: { C: { name: 'Toàn thân', cardio: '', items: ['gs', 'pt'].map((ex) => ({ ex, sets: 3, reps: '12–15', rest: 60 })) } } });
+  const sets = [{ kg: 5, reps: 15, f: 2 }, { kg: 7.5, reps: 12, f: 4, dau: 'Gối' }], ai = { pub: true, r: { diem: 8 } };
+  await call('pt', 'POST', '/api/workouts', { id: 'w-1', date: today, day: 'C', withPt: true, dur: 50, note: 'ghi chú', cardio: true, warm: true, per: true, red: 10, ai, entries: [{ ex: 'gs', sets }, { ex: 'pt', sets }] });
+  const p = await open('pt'), saved = async () => (await call('pt', 'GET', '/api/state')).j, was = (await saved()).workouts[0], ex = async () => { await p.waitForTimeout(900); await synced(p); const s = await saved(); return [...s.workouts[0].entries.map((e) => e.ex), ...s.program.C.items.map((i) => i.ex)]; };
+  await p.locator('.cta[data-wo]').click(); const fix = async (ok) => { await p.locator('[data-wex="1"]').click(); await p.locator('#sheet [data-to="kb"]').click(); await p.locator(`#sheet [data-ok="${ok}"]`).click(); };
+  await fix(''); assert.deepEqual(await ex(), ['gs', 'kb', 'gs', 'pt']); assert.deepEqual((await saved()).workouts[0], { ...was, entries: [{ ex: 'gs', sets }, { ex: 'kb', sets }] });
+  await p.locator('#toast button').click(); assert.deepEqual(await ex(), ['gs', 'pt', 'gs', 'pt']);
+  await fix('1'); assert.deepEqual(await ex(), ['gs', 'kb', 'gs', 'kb']);
+  await p.locator('#toast button').click(); assert.deepEqual(await ex(), ['gs', 'pt', 'gs', 'pt']); assert.deepEqual((await saved()).workouts[0], was); assert.deepEqual(p.errors, []);
+});
+
 test('server trouble: the change waits and the app does not hammer the server', async () => {
   const net = {}, pt = await open('pt', { net }); net.fail = 503; pt.reqs.length = 0;
   await book(pt, 'chờ'); await pt.waitForTimeout(4000);
