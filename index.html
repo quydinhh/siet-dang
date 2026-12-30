@@ -172,6 +172,7 @@ html[data-embed] .bar [aria-current]{background:#3a4d50;color:#fff;font-weight:6
 .kl .val{flex:none;text-align:right;font:800 26px/27px var(--disp);white-space:nowrap}
 .kl .val em{font:600 13px/17px var(--sf);margin-left:2px;color:var(--mu)}.kl .val small{font:400 14px/18px var(--sf)}
 .kl .val.up{color:var(--tint)}
+.kl .nd{display:block}.kl .nd.up{color:var(--tint)}.kl .nd.doi,.kl .nd.xet,.kl .nd.pain,.kl .nd.down{color:var(--ink);font-weight:600}
 .kl .did::after{content:"";position:absolute;inset:0;background:#0f1a1dcc}.kl .did .ic{position:absolute;z-index:1;inset:19px;color:var(--mint);stroke-width:3}
 .why{display:flex;align-items:flex-start;gap:8px;margin-top:6px;min-height:44px;font-size:16px;line-height:21px;color:#d3dfdc}
 .why>.ic{margin-top:11px;color:var(--mint);stroke-width:2.4}.why.pain>.ic,.why.down>.ic,.why.stall>.ic{color:var(--bad)}
@@ -634,7 +635,19 @@ bc:{vn:'Gập bụng đạp xe',en:'Bicycle crunch',tg:'Bụng',r:'10–12/bên'
  cu:['Nằm ngửa, lưng dưới áp sàn.','Xoay vai về gối đối diện, chân kia duỗi ra.','Làm chậm, tay không kéo cổ.']},
 dsp:{vn:'Đẩy vai tạ đơn',en:'Dumbbell shoulder press',tg:'Vai',r:'10–12',rest:'60 giây',
  why:'Vai tròn nhẹ làm eo trông nhỏ hơn, dùng được tạ nặng hơn nâng ngang.',
- cu:['Ngồi tựa lưng vào ghế, siết bụng.','Đẩy hai tạ lên qua đầu, không khoá cứng khuỷu.','Hạ chậm tới ngang tai, không ưỡn lưng dưới.']}
+ cu:['Ngồi tựa lưng vào ghế, siết bụng.','Đẩy hai tạ lên qua đầu, không khoá cứng khuỷu.','Hạ chậm tới ngang tai, không ưỡn lưng dưới.']},
+dbp:{vn:'Đẩy ngực tạ đơn',en:'Dumbbell bench press',tg:'Ngực · tay sau',r:'10–12',rest:'60–75 giây',
+ why:'Bài đẩy chính cho ngực và tay sau, cân lại với các bài kéo lưng.',
+ cu:['Nằm ghế phẳng, hai chân đạp chắc xuống sàn.','Hạ tạ chậm tới ngang ngực, khuỷu chếch khoảng 45 độ so với thân.','Đẩy lên, không khoá cứng khuỷu. PT đứng đầu ghế đỡ tạ.']},
+pu:{vn:'Hít đất tay trên ghế',en:'Incline push-up',tg:'Ngực · tay sau',r:'8–12',rest:'60 giây',
+ why:'Nhẹ hơn hít đất trên sàn, vừa sức người mới, tập thêm siết bụng.',
+ cu:['Chống hai tay lên ghế chắc chắn, rộng hơn vai một chút.','Thân thẳng từ đầu tới gót, siết bụng và mông.','Hạ ngực gần chạm ghế rồi đẩy lên. Quá nặng thì chống tay cao hơn.']},
+pf:{vn:'Hít đất trên sàn',en:'Push-up',tg:'Ngực · tay sau',r:'6–10',rest:'60–75 giây',
+ why:'Bước tiếp theo khi hít đất tay trên ghế đã quá nhẹ.',
+ cu:['Hai tay rộng hơn vai một chút, thân thẳng từ đầu tới gót.','Hạ ngực gần chạm sàn, khuỷu chếch khoảng 45 độ.','Hông võng xuống thì dừng hiệp.']},
+tp:{vn:'Kéo cáp tay sau',en:'Cable triceps pushdown',tg:'Tay sau',r:'12–15',rest:'45–60 giây',
+ why:'Làm săn mặt sau cánh tay, giúp các bài đẩy khoẻ hơn.',
+ cu:['Đứng thẳng, khuỷu ép sát thân.','Chỉ duỗi cẳng tay xuống hết tầm, giữ 1 giây.','Thả lên chậm tới ngang bụng, khuỷu không đưa ra trước.']}
 });
 
 /* ---------- bài khởi động (hình) ---------- */
@@ -707,7 +720,7 @@ w_stch:{vn:'Mở ngực',en:'Chest opener',tg:'Ngực · vai trước',
      {P:[100,72],S:[102,40],E:[88,54],W:[76,67],K:[100,99],A:[100,126],T:[108,127]}]}}
 });
 /* thông số tạ: [tạ khởi điểm, bước tăng, mỗi tay, tính bằng giây, mức tạ đầu khi đang tập không tạ] */
-const XTRA={ht:[10,2.5],rdl:[5,1,1],lat:[15,2.5],row:[15,2.5],kb:[2.5,1.25],plank:[0,5,0,1],lp:[15,5],su:[0,1,1,0,2],abd:[25,2.5],lc:[7.5,2.5],be:[0,2.5,0,0,2.5],bug:[0,0],gs:[6,2],pt:[10,2.5],dbr:[5,1],lr:[1.5,0.5,1],lgr:[0,0],cp:[15,2.5],rl:[0,1,1,0,2],sp:[0,5,0,1],bc:[0,0],dsp:[3,1,1]};
+const XTRA={ht:[10,2.5],rdl:[5,1,1],lat:[15,2.5],row:[15,2.5],kb:[2.5,1.25],plank:[0,5,0,1],lp:[15,5],su:[0,1,1,0,2],abd:[25,2.5],lc:[7.5,2.5],be:[0,2.5,0,0,2.5],bug:[0,0],gs:[6,2],pt:[10,2.5],dbr:[5,1],lr:[1.5,0.5,1],lgr:[0,0],cp:[15,2.5],rl:[0,1,1,0,2],sp:[0,5,0,1],bc:[0,0],dsp:[3,1,1],dbp:[4,1,1],pu:[0,0],pf:[0,0],tp:[5,2.5]};
 for(const k in XTRA){const [w0,st,ph,tb,fl]=XTRA[k];if(EX[k])Object.assign(EX[k],{w0,st,ph:!!ph,tb:!!tb,fl:fl||st})}
 
 /* ---------- hình người: nội suy + IK ---------- */
@@ -815,12 +828,12 @@ const NOTES=[
 ['Đo tiến độ 2 tuần một lần','Vòng eo, mông, đùi; ảnh trước – nghiêng – sau cùng ánh sáng; cân trung bình cả tuần. Lệch dưới 0,5 kg hoặc 2 cm thì chưa kết luận.'],
 ['Đau nhói ở khớp là dừng','Mỏi, nóng cơ là bình thường. Đau nhói ở gối hay lưng: dừng bài đó và đổi bài.']
 ];
-const GROUPS=[['all','Tất cả'],['mong','Mông'],['dui','Đùi'],['lung','Lưng'],['bung','Bụng'],['vai','Vai']];
-const grp=t=>{t=t.toLowerCase();return {mong:t.includes('mông'),dui:t.includes('đùi'),lung:t.includes('lưng')||t.includes('xô'),bung:t.includes('bụng'),vai:t.includes('vai')}};
+const GROUPS=[['all','Tất cả'],['mong','Mông'],['dui','Đùi'],['lung','Lưng'],['bung','Bụng'],['vai','Vai'],['nguc','Ngực, tay']];
+const grp=t=>{t=t.toLowerCase();return {mong:t.includes('mông'),dui:t.includes('đùi'),lung:t.includes('lưng')||t.includes('xô'),bung:t.includes('bụng'),vai:t.includes('vai'),nguc:t.includes('ngực')||t.includes('tay sau')}};
 const restOf=s=>{const m=String(s).match(/\d+/g);return m?+m[m.length-1]:60};
 const fmtRest=s=>s>=60?`${Math.floor(s/60)}:${pad(s%60)}`:`${s}s`;
 /* Bài có ảnh 3D (chung với app Sức khỏe): danh sách dùng ảnh nhỏ, trang kỹ thuật dùng ảnh chuyển động. */
-const PIC={ht:'hip-thrust',rdl:'dumbbell-romanian-deadlift',lat:'lat-pulldown',row:'seated-cable-row',plank:'plank',lp:'leg-press',su:'step-up',lc:'lying-leg-curl',be:'back-extension',kb:'cable-kickback',abd:'hip-abduction-machine',bug:'dead-bug',gs:'goblet-box-squat',pt:'cable-pull-through',dbr:'one-arm-dumbbell-row',lr:'dumbbell-lateral-raise',lgr:'lying-leg-raise',cp:'close-grip-pulldown',rl:'reverse-lunge',sp:'side-plank',bc:'bicycle-crunch',dsp:'dumbbell-shoulder-press'};
+const PIC={ht:'hip-thrust',rdl:'dumbbell-romanian-deadlift',lat:'lat-pulldown',row:'seated-cable-row',plank:'plank',lp:'leg-press',su:'step-up',lc:'lying-leg-curl',be:'back-extension',kb:'cable-kickback',abd:'hip-abduction-machine',bug:'dead-bug',gs:'goblet-box-squat',pt:'cable-pull-through',dbr:'one-arm-dumbbell-row',lr:'dumbbell-lateral-raise',lgr:'lying-leg-raise',cp:'close-grip-pulldown',rl:'reverse-lunge',sp:'side-plank',bc:'bicycle-crunch',dsp:'dumbbell-shoulder-press',dbp:'dumbbell-bench-press',pu:'incline-push-up',pf:'push-up',tp:'triceps-pushdown'};
 const picUrl=(id,k)=>`${EMBED?'/':''}exercises/${PIC[id]}${k}.webp`;
 const svgFig=(id,o)=>{const x=EX[id];if(!x)return '';if(PIC[id])return `<img src="${picUrl(id,o==null?(RM?'-still':''):'-thumb')}" alt="Minh hoạ ${esc(x.vn)}">`;o=o||0;const f=x.fg;return `<svg viewBox="0 ${f.vb} 200 ${134-f.vb}" data-x="${id}" data-o="${((o*.17)%1).toFixed(2)}" role="img" aria-label="Minh hoạ ${esc(x.vn)}"><line x1="4" y1="130" x2="196" y2="130" stroke-width="2" class="gr"/>${f.bg||''}<g class="dy"></g></svg>`};
 
@@ -892,12 +905,15 @@ function apply(s){
  role=s.role;ls.set('role',role);
  /* Mục đang chờ gửi vẫn sửa trên bản cũ nên giữ dấu cũ. */
  const old=(DB&&DB.rev)||{},rev={...s.rev};if(pPend&&old.program!=null)rev.program=old.program;if(amP&&old.aiweek!=null)rev.aiweek=old.aiweek;
+ const was=D&&DB?dayItems(D.day):[];
  DB={profile:s.profile||{},program:s.program||{},pkg:s.pkg||{},workouts:unround(s.workouts||[]),measures:s.measures||[],aiweek:s.aiweek||null,sched:s.sched||{},habits:s.habits||{},photos:s.photos||[],activities:s.activities||[],cycle:s.cycle||{},rev};
  if(pPend)DB.program=pPend;if(amP)DB.aiweek=amP;
+ /* Máy khác vừa đổi giáo án của buổi đang ghi dở. */
+ if(was.length)follow(was);
  for(const [d,p] of Object.entries(hT)){const h={...(DB.habits[d]||{})};for(const [k,v] of Object.entries(p)){if(k==='_t')continue;if(v===''||v==null)delete h[k];else h[k]=v}DB.habits[d]=h}
  for(const o of [...OUT,...FAILED])if(o.p==='/api/photos'&&o.b&&!DB.photos.some(p=>p.id===o.b.id))DB.photos.push({id:o.b.id,date:o.b.date,kind:o.b.kind||'meal',note:o.b.note||'',ai:null,by:role,at:o.b.at||'',has:true});
  pushSync();
- sortW();sortM();saveDB();lastSync=Date.now();ls.set('sync',lastSync);soft();
+ sortW();sortM();saveDB();lastSync=Date.now();ls.set('sync',lastSync);retire();arrange();soft();
 }
 function soft(){const a=document.activeElement;if(a&&a.matches&&a.matches('input,textarea,select')&&a.closest('#view,#shb')){dirty=true;header();return}render()}
 setInterval(()=>{if(dirty){const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea,select'))){dirty=false;render()}}},1500);
@@ -930,7 +946,7 @@ function nextDay(){const ds=DAYS();if(!ds.length)return 'A';const w=DB.workouts[
 function lastOf(ex){for(const w of DB.workouts){const e=(w.entries||[]).find(e=>e.ex===ex&&e.sets&&e.sets.length);if(e)return {date:w.date,sets:e.sets}}return null}
 function bestOf(ex){let b=null;for(const w of DB.workouts)for(const e of w.entries||[])if(e.ex===ex)for(const s of e.sets||[])if(!b||s.kg>b.kg||(s.kg===b.kg&&s.reps>b.reps))b={...s,date:w.date};return b}
 const wSets=w=>(w.entries||[]).reduce((a,e)=>a+(e.sets||[]).length,0);
-const VX={rdl:2,lr:2,dbr:2,kb:2,su:4,rl:4,dsp:2}; /* ghi tạ một tay hoặc số lần một bên: nhân đủ hai tay, hai bên */
+const VX={rdl:2,lr:2,dbr:2,kb:2,su:4,rl:4,dsp:2,dbp:2}; /* ghi tạ một tay hoặc số lần một bên: nhân đủ hai tay, hai bên */
 const wVol=w=>Math.round((w.entries||[]).reduce((a,e)=>a+(VX[e.ex]||1)*(e.sets||[]).reduce((b,s)=>b+(s.kg||0)*(s.reps||0),0),0));
 const goalWk=()=>Math.max(2,DAYS().length||3); /* số buổi mỗi tuần theo giáo án, ít nhất 2 */
 function weekStart(){const d=new Date(),k=(d.getDay()+6)%7;return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-k))}
@@ -978,8 +994,8 @@ const better=(A,B)=>{const a=tset(A),b=tset(B);return a.k>b.k||(a.k===b.k&&(a.be
 const WHOLE=new Set(['su','gs','rl']); /* bài đứng, chân nâng cả thân người: % tăng tính cả cân nặng */
 const bodyKg=()=>{const l=series('weight');return l.length?l[l.length-1].v:50}; /* chưa đo thì tạm tính 50 kg */
 const stepPct=(ex,top)=>{const x=EX[ex]||{},h=x.ph?2:1;return x.st>0&&top>0?x.st*h/(top*h+(WHOLE.has(ex)?bodyKg():0))*100:0};
-const MUSN={mong:'Mông',lung:'Lưng – xô',sau:'Đùi sau',truoc:'Đùi trước',duoi:'Lưng dưới',bung:'Bụng',vai:'Vai'};
-const MUS={ht:['mong'],rdl:['sau','mong'],lat:['lung'],row:['lung'],kb:['mong'],plank:['bung'],lp:['mong','sau'],su:['mong','truoc'],abd:['mong'],lc:['sau'],be:['duoi','mong'],bug:['bung'],gs:['mong','truoc'],pt:['mong','sau'],dbr:['lung'],lr:['vai'],lgr:['bung'],cp:['lung'],rl:['mong','truoc'],sp:['bung'],bc:['bung'],dsp:['vai']};
+const MUSN={mong:'Mông',lung:'Lưng – xô',sau:'Đùi sau',truoc:'Đùi trước',duoi:'Lưng dưới',bung:'Bụng',vai:'Vai',nguc:'Ngực',tay:'Tay sau'};
+const MUS={ht:['mong'],rdl:['sau','mong'],lat:['lung'],row:['lung'],kb:['mong'],plank:['bung'],lp:['mong','sau'],su:['mong','truoc'],abd:['mong'],lc:['sau'],be:['duoi','mong'],bug:['bung'],gs:['mong','truoc'],pt:['mong','sau'],dbr:['lung'],lr:['vai'],lgr:['bung'],cp:['lung'],rl:['mong','truoc'],sp:['bung'],bc:['bung'],dsp:['vai'],dbp:['nguc','tay'],pu:['nguc','tay'],pf:['nguc','tay'],tp:['tay']};
 const AIMM=['mong','lung'];
 function setsWk(){const o={};for(const d of DAYS())for(const it of DB.program[d].items)for(const m of MUS[it.ex]||[]){const z=o[m]=o[m]||{n:0,d:[],it:[]};z.n+=+it.sets||0;if(!z.d.includes(d))z.d.push(d);z.it.push(it)}return o}
 const setsTxt=o=>Object.keys(MUSN).filter(m=>o[m]).map(m=>`${MUSN[m].toLowerCase()} ${o[m].n}`).join(' · ');
@@ -1398,6 +1414,7 @@ function todoHTML(){
  for(const w of ws.filter(w=>w.date>=addD(t,-7))){const pe=[];for(const e of w.entries||[])for(const x of e.sets||[])if(x.f===4)pe.push(`${EX[e.ex]?.vn||e.ex}${x.dau?' ('+String(x.dau).toLowerCase()+')':''}`);
   if(pe.length)items.push({t:'bad',h:`Buổi ${fd(w.date)} có hiệp báo Đau`,p:[...new Set(pe)].join('; '),b:'Xem',a:'w:'+w.id})}
  {const sw=swNow().filter(o=>o.v==='nen');if(sw.length)items.push({t:'warn',h:sw.length>1?`Nên đổi ${sw.length} bài`:`Nên đổi bài ${EX[sw[0].ex].vn}`,p:sw.length>1?sw.map(o=>EX[o.ex].vn).join(', '):sw[0].why,b:'Xem',a:'swap'})}
+ {const fr=fresh().filter(o=>addD(o.i.nw,3)>t);if(fr.length)items.push({t:'info',h:`App vừa xếp thêm ${fr.length} bài`,p:fr.map(o=>`${EX[o.i.ex].vn} (${o.d})`).join(', '),b:'Xem',a:'swap'})}
  const hd=hardOn(y),gymT=SCH().some(x=>x.date===t&&x.kind!=='act');
  if(hd.length&&gymT)items.push({t:'warn',h:`Hôm qua học viên ${actTxt(hd[0]).replace(/^./,c=>c.toLowerCase())}`,p:'Hôm nay có buổi gym: hiệp đầu bài chân mà thấy Nặng thì hạ 1 nấc tạ.'});
  const miss=SCH().filter(x=>x.kind==='act'&&x.date<t&&x.date>=addD(t,-3)&&!(DB.activities||[]).some(a=>a.plan===x.id));
@@ -1593,12 +1610,26 @@ function openHTML(){
 /* D.alt: bài chỉ đổi cho buổi đang ghi, theo ô 'buổi:thứ tự'; of là bài của ô đó trong giáo án, giáo án đổi khác thì bỏ qua.
    D.old: hiệp đã ghi của bài bị đổi giữa chừng, lưu cùng buổi tập. */
 const dayItems=d=>{const L=((DB.program||{})[d]||{}).items||[],A=D&&D.day===d&&D.alt;return A?L.map((it,i)=>{const a=A[d+':'+i];return a&&a.of===it.ex?a.it:it}):L};
+/* Ô này đổi sang bài khác: hiệp đã ghi vẫn thuộc bài cũ. */
+const toOld=(o,k,ex)=>{const was=(D.sets[o]||[]).filter(r=>r.done);if(was.length)D.old=[...(D.old||[]),{k,ex,sets:was}];delete D.sets[o]};
+/* Giáo án của buổi đang ghi dở vừa đổi trên máy khác: hiệp đã ghi đi theo bài tới ô mới, bài bị bỏ thì vào D.old. */
+function follow(was){
+ const L=((DB.program||{})[D.day]||{}).items||[],at=k=>D.day+':'+k,S=D.sets,A=D.alt||{},own=was.map((i,k)=>A[at(k)]?A[at(k)].of:i.ex);
+ if(!L.length||own.every((ex,k)=>L[k]&&L[k].ex===ex))return;
+ const used=new Set(),to=own.map((ex,k)=>L[k]&&L[k].ex===ex?(used.add(k),k):-1);
+ own.forEach((ex,k)=>{if(to[k]<0){to[k]=L.findIndex((z,j)=>z.ex===ex&&!used.has(j));if(to[k]>=0)used.add(to[k])}});
+ D.sets={};D.alt={};D.old=(D.old||[]).map(o=>({...o,k:to[o.k]>=0?to[o.k]:Math.min(o.k,L.length-1)}));
+ was.forEach((i,k)=>{const n=to[k],z=S[at(k)],d=(z||[]).filter(x=>x.done);
+  if(n>=0){if(z)D.sets[at(n)]=z;if(A[at(k)])D.alt[at(n)]=A[at(k)]}
+  else if(d.length)D.old.push({k:Math.min(k,L.length-1),ex:i.ex,sets:d})});
+ if(to[logI]>=0)logI=to[logI];logAt=null;saveD();
+}
 const nOld=()=>(D&&D.old||[]).reduce((a,o)=>a+o.sets.length,0);
 const nDone=()=>D?nOld()+Object.values(D.sets).reduce((a,x)=>a+x.filter(s=>s.done).length,0):0;
 const hasDone=()=>nDone()>0;
 /* Số lớn bên phải mỗi bài: mức tạ hôm nay, bài không tạ thì là số lần. */
-const valHTML=(it,g,sub=true)=>{const x=EX[it.ex],u=(x.tb||rng(it.reps).sec)?'giây':'lần',n=g.kg>0?nfmt(g.kg):g.reps;
- return `<span class="val${g.kind==='up'?' up':''}">${g.kind==='up'?'↑ ':''}${esc(n)}<em>${g.kg>0?`kg${x.ph?'/tay':''}`:u}</em>${sub&&g.kg>0?`<small>${esc(g.reps)} ${u}</small>`:''}</span>`};
+const valHTML=(it,g,sub=true,end='')=>{const x=EX[it.ex],u=(x.tb||rng(it.reps).sec)?'giây':'lần',n=g.kg>0?nfmt(g.kg):g.reps;
+ return `<span class="val${g.kind==='up'?' up':''}">${g.kind==='up'?'↑ ':''}${esc(n)}<em>${g.kg>0?`kg${x.ph?'/tay':''}`:u}</em>${sub&&g.kg>0?`<small>${esc(g.reps)} ${u}</small>`:''}${end}</span>`};
 const pic=(id,i=0,c='',in_='')=>`<button class="pic ${c}" data-info="${id}" aria-label="Cách làm ${esc(EX[id].vn)}"><span class="thumb">${svgFig(id,i)}</span>${in_}</button>`;
 VIEWS.train=()=>{
  const ds=DAYS();
@@ -1822,16 +1853,16 @@ VIEWS.plan=()=>{
  const ds=DAYS();if(!ds.includes(pday))pday=ds[0]||'A';
  const pr=DB.program[pday];
  if(!pr)return ['<h2 class="tt">Chưa có giáo án</h2>',''];
- const n=isPT()?swNow().length:0,sw=isPT()?list([row('Có nên đổi bài?',{v:n?`${n} bài cần xem`:'Chưa cần đổi',dot:n?'warn':'good',at:'data-go="swap"'})]):'';
+ const nd=isPT()?progEx().map(ex=>needOf(itemsOf(ex)[0])):[],n=nd.some(z=>['doi','xet','pain'].includes(z.k)),sw=isPT()&&nd.length?list([row('Theo dõi từng bài',{v:needSum(nd)||'Giữ nguyên',dot:n?'warn':'good',at:'data-go="swap"'})]):'';
  const S=setsWk(),W=Object.keys(MUSN).filter(m=>S[m]||AIMM.includes(m)),mx=Math.max(10,...W.map(m=>S[m]?S[m].n:0));
  return [`<div class="days" role="group" aria-label="Chọn buổi">${ds.map(d=>`<button data-pday="${d}" aria-pressed="${d===pday}"><b>Buổi ${d}</b><span>${DB.program[d].items.length} bài</span></button>`).join('')}</div>
  <div class="name"><h2 class="${(pr.name||'').length>13?'long':''}">${esc(pr.name||`Buổi ${pday}`)}</h2><span>${pr.items.length} bài, ${pr.items.reduce((a,x)=>a+(+x.sets||0),0)} hiệp${pr.cardio?`. Cardio: ${esc(pr.cardio)}`:''}</span></div>
  ${isPT()?'<div class="f2"><button id="padd">Thêm bài</button><button id="pname1">Sửa tên, cardio</button></div>':''}`,
- `${n?sw:''}<ul class="grp card flat">${pr.items.map((it,i)=>{const x=EX[it.ex];if(!x)return '';const g=suggest(it),t=`<span class="nm">${esc(x.vn)}<small>${+it.sets} × ${esc(it.reps)}, nghỉ ${fmtRest(+it.rest||60)}</small>${it.note?`<small>${esc(it.note)}</small>`:''}</span>${valHTML(it,g,false)}`;
+ `${sw}<ul class="grp card flat">${pr.items.map((it,i)=>{const x=EX[it.ex];if(!x)return '';const z=isPT()?needOf(it):null,g=z?z.g:suggest(it),t=`<span class="nm">${esc(x.vn)}<small>${+it.sets} × ${esc(it.reps)}, nghỉ ${fmtRest(+it.rest||60)}</small>${it.note?`<small>${esc(it.note)}</small>`:''}</span>${valHTML(it,g,false,z?`<small class="nd ${z.k}">${z.t}</small>`:'')}`;
   return `<li class="kl">${pic(it.ex,i)}${isPT()?`<button class="mn" data-edit="${i}" aria-label="Sửa ${esc(x.vn)}">${t}${I('go','go')}</button>`:`<div class="mn">${t}</div>`}</li>`}).join('')||row('Buổi này chưa có bài')}</ul>
  <p class="hint">Số bên phải là mức tạ của buổi tới. Chạm vào hình để xem cách làm.</p>
  ${isPT()?`<div class="two"><button id="pminus">Bớt 1 hiệp mọi bài</button><button id="pplus">Thêm 1 hiệp mọi bài</button></div>
- <div class="card"><h2>Hiệp mỗi tuần</h2><div style="margin-top:8px">${W.map(m=>{const v=S[m]?S[m].n:0;return `<div class="hb"><span>${MUSN[m]}</span><i class="${AIMM.includes(m)?'':'lo'}" style="width:${Math.round(v/mx*100)}%"></i><b>${v}</b></div>`}).join('')}</div><p class="tip mu">Mông và lưng cần tăng cơ, nên khoảng 10 hiệp mỗi tuần. Chỉ thêm cho nhóm còn thiếu.</p></div>${n?'':sw}`:''}`];
+ <div class="card"><h2>Hiệp mỗi tuần</h2><div style="margin-top:8px">${W.map(m=>{const v=S[m]?S[m].n:0;return `<div class="hb"><span>${MUSN[m]}</span><i class="${AIMM.includes(m)?'':'lo'}" style="width:${Math.round(v/mx*100)}%"></i><b>${v}</b></div>`}).join('')}</div><p class="tip mu">Mông và lưng cần tăng cơ, nên khoảng 10 hiệp mỗi tuần. Chỉ thêm cho nhóm còn thiếu.</p></div>`:''}`];
 };
 let pT=null;
 /* Giữ bản đang chờ gửi để lần đồng bộ xen giữa không ghi đè giáo án vừa sửa. */
@@ -1879,6 +1910,7 @@ function editItem(i){
    saveProgram();closeSheet();render();toast('Đã lưu bài tập.')});
   b.addEventListener('click',ev=>{
    const m=ev.target.closest('[data-mv]');
+   if((m||ev.target.closest('#idel'))&&D&&D.day===pday&&hasDone()){toast('Buổi này đang ghi dở. Lưu buổi tập rồi sửa.');return}
    if(m){const j=i+(+m.dataset.mv);[pr.items[i],pr.items[j]]=[pr.items[j],pr.items[i]];saveProgram();closeSheet();render();return}
    if(ev.target.closest('#iswap'))return swapSheet({ex:it.ex,no:pr.items.filter(z=>z!==it).map(z=>z.ex),one:false,all:to=>swSlots(it.ex,to).length>0,run:to=>swDo('ap',it.ex,to)});
    const d=ev.target.closest('#idel');
@@ -1887,7 +1919,7 @@ function editItem(i){
  });
 }
 PAGES.lib={t:'Thư viện',gone:()=>!isPT()||!DB.program[pday],v:()=>{
- const its=DB.program[pday].items,ids=Object.keys(EX).filter(id=>!id.startsWith('w_')&&(libF==='all'||grp(EX[id].tg)[libF]));
+ const its=DB.program[pday].items,ids=EXS.filter(id=>libF==='all'||grp(EX[id].tg)[libF]);
  return [`<h1 class="tt">Thêm bài</h1><p class="mu">Buổi ${pday}, đang có ${its.length} bài</p>`,
  `<div class="chips six6" role="group" aria-label="Nhóm cơ">${GROUPS.map(([k,l])=>`<button class="fchip" data-lf="${k}" aria-pressed="${k===libF}">${l}</button>`).join('')}</div>
  <ul class="grp card flat">${ids.map((id,i)=>{const x=EX[id],n=its.filter(it=>it.ex===id).length;return `<li class="kl">${pic(id,i)}<span class="nm">${esc(x.vn)}<small>${esc(x.tg)}</small>${n?'<small class="okc">Đã có trong buổi</small>':''}</span><button class="btn3" data-add="${id}" aria-label="Thêm ${esc(x.vn)}">Thêm</button></li>`}).join('')}</ul>`]}};
@@ -1895,8 +1927,8 @@ CLICK.lib=t=>{
  let b;
  if(b=t.closest('[data-lf]')){libF=b.dataset.lf;render();return}
  if(b=t.closest('[data-add]')){
-  const id=b.dataset.add,x=EX[id],L=DB.program[pday].items,it={ex:id,sets:Math.max(...L.map(z=>+z.sets||2),2),reps:Array.isArray(x.r)?x.r[0]:x.r,rest:restOf(x.rest)};
-  L.push(it);saveProgram();render();
+  const id=b.dataset.add,x=EX[id],L=DB.program[pday].items;
+  putIn(pday,newItem(id,Math.max(...L.map(z=>+z.sets||2),2)));saveProgram();render();
   toast(`Đã thêm “${x.vn}” vào buổi ${pday}.`);
  }
 };
@@ -1910,9 +1942,50 @@ function showInfo(id){
 
 /* ---------- đổi bài ---------- */
 /* Bài thay thế cùng nhóm cơ, hợp nhất đứng trước. */
-const ALT={ht:['pt','be','kb'],rdl:['pt','be','lc'],lat:['cp','dbr','row'],row:['dbr','cp','lat'],kb:['pt','abd','be'],plank:['sp','bug','lgr'],lp:['gs','rl','su','pt'],su:['rl','gs','lp','pt'],abd:['kb','su'],lc:['rdl','pt','be'],be:['pt','rdl','ht'],bug:['lgr','bc','sp','plank'],gs:['lp','rl','su','pt'],pt:['be','kb','ht','rdl'],dbr:['row','cp','lat'],lr:['dsp'],lgr:['bc','sp','bug'],cp:['lat','dbr','row'],rl:['su','gs','lp','pt'],sp:['bc','lgr','plank'],bc:['lgr','sp','bug'],dsp:['lr']};
+const ALT={ht:['be','kb'],rdl:['be','lc'],lat:['cp','dbr','row'],row:['dbr','cp','lat'],kb:['abd','be'],plank:['sp','bug','lgr'],lp:['gs','rl','su'],su:['rl','gs','lp'],abd:['kb','su'],lc:['rdl','be'],be:['rdl','ht'],bug:['lgr','bc','sp','plank'],gs:['lp','rl','su'],pt:['kb','be','ht','rdl'],dbr:['row','cp','lat'],lr:['dsp'],lgr:['bc','sp','bug'],cp:['lat','dbr','row'],rl:['su','gs','lp'],sp:['bc','lgr','plank'],bc:['lgr','sp','bug'],dsp:['lr'],dbp:['pu','pf','tp'],pu:['pf','dbp','tp'],pf:['dbp','pu','tp'],tp:['pu','dbp','pf']};
 /* Bài dồn lực vào chỗ đang đau thì không chọn làm bài thay. */
-const JNT={'Gối':['lp','su','gs','rl'],'Lưng dưới':['rdl','be','pt','gs','row','dbr'],'Hông':['lp','su','gs','rl','lgr'],'Vai':['lat','cp','lr','dsp','plank','sp'],'Cổ tay':['dbr','gs','dsp','lr']};
+const JNT={'Gối':['lp','su','gs','rl'],'Lưng dưới':['rdl','be','gs','row','dbr'],'Hông':['lp','su','gs','rl','lgr'],'Vai':['lat','cp','lr','dsp','plank','sp','dbp','pu','pf'],'Cổ tay':['dbr','gs','dsp','lr','dbp','pu','pf']};
+/* Bài PT đã bỏ: không còn để chọn, vẫn giữ tên và hình để đọc các buổi cũ. */
+const OFF=['pt'],EXS=Object.keys(EX).filter(id=>!id.startsWith('w_')&&!OFF.includes(id));
+/* Giáo án còn bài đã bỏ thì thay bằng bài cùng nhóm cơ chưa có trong buổi. Buổi đang ghi dở thì chờ lưu xong. */
+function retire(){
+ if(!isPT())return;const got=[];
+ for(const d of DAYS()){const L=DB.program[d].items;if(D&&D.day===d)continue;
+  L.forEach((i,k)=>{if(!OFF.includes(i.ex))return;const to=[...ALT[i.ex],...EXS].find(id=>!L.some(z=>z.ex===id));if(to){L[k]=swItem(i,to,1);got.push([i.ex,to])}})}
+ if(got.length){saveProgram();toast(`Giáo án: ${EX[got[0][1]].vn} thay cho ${EX[got[0][0]].vn.toLowerCase()}.`)}
+}
+/* Thêm bài vào buổi: trước các bài bụng cuối buổi. Buổi đang ghi dở thì thêm cuối để không lệch hiệp đã ghi. */
+function putIn(d,it){
+ const L=DB.program[d].items;let k=L.length;
+ if(!(D&&D.day===d)&&!onlyAbs(it.ex))while(k>0&&onlyAbs(L[k-1].ex))k--;
+ L.splice(k,0,it);
+}
+const onlyAbs=ex=>(MUS[ex]||[]).every(m=>m==='bung')&&!!MUS[ex];
+const newItem=(id,sets)=>{const x=EX[id];return {ex:id,sets,reps:Array.isArray(x.r)?x.r[0]:x.r,rest:restOf(x.rest)}};
+/* Giáo án chưa có bài ngực, tay sau thì app tự xếp, chỉ một lần (dấu au). Hai bài đẩy ở hai buổi khác nhau, mỗi bài 2 hiệp.
+   Chọn buổi ít bài, tránh buổi đã có đẩy vai; bỏ qua bài dồn vào chỗ học viên báo đau trong 8 tuần. nw: ngày app thêm. */
+function arrange(){
+ const ds=DAYS();if(!isPT()||D||!ds.length||ds.some(d=>DB.program[d].au))return;
+ const can=ds.filter(d=>DB.program[d].items.length>=3);if(!can.length)return;
+ const f=addD(ymd(),-56),at=new Set(DB.workouts.filter(w=>w.date>=f).flatMap(w=>w.entries||[]).flatMap(e=>e.sets||[]).filter(s=>s.f===4&&s.dau).map(s=>String(s.dau))),bad=new Set([...at].flatMap(a=>JNT[a]||[]));
+ const has=(d,...l)=>DB.program[d].items.some(i=>l.includes(i.ex)),got=[];
+ for(const id of ['dbp','pu','tp']){
+  if(bad.has(id)||progEx().includes(id)||(id==='pu'&&progEx().includes('pf')))continue;
+  const push=id!=='tp',l=can.filter(d=>DB.program[d].items.length<8&&!(push&&has(d,'dbp','pu','pf')))
+   .map(d=>({d,c:DB.program[d].items.length+(has(d,'dbp','pu','pf','tp')?3:0)+(push&&has(d,'dsp')?3:0)})).sort((a,b)=>a.c-b.c);
+  if(!l.length)continue;
+  putIn(l[0].d,{...newItem(id,2),nw:ymd()});got.push(id);
+ }
+ DB.program[ds[0]].au=ymd();saveProgram();
+ if(got.length)toast(`Đã xếp thêm ${got.length} bài ngực, tay sau vào giáo án.`);
+}
+const fresh=()=>DAYS().flatMap(d=>DB.program[d].items.filter(i=>i.nw&&addD(i.nw,SWD)>=ymd()).map(i=>({d,i})));
+function unNew(){
+ if(D&&fresh().some(o=>o.d===D.day)){toast('Buổi này đang ghi dở. Lưu buổi tập rồi bỏ bài.');return}
+ const bk=JSON.stringify(DAYS().map(d=>[d,DB.program[d].items]));
+ for(const d of DAYS())DB.program[d].items=DB.program[d].items.filter(i=>!i.nw);
+ saveProgram();render();toast('Đã bỏ các bài app vừa thêm.',{label:'Hoàn tác',fn:()=>{for(const [d,l] of JSON.parse(bk))if(DB.program[d])DB.program[d].items=l;saveProgram();render()}});
+}
 const SWD=14; /* ngày: hạn hoàn tác, và thời gian ẩn sau khi bỏ qua */
 const progEx=()=>[...new Set(DAYS().flatMap(d=>DB.program[d].items).map(i=>i.ex))].filter(ex=>EX[ex]);
 const painH=h=>h.sets.some(s=>s.f===4);
@@ -1952,12 +2025,19 @@ function swapOf(ex){
 function altsOf(ex,at,up){
  const same=new Set(DAYS().map(d=>DB.program[d].items.map(i=>i.ex)).filter(l=>l.includes(ex)).flat()),all=new Set(progEx()),bad=new Set((at||[]).flatMap(a=>JNT[a]||[])),f=addD(ymd(),-56);
  const hurt=id=>DB.workouts.some(w=>w.date>=f&&(w.entries||[]).some(e=>e.ex===id&&(e.sets||[]).some(s=>s.f===4)));
- const l=(ALT[ex]||[]).filter(id=>EX[id]&&!same.has(id)&&!bad.has(id)&&!hurt(id)&&!(up&&(id==='bug'||id==='plank')));
+ const l=(ALT[ex]||[]).filter(id=>EX[id]&&!same.has(id)&&!bad.has(id)&&!hurt(id)&&!(up&&['bug','plank','pu','tp'].includes(id)));
  return [...l.filter(id=>!all.has(id)),...l.filter(id=>all.has(id))].slice(0,3);
 }
 /* Đã bỏ qua thì ẩn 2 tuần, trừ khi có buổi báo đau mới. */
 const swOff=o=>itemsOf(o.ex).some(i=>i.no&&addD(i.no,SWD)>ymd()&&!(o.pain>i.no));
 const swaps=()=>progEx().map(swapOf).filter(Boolean);
+/* Mỗi bài buổi tới cần làm gì: [nhãn, nhóm, chấm]. Đổi bài xét trước, rồi tới mức tạ. */
+const NEED={doi:'Nên đổi',xet:'Cân nhắc đổi',pain:'Vừa bị đau',down:'Giảm tạ',up:'Tăng tạ',stall:'Đang chững',keep:'Giữ nguyên',first:'Bài mới',pt:'PT chọn'};
+function needOf(it){
+ const o=swapOf(it.ex),g=suggest(it),k=o&&o.v!=='chua'&&!swOff(o)?o.v==='nen'?'doi':'xet':NEED[g.kind]?g.kind:'keep';
+ return {k,g,o,t:k==='up'&&!(g.kg>0)?isSec(it.ex)?'Thêm giây':'Thêm lần':k==='down'&&!(g.kg>0)?'Tập nhẹ':NEED[k]};
+}
+const needSum=l=>[['doi','nên đổi'],['xet','cân nhắc đổi'],['pain','đau'],['down','giảm'],['up','tăng'],['stall','chững']].map(([k,t])=>[l.filter(z=>z.k===k).length,t]).filter(z=>z[0]).map(z=>z.join(' ')).join(', ');
 const swNow=()=>swaps().filter(o=>o.v!=='chua'&&!swOff(o)).sort((a,b)=>(a.v==='nen'?0:1)-(b.v==='nen'?0:1)||(b.pain>'')-(a.pain>''));
 const ADS={nen:['Nên đổi','y'],can_nhac:['Cân nhắc','m'],chua:['Chưa nên đổi','n']},swPick={};let swOpen='';
 function swapCard(o){
@@ -1968,15 +2048,23 @@ function swapCard(o){
  ${l.length>1?`<div class="chips swc" role="group" aria-label="Chọn bài thay">${l.map(id=>`<button class="fchip" data-sw="pick" data-ex="${o.ex}" data-to="${id}" aria-pressed="${id===to}">${esc(EX[id].vn)}</button>`).join('')}</div>`:''}
  <div class="row">${to?`<button class="btn3${o.v==='nen'?' dk':''}" data-sw="ap" data-ex="${o.ex}" data-to="${to}">${o.v==='chua'?'Vẫn đổi':'Đổi bài'}</button>`:''}<button class="btn3" data-sw="${o.v==='chua'?'open':'no'}" data-ex="${o.ex}">${o.v==='chua'?'Đóng':'Giữ bài cũ'}</button></div></li>`;
 }
-PAGES.swap={t:'Đổi bài',gone:()=>!isPT(),v:()=>{
- const now=swNow(),ids=new Set(now.map(o=>o.ex)),rest=swaps().filter(o=>!ids.has(o.ex)),done=[...new Map(DAYS().flatMap(d=>DB.program[d].items).filter(i=>i.sw&&i.sw.from&&addD(i.sw.at,SWD)>=ymd()).map(i=>[i.ex,i])).values()];
- return [`<h1 class="tt">Có nên đổi bài?</h1><p class="mu">${now.length?`${now.length} bài cần bạn xem.`:'Chưa cần đổi bài nào.'}</p>`,
- `${now.length?`<ul class="dxl">${now.map(swapCard).join('')}</ul>`:''}
- ${done.length?ttl('Vừa đổi')+list(done.map(i=>`<li class="r"><span>${esc(EX[i.ex].vn)}<small>Thay cho ${esc((EX[i.sw.from.ex]?.vn||'bài cũ').toLowerCase())}</small></span><button class="lnk" data-sw="un" data-ex="${i.ex}">Hoàn tác</button></li>`)):''}
- ${rest.length?ttl(`Giữ nguyên ${rest.length} bài`)+rest.map(o=>swOpen===o.ex?`<ul class="dxl">${swapCard(o)}</ul>`:list([row(esc(EX[o.ex].vn),{sub:(o.v==='chua'?'':'Bạn đã chọn giữ. ')+esc(o.why),at:`data-sw="open" data-ex="${o.ex}"`})])).join(''):''}`]}};
+PAGES.swap={t:'Theo dõi bài',gone:()=>!isPT(),v:()=>{
+ const now=swNow(),ids=new Set(now.map(o=>o.ex)),all=progEx().map(ex=>({ex,it:itemsOf(ex)[0],...needOf(itemsOf(ex)[0])})),fr=fresh();
+ const done=[...new Map(DAYS().flatMap(d=>DB.program[d].items).filter(i=>i.sw&&i.sw.from&&addD(i.sw.at,SWD)>=ymd()).map(i=>[i.ex,i])).values()];
+ const val=z=>z.g.kg>0?`${nfmt(z.g.kg)} kg${EX[z.ex].ph?'/tay':''}`:`${esc(String(z.g.reps))} ${isSec(z.ex)?'giây':'lần'}`;
+ const sec=(t,ks)=>{const l=all.filter(z=>ks.includes(z.k)&&!ids.has(z.ex));if(!l.length)return '';
+  /* Bài đang mở hiện thành thẻ ngay tại chỗ, tách danh sách làm hai. */
+  const k=l.findIndex(z=>z.ex===swOpen),R=a=>list(a.map(z=>row(esc(EX[z.ex].vn),{sub:esc(z.g.txt),v:val(z),at:`data-sw="open" data-ex="${z.ex}"`})));
+  return ttl(`${t} ${l.length} bài`)+(k<0?R(l):R(l.slice(0,k))+`<ul class="dxl">${swapCard(l[k].o)}</ul>`+R(l.slice(k+1)))};
+ return [`<h1 class="tt">Theo dõi từng bài</h1><p class="mu">${needSum(all)||'Mọi bài giữ nguyên'}</p>`,
+ `${now.length?ttl('Bạn quyết định')+`<ul class="dxl">${now.map(swapCard).join('')}</ul>`:''}
+ ${fr.length?ttl('App vừa xếp thêm','<button class="lnk" data-sw="unnew">Bỏ hết</button>')+list(fr.map(({d,i})=>row(esc(EX[i.ex].vn),{sub:`${+i.sets} hiệp × ${esc(i.reps)} lần`,v:`Buổi ${d}`,at:`data-info="${i.ex}"`}))):''}
+ ${done.length?ttl('Vừa đổi')+list(done.map(i=>`<li class="r"><span>${esc(EX[i.ex].vn)}<small>Thay cho ${esc((EX[i.sw.from.ex]?.vn||'bài cũ').toLowerCase())}</small></span>${OFF.includes(i.sw.from.ex)?'':`<button class="lnk" data-sw="un" data-ex="${i.ex}">Hoàn tác</button>`}</li>`)):''}
+ ${sec('Giảm',['down','pain'])}${sec('Tăng',['up'])}${sec('Đang chững',['stall'])}${sec('Giữ nguyên',['keep','pt','doi','xet'])}${sec('Chưa tập',['first'])}`]}};
 CLICK.swap=t=>{const b=t.closest('[data-sw]');if(b)swDo(b.dataset.sw,b.dataset.ex,b.dataset.to)};
 function swDo(act,ex,to){
  if(!isPT())return;
+ if(act==='unnew')return unNew();
  if(act==='pick'){swPick[ex]=to;render();return}
  if(act==='open'){swOpen=swOpen===ex?'':ex;render();return}
  if(act==='no'){itemsOf(ex).forEach(i=>{i.no=ymd()});saveProgram();render();toast('Giữ bài cũ. App xét lại sau 2 tuần.',{label:'Hoàn tác',fn:()=>{itemsOf(ex).forEach(i=>{delete i.no});saveProgram();render()}});return}
@@ -2002,7 +2090,7 @@ function swProg(ex,to,key){
   DB.program[d].items[k]=swItem(i,to,1);
   /* Buổi khác đang ghi dở đúng bài này: các hiệp đã ghi vẫn thuộc bài cũ. */
   const o=`${d}:${k}`;if(!D||D.day!==d||o===key||!D.sets[o])return;
-  const was=D.sets[o].filter(r=>r.done);if(was.length)D.old=[...(D.old||[]),{k,ex,sets:was}];delete D.sets[o];saveD();
+  toOld(o,k,ex);saveD();
  });
  saveProgram();
  return ()=>{at.forEach(({d,k,i})=>{const L=(DB.program[d]||{}).items||[];if(L[k]&&L[k].ex===to)L[k]=i});saveProgram()};
@@ -2012,7 +2100,7 @@ const isSec=id=>{const x=EX[id];return !!(x.tb||rng(Array.isArray(x.r)?x.r[0]:x.
    at: chỗ đau; no: bài đã có trong buổi; n: số hiệp đã ghi của bài cũ, hỏi thuộc bài nào; same: chỉ bài cùng đơn vị (lần hoặc giây);
    all(to): đổi được trong giáo án; one: đổi được riêng buổi này; run(to,all,mine): mine là hiệp đã ghi thuộc bài mới. */
 function swapSheet({ex,at=[],no=[],n=0,same,note='',all,one=true,run}){
- const ok=id=>id!==ex&&!id.startsWith('w_')&&!no.includes(id)&&(!same||isSec(id)===isSec(ex)),L=Object.keys(EX).filter(ok),near=L.filter(id=>(MUS[id]||[]).some(m=>(MUS[ex]||[]).includes(m)));
+ const ok=id=>id!==ex&&!no.includes(id)&&(!same||isSec(id)===isSec(ex)),L=EXS.filter(ok),near=L.filter(id=>(MUS[id]||[]).some(m=>(MUS[ex]||[]).includes(m)));
  const sug=altsOf(ex,at).filter(ok),opt=l=>l.map(id=>`<option value="${id}" ${id===to?'selected':''}>${esc(EX[id].vn)}</option>`).join('');
  let to=sug[0]||near[0]||L[0],mine=false;if(!to)return;
  const half=(id,c)=>`<div><span class="thumb">${svgFig(id,c)}</span><p>${esc(EX[id].vn)}</p></div>`;
@@ -2043,8 +2131,8 @@ function swapLog(){
  swapSheet({ex:c.it.ex,at:[...new Set(done.map(r=>r.dau).filter(Boolean))],no:c.items.filter((_,j)=>j!==k).map(i=>i.ex),n:done.length,all:to=>to!==own.ex&&swSlots(own.ex,to).some(o=>o.d===c.day),
   run:(to,all,mine)=>{
    if(!ensureDraft(c.day)){toast('Hoàn thành hoặc huỷ buổi đang ghi trước.');return}
-   const {key}=c,bk=JSON.stringify([D.sets[key],D.alt,D.old]),id=D.start,was=(D.sets[key]||[]).filter(r=>r.done);let un=null;
-   if(!mine){if(was.length)D.old=[...(D.old||[]),{k,ex:c.it.ex,sets:was}];delete D.sets[key]}
+   const {key}=c,bk=JSON.stringify([D.sets[key],D.alt,D.old]),id=D.start;let un=null;
+   if(!mine)toOld(key,k,c.it.ex);
    D.alt={...D.alt};delete D.alt[key];
    if(all)un=swProg(own.ex,to,key);else if(to!==own.ex)D.alt[key]={of:own.ex,it:swItem(own,to)};
    D.asked=0;logAt=null;askPain=false;saveD();render();
@@ -2169,7 +2257,7 @@ function dxInfo(p,key,a){
  }
  if(p.loai==='hiep'){const L=p.ma==='*'?DAYS().flatMap(d=>DB.program[d].items):itemsOf(p.ma),h=Math.max(1,Math.min(6,Math.round(+p.hiep)||0));if(!L.length||!+p.hiep)return {t:'',off:1};
   const c=[...new Set(L.map(i=>+i.sets||1))].sort();return {t:`${p.ma==='*'?'Mọi bài':vn(p.ma)}: ${c.join('–')} → ${h} hiệp`,off:c.length===1&&c[0]===h,ap:1,h}}
- if(p.loai==='bai')return {t:`Đổi ${vn(p.ma)} → ${vn(p.sang)}`,off:!itemsOf(p.ma).length||!EX[p.sang],ap:1};
+ if(p.loai==='bai')return {t:`Đổi ${vn(p.ma)} → ${vn(p.sang)}`,off:!itemsOf(p.ma).length||!EXS.includes(p.sang),ap:1};
  if(p.loai==='vandong'){const l=up(p.ngay);return {t:`${actTxt(p)} — ${dl(l)}`,off:!l.length||!ACT[p.type],ap:1,l}}
  if(p.loai==='gym'){const l=up(p.ngay);return {t:`Hẹn buổi ${p.buoi||'gym'} — ${dl(l)}`,off:!l.length,ap:1,l}}
  return {t:asText(p.tieu_de),off:!p.tieu_de};

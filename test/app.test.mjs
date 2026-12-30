@@ -9,12 +9,13 @@ const ROOT = new URL('..', import.meta.url), APP = readFileSync(new URL('index.h
 // Bản app trước khi máy chủ đổi lần gần nhất: điện thoại chưa mở lại vẫn chạy bản này.
 const OLD_APP = () => execFileSync('git', ['show', '0eafa50:index.html'], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1e7 });
 const HOME = 'https://quydinhh.github.io/siet-dang/';
-let browser; before(async () => { browser = await chromium.launch({ executablePath: process.env.CHROMIUM }); }); after(async () => { await browser.close(); await end(); }); beforeEach(reset);
+let browser; before(async () => { browser = await chromium.launch({ executablePath: process.env.CHROMIUM }); }); after(async () => { await browser.close(); await end(); }); // Đóng các máy của bài thử trước, vì máy còn mở vẫn tự đồng bộ.
+beforeEach(async () => { await Promise.all(browser.contexts().map((c) => c.close())); await reset(); });
 const day = (n) => new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10);
 const doc = async (k) => JSON.parse((await sql('SELECT data FROM app_doc WHERE key = $1', [k]))[0]?.data ?? 'null');
 
 // Mọi hàm của app nằm trong một khối riêng, nên mở thêm một cửa nhỏ để bài thử gọi được.
-function page(h) { const i = h.lastIndexOf('}\n</script>'); assert.ok(i > 0); return h.slice(0, i) + ';window.T={flush,addSched,saveWorkout,actSheet,editMeasure,setHabit,saveCyc,get D(){return D},get stack(){return stack},get syncing(){return syncing}};\n' + h.slice(i); }
+function page(h) { const i = h.lastIndexOf('}\n</script>'); assert.ok(i > 0); return h.slice(0, i) + ';window.T={get go(){return go},flush,addSched,saveWorkout,actSheet,editMeasure,setHabit,saveCyc,get D(){return D},get logI(){return logI},get stack(){return stack},get syncing(){return syncing}};\n' + h.slice(i); }
 async function open(who, { html = APP, net = {} } = {}) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', timezoneId: 'Asia/Ho_Chi_Minh' });
   const p = await c.newPage(); p.errors = []; p.reqs = []; p.net = net; p.on('pageerror', (e) => p.errors.push(e.message));
@@ -123,36 +124,60 @@ test('a swipe back is one step: out of a sub-page, out of a sheet, never into a 
 });
 
 test('an exercise can be changed in the middle of a session, for good or for today only', async () => {
-  const items = ['gs', 'pt', 'dbr'].map((ex) => ({ ex, sets: 2, reps: '12–15', rest: 60 })), at = (p) => p.locator('.lname').innerText();
-  await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Khác', cardio: '', items: [{ ex: 'pt', sets: 3, reps: '15', rest: 60 }] }, C: { name: 'Toàn thân', cardio: '', items } } });
+  const items = ['gs', 'abd', 'dbr'].map((ex) => ({ ex, sets: 2, reps: '12–15', rest: 60 })), at = (p) => p.locator('.lname').innerText();
+  await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Khác', cardio: '', au: today, items: [{ ex: 'abd', sets: 3, reps: '15', rest: 60 }] }, C: { name: 'Toàn thân', cardio: '', items } } });
   const p = await open('pt'), swap = async (id, mine) => { await p.locator('[data-swnow]').click(); await p.locator(`#sheet [data-to="${id}"]`).click(); if (mine != null) await p.locator(`#sheet [data-mine="${mine}"]`).click(); };
   await p.locator('.bar [data-tab="train"]').click(); await p.locator('[data-sel="C"]').click(); await p.locator('[data-lift="1"]').click(); await p.locator('#skg').waitFor();
   // Đổi hẳn sau một hiệp: hiệp đó vẫn thuộc bài cũ, giáo án đổi ở mọi buổi có bài này.
   await logSet(p, '20', '15'); await swap('kb', 0); await p.locator('#sheet [data-ok="1"]').click(); assert.match(await at(p), /Đá chân sau với cáp/i);
   await p.waitForTimeout(900); await synced(p); let g = await doc('program');
-  assert.deepEqual([g.A.items[0].ex, g.C.items.map((i) => i.ex), g.C.items[1].sw.from.ex, g.C.items[1].sets], ['kb', ['gs', 'kb', 'dbr'], 'pt', 2]);
+  assert.deepEqual([g.A.items[0].ex, g.C.items.map((i) => i.ex), g.C.items[1].sw.from.ex, g.C.items[1].sets], ['kb', ['gs', 'kb', 'dbr'], 'abd', 2]);
   await logSet(p, '5', '15'); await logSet(p, '5', '14', 3);
   // Chỉ đổi hôm nay: các hiệp vừa ghi thuộc bài mới, giáo án giữ nguyên, tắt app mở lại vẫn còn.
   await p.waitForTimeout(750); await p.locator('#dk [data-lift="2"]').click(); await logSet(p, '7', '12'); await swap('row', 1); await p.locator('#sheet [data-ok=""]').click(); assert.match(await at(p), /Kéo cáp ngồi/i);
   await p.reload(); await p.locator('#skg').waitFor(); await p.locator('.strip [data-lift="2"]').click(); assert.match(await at(p), /Kéo cáp ngồi/i); await logSet(p, '7', '11');
   await p.evaluate(() => T.saveWorkout('C', 40)); await p.waitForTimeout(900); await synced(p);
   const w = (await call('pt', 'GET', '/api/state')).j.workouts[0]; g = await doc('program');
-  assert.deepEqual(w.entries, [{ ex: 'pt', sets: [{ kg: 20, reps: 15, f: 2 }] }, { ex: 'kb', sets: [{ kg: 5, reps: 15, f: 2 }, { kg: 5, reps: 14, f: 3 }] }, { ex: 'row', sets: [{ kg: 7, reps: 12, f: 2 }, { kg: 7, reps: 11, f: 2 }] }]);
+  assert.deepEqual(w.entries, [{ ex: 'abd', sets: [{ kg: 20, reps: 15, f: 2 }] }, { ex: 'kb', sets: [{ kg: 5, reps: 15, f: 2 }, { kg: 5, reps: 14, f: 3 }] }, { ex: 'row', sets: [{ kg: 7, reps: 12, f: 2 }, { kg: 7, reps: 11, f: 2 }] }]);
   assert.deepEqual(g.C.items.map((i) => i.ex), ['gs', 'kb', 'dbr']); assert.deepEqual(p.errors, []);
   // Học viên không có nút đổi bài.
   const hv = await open('hv'); await openLog(hv); assert.equal(await hv.locator('[data-swnow]').count(), 0); assert.deepEqual(hv.errors, []);
 });
 
 test('sets saved under the wrong exercise move to the right one with the same numbers', async () => {
-  await call('pt', 'PUT', '/api/doc/program', { data: { C: { name: 'Toàn thân', cardio: '', items: ['gs', 'pt'].map((ex) => ({ ex, sets: 3, reps: '12–15', rest: 60 })) } } });
+  await call('pt', 'PUT', '/api/doc/program', { data: { C: { name: 'Toàn thân', cardio: '', items: ['gs', 'abd'].map((ex) => ({ ex, sets: 3, reps: '12–15', rest: 60 })) } } });
   const sets = [{ kg: 5, reps: 15, f: 2 }, { kg: 7.5, reps: 12, f: 4, dau: 'Gối' }], ai = { pub: true, r: { diem: 8 } };
-  await call('pt', 'POST', '/api/workouts', { id: 'w-1', date: today, day: 'C', withPt: true, dur: 50, note: 'ghi chú', cardio: true, warm: true, per: true, red: 10, ai, entries: [{ ex: 'gs', sets }, { ex: 'pt', sets }] });
+  await call('pt', 'POST', '/api/workouts', { id: 'w-1', date: today, day: 'C', withPt: true, dur: 50, note: 'ghi chú', cardio: true, warm: true, per: true, red: 10, ai, entries: [{ ex: 'gs', sets }, { ex: 'abd', sets }] });
   const p = await open('pt'), saved = async () => (await call('pt', 'GET', '/api/state')).j, was = (await saved()).workouts[0], ex = async () => { await p.waitForTimeout(900); await synced(p); const s = await saved(); return [...s.workouts[0].entries.map((e) => e.ex), ...s.program.C.items.map((i) => i.ex)]; };
   await p.locator('.cta[data-wo]').click(); const fix = async (ok) => { await p.locator('[data-wex="1"]').click(); await p.locator('#sheet [data-to="kb"]').click(); await p.locator(`#sheet [data-ok="${ok}"]`).click(); };
-  await fix(''); assert.deepEqual(await ex(), ['gs', 'kb', 'gs', 'pt']); assert.deepEqual((await saved()).workouts[0], { ...was, entries: [{ ex: 'gs', sets }, { ex: 'kb', sets }] });
-  await p.locator('#toast button').click(); assert.deepEqual(await ex(), ['gs', 'pt', 'gs', 'pt']);
+  await fix(''); assert.deepEqual(await ex(), ['gs', 'kb', 'gs', 'abd']); assert.deepEqual((await saved()).workouts[0], { ...was, entries: [{ ex: 'gs', sets }, { ex: 'kb', sets }] });
+  await p.locator('#toast button').click(); assert.deepEqual(await ex(), ['gs', 'abd', 'gs', 'abd']);
   await fix('1'); assert.deepEqual(await ex(), ['gs', 'kb', 'gs', 'kb']);
-  await p.locator('#toast button').click(); assert.deepEqual(await ex(), ['gs', 'pt', 'gs', 'pt']); assert.deepEqual((await saved()).workouts[0], was); assert.deepEqual(p.errors, []);
+  await p.locator('#toast button').click(); assert.deepEqual(await ex(), ['gs', 'abd', 'gs', 'abd']); assert.deepEqual((await saved()).workouts[0], was); assert.deepEqual(p.errors, []);
+});
+
+test('an exercise the PT dropped leaves the plan and every list, and past sessions keep it', async () => {
+  const items = (l) => l.map((ex) => ({ ex, sets: 4, reps: '12–15', rest: 60 })), plan = async (k) => (await doc('program'))[k].items.map((i) => i.ex);
+  await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Mông', cardio: '', au: today, items: items(['ht', 'pt']) }, C: { name: 'Toàn thân', cardio: '', items: items(['gs', 'pt', 'kb']) } } });
+  await call('pt', 'PUT', '/api/doc/aiweek', { data: { at: today, pub: false, r: { ket_luan: 'x', de_xuat: ['pt', 'be'].map((sang) => ({ loai: 'bai', ma: 'ht', sang, ly_do: 'x', khuyen: 'nen', vi_sao: 'x', nguon: ['own'] })) } } });
+  await call('pt', 'POST', '/api/workouts', { id: 'w-1', date: today, day: 'C', withPt: true, dur: 50, entries: [{ ex: 'pt', sets: [{ kg: 5, reps: 15, f: 2 }] }] });
+  // Học viên mở trước: giáo án chưa đổi, chỉ PT mới sửa được giáo án.
+  const hv = await open('hv'); assert.deepEqual(await plan('A'), ['ht', 'pt']); assert.deepEqual(hv.errors, []);
+  const p = await open('pt'); await p.waitForTimeout(900); await synced(p);
+  assert.deepEqual([await plan('A'), await plan('C')], [['ht', 'kb'], ['gs', 'be', 'kb']]); assert.equal((await doc('program')).A.items[1].sets, 4);
+  assert.deepEqual(p.reqs.filter((r) => r[0] === 'PUT').map((r) => r[1]), ['/api/doc/program'], 'saved once');
+  await p.locator('.cta[data-wo]').click(); assert.match(await p.locator('[data-wex="0"]').innerText(), /Kéo cáp qua háng/);
+  await p.locator('[data-wex="0"]').click(); assert.equal(await p.locator('#sheet [data-to="kb"]').count(), 1); assert.equal(await p.locator('#swx option[value="pt"]').count(), 0); await p.locator('#shx').click();
+  await p.evaluate(() => T.go('lib')); assert.equal(await p.locator('[data-add]').count(), 25); assert.equal(await p.locator('[data-add="pt"]').count(), 0);
+  await p.evaluate(() => T.go('swap')); assert.match(await p.locator('#view').innerText(), /Thay cho kéo cáp qua háng/); assert.equal(await p.locator('[data-sw="un"]').count(), 0);
+  await p.evaluate(() => T.go('ai')); assert.equal(await p.locator('[data-dx="ap"]').count(), 1); assert.deepEqual(p.errors, []);
+});
+
+test('a session in progress keeps the dropped exercise until it is saved', async () => {
+  await call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Mông', cardio: '', items: ['ht', 'abd'].map((ex) => ({ ex, sets: 2, reps: '12–15', rest: 60 })) } } });
+  const p = await open('pt'), plan = async () => (await doc('program')).A.items.map((i) => i.ex); await openLog(p); await logSet(p, '20', '12');
+  const g = await doc('program'); g.A.items[1].ex = 'pt'; await call('pt', 'PUT', '/api/doc/program', { data: g }); await pull(p); await p.waitForTimeout(900); await synced(p); assert.deepEqual(await plan(), ['ht', 'pt']);
+  await p.evaluate(() => T.saveWorkout('A', 45)); await synced(p); await p.waitForTimeout(900); await synced(p); assert.deepEqual(await plan(), ['ht', 'kb']); assert.deepEqual(p.errors, []);
 });
 
 test('server trouble: the change waits and the app does not hammer the server', async () => {
@@ -233,4 +258,57 @@ test('the copy is made by the server and holds what the app no longer keeps', as
   const net = {}, pt = await open('pt', { net }); await pt.locator('[data-tab="me"]').click(); net.off = true; await pt.locator('#dlall').click(); await pt.getByText('Cần có mạng').waitFor(); net.off = false; await pull(pt);
   const [d] = await Promise.all([pt.waitForEvent('download'), pt.locator('#dlall').click()]); const x = JSON.parse(readFileSync(await d.path(), 'utf8'));
   assert.match(d.suggestedFilename(), /^coach-20\d\d-\d\d-\d\d\.json$/); assert.equal(x.app, 'siet-dang'); assert.equal(x.version, 2); assert.equal(x.tables.workout.length, 200); assert.deepEqual(pt.errors, []);
+});
+
+test('the plan changes on another phone during a session: recorded sets stay with their own exercise', async () => {
+  const items = (l) => l.map((ex) => ({ ex, sets: 2, reps: '12–15', rest: 60 })), put = (l) => call('pt', 'PUT', '/api/doc/program', { data: { A: { name: 'Mông', cardio: '', items: items(l) } } });
+  await put(['pt', 'gs', 'row']); const hv = await open('hv'); await openLog(hv); await logSet(hv, '20', '12');
+  // PT mở app thì bài đã bỏ được thay ngay, học viên đang ghi dở nhận giáo án mới.
+  const p = await open('pt'); await p.waitForTimeout(900); await synced(p); await pull(hv); assert.match(await hv.locator('.lname').innerText(), /Đá chân sau với cáp/i);
+  await logSet(hv, '5', '15'); await put(['kb', 'row']); await pull(hv);
+  await hv.evaluate(() => T.saveWorkout('A', 45)); await synced(hv);
+  assert.deepEqual((await call('pt', 'GET', '/api/state')).j.workouts[0].entries, [{ ex: 'pt', sets: [{ kg: 20, reps: 12, f: 2 }] }, { ex: 'kb', sets: [{ kg: 5, reps: 15, f: 2 }] }]); assert.deepEqual([...hv.errors, ...p.errors], []);
+});
+
+const PLAN = () => ({ A: { name: 'Mông lưng', cardio: '', items: ['ht', 'rdl', 'lat', 'row', 'plank'] }, B: { name: 'Chân bụng', cardio: '', items: ['lp', 'abd', 'lc', 'bug'] }, C: { name: 'Toàn thân', cardio: '', items: ['gs', 'dbr', 'dsp', 'lgr'] } });
+const setPlan = async (P) => { for (const d of Object.values(P)) d.items = d.items.map((ex) => ({ ex, sets: 3, reps: '12–15', rest: 60 })); await call('pt', 'PUT', '/api/doc/program', { data: P }); };
+const planOf = async () => Object.fromEntries(Object.entries(await doc('program')).map(([d, x]) => [d, x.items.map((i) => i.ex)]));
+const settle = async (p) => { await p.waitForTimeout(900); await synced(p); };
+
+test('chest and triceps are placed by the app once: two pushing days, before the closing core work, and never again after an undo', async () => {
+  await setPlan(PLAN()); const hv = await open('hv'); assert.deepEqual((await planOf()).A, ['ht', 'rdl', 'lat', 'row', 'plank'], 'only the PT changes the plan');
+  const p = await open('pt'); await settle(p);
+  // Buổi C đã có đẩy vai nên hai bài đẩy ngực nằm ở A và B, kéo cáp tay sau ở C.
+  const want = { A: ['ht', 'rdl', 'lat', 'row', 'pu', 'plank'], B: ['lp', 'abd', 'lc', 'dbp', 'bug'], C: ['gs', 'dbr', 'dsp', 'tp', 'lgr'] };
+  assert.deepEqual(await planOf(), want); assert.equal((await doc('program')).B.items[3].sets, 2);
+  assert.match(await p.locator('#view').innerText(), /App vừa xếp thêm 3 bài/); await pull(hv); await hv.locator('[data-tab="plan"]').click(); assert.match(await hv.locator('#view').innerText(), /Hít đất tay trên ghế/); assert.doesNotMatch(await hv.locator('#view').innerText(), /Theo dõi từng bài/);
+  await p.reload(); await p.locator('[data-tab="today"]').waitFor(); await settle(p); assert.deepEqual(await planOf(), want);
+  await p.evaluate(() => T.go('swap')); await p.locator('[data-sw="unnew"]').click(); await settle(p); const old = PLAN(); assert.deepEqual(await planOf(), { A: old.A.items, B: old.B.items, C: old.C.items });
+  await p.reload(); await p.locator('[data-tab="today"]').waitFor(); await settle(p); assert.deepEqual((await planOf()).B, old.B.items); assert.deepEqual([...p.errors, ...hv.errors], []);
+});
+
+test('a painful shoulder keeps pushing exercises out, and a one-day plan gets one pushing exercise', async () => {
+  await setPlan(PLAN()); await call('pt', 'POST', '/api/workouts', { id: 'w-1', date: day(-10), day: 'C', withPt: true, dur: 50, entries: [{ ex: 'dsp', sets: [{ kg: 3, reps: 8, f: 4, dau: 'Vai' }] }] });
+  let p = await open('pt'); await settle(p); assert.deepEqual(Object.values(await planOf()).flat().filter((x) => ['dbp', 'pu', 'pf', 'tp'].includes(x)), ['tp']); assert.deepEqual(p.errors, []);
+  await p.context().close(); await reset(); await setPlan({ A: PLAN().A }); p = await open('pt'); await settle(p); assert.deepEqual(await planOf(), { A: ['ht', 'rdl', 'lat', 'row', 'dbp', 'tp', 'plank'] });
+});
+
+test('the PT places exercises while the trainee is recording: sets follow their exercise', async () => {
+  await setPlan({ A: PLAN().A }); const hv = await open('hv'); await openLog(hv); await logSet(hv, '10', '12');
+  await hv.locator('.strip [data-lift="4"]').click(); await hv.waitForTimeout(750); await hv.locator('#srp').fill('25'); await hv.locator('#dk [data-feel="2"]').click();
+  const p = await open('pt'); await settle(p); await pull(hv);
+  assert.deepEqual(await hv.evaluate(() => [T.D.sets['A:0'].filter((s) => s.done).length, T.D.sets['A:6'].filter((s) => s.done).length, (T.D.sets['A:4'] || []).filter((s) => s.done).length, (T.D.old || []).length, T.logI]), [1, 1, 0, 0, 6]);
+  await hv.evaluate(() => T.saveWorkout('A', 45)); await synced(hv); const w = (await call('pt', 'GET', '/api/state')).j.workouts[0];
+  assert.deepEqual(w.entries.map((e) => [e.ex, e.sets.length]), [['ht', 1], ['plank', 1]]); assert.deepEqual([...p.errors, ...hv.errors], []);
+});
+
+test('every exercise says what to do next: change, lower, raise or keep, with the reason', async () => {
+  const P = { A: PLAN().A }; await setPlan(P); { const g = await doc('program'); g.A.au = today; await call('pt', 'PUT', '/api/doc/program', { data: g }); }
+  const S = (kg, reps, f = 2) => Array.from({ length: 3 }, () => ({ kg, reps, f }));
+  for (const [i, e] of [[['ht', S(40, 15)], ['rdl', S(5, 12, 4)], ['lat', S(15, 13)], ['row', S(20, 8, 3)]], [['ht', S(40, 16)], ['rdl', S(5, 12, 4)], ['lat', S(15, 13)], ['row', S(20, 8, 3)]]].entries())
+    await call('pt', 'POST', '/api/workouts', { id: 'w-' + i, date: day(-9 + i * 5), day: 'A', withPt: true, dur: 50, entries: e.map(([ex, sets]) => ({ ex, sets })) });
+  const p = await open('pt'); await p.locator('.bar [data-tab="plan"]').click();
+  assert.deepEqual(await p.locator('.kl .nd').allInnerTexts(), ['Tăng tạ', 'Nên đổi', 'Giữ nguyên', 'Giảm tạ', 'Bài mới']);
+  await p.locator('[data-go="swap"]').click(); const t = await p.locator('#view').innerText();
+  assert.match(t, /1 nên đổi, 1 giảm, 1 tăng/); assert.match(t, /Đau ở 2 trong 2 buổi/); assert.match(t, /Giảm 1 bài\s+Kéo cáp ngồi/); assert.match(t, /Tăng 1 bài\s+Đẩy hông tựa ghế/); assert.match(t, /Chưa tập 1 bài\s+Plank/); assert.deepEqual(p.errors, []);
 });
